@@ -1,12 +1,13 @@
 <?php
 /**
- * Plugin Name:       Keel Defaults
- * Plugin URI:        https://github.com/dknauss/keel
+ * Plugin Name:       Keel Defaults – Security Hardening & Update Control
+ * Plugin URI:        https://github.com/newlocalmedia/Keel
  * Description:       47 sane WordPress defaults, a warning when your core version is vulnerable, and the option to install the same-branch secure fix.
- * Version:           0.10.0
+ * Version:           0.12.0
  * Requires at least: 6.4
  * Requires PHP:      8.1
- * Author:            Dan Knauss
+ * Author:            New Local Media
+ * Author URI:        https://newlocalmedia.com/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       keel-defaults
@@ -71,7 +72,7 @@ define( 'KEEL_DEFAULTS_FILE', __FILE__ );
  * both and fails when they disagree — an asset version that lags the plugin is a
  * stylesheet a browser goes on serving from cache after it changed.
  */
-const KEEL_DEFAULTS_VERSION = '0.10.0';
+const KEEL_DEFAULTS_VERSION = '0.12.0';
 
 // Load the plugin's modules.
 require_once __DIR__ . '/includes/schema.php';
@@ -83,6 +84,7 @@ require_once __DIR__ . '/includes/strings.php';
 require_once __DIR__ . '/includes/updates.php';
 require_once __DIR__ . '/includes/extension-updates.php';
 require_once __DIR__ . '/includes/backports.php';
+require_once __DIR__ . '/includes/update-blocking.php';
 require_once __DIR__ . '/includes/update-disclosure.php';
 require_once __DIR__ . '/includes/update-policy-notice.php';
 require_once __DIR__ . '/includes/updates-screen.php';

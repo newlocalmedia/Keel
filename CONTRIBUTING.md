@@ -265,7 +265,7 @@ the code under test.
 
 ## Screenshots
 
-`.wordpress-org/screenshot-1..5.png` are the wordpress.org listing images *and*
+`.wordpress-org/screenshot-1..6.png` are the wordpress.org listing images *and*
 the ones `README.md` shows, so they go stale the moment the settings screen or
 the Site Health surface changes — and a stale screenshot is invisible from inside
 the repository. They drifted once already: twenty-one commits touched those
@@ -303,11 +303,13 @@ every screenshot file is captioned in `readme.txt` and shown in `README.md`.
 
 - Target WordPress 6.4+ and PHP 8.1+ unless the plugin header and `readme.txt`
   change deliberately.
-- Runtime files are `keel.php`, `includes/`, `uninstall.php`, and `readme.txt`.
-  Everything else is excluded from the built zip by `.distignore`.
+- What ships is the list at the top of `bin/build-zip.sh`: `keel.php`,
+  `uninstall.php`, `readme.txt`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`,
+  `includes/`, `assets/`, and `languages/` (the `.pot` only). Nothing else ships
+  until it is added there and to `tests/build-package.php`.
 - Sanitize on input, escape on output, and use capability checks with nonces for
   anything that changes state.
-- Keep user-facing strings translatable with the `keel` text domain.
+- Keep user-facing strings translatable with the `keel-defaults` text domain.
 - Write "and", not "&", in prose, headings and UI copy.
 - A default should be reversible. Turning it off should restore WordPress's
   behaviour without leaving anything behind.
@@ -335,21 +337,32 @@ every screenshot file is captioned in `readme.txt` and shown in `README.md`.
 the condition the hold named, and the maintainer lifted it releasing 0.5.10.
 Releases are ordinary work again.
 
+Versions and changelog entries come from changesets ([wp-release](https://wpelevator.github.io/docs/js/wp-release/latest/changesets.html),
+pinned in `bin/changeset`). A pull request never edits the version or the
+readme's Changelog. It adds a note instead:
+`bin/changeset add --bump patch --summary "Fixed: what changed."` (`--bump minor`
+for a new setting or feature, `bin/changeset add --empty` when nothing ships).
+CI fails a pull request without one.
+
 Cutting one, in order, because the order is what keeps a tag from pointing at a
 commit that does not build:
 
-1. Bump the version in every place that states it — `keel.php` **twice**, the
-   `Version:` header and the `KEEL_DEFAULTS_VERSION` constant below it; then
-   `readme.txt` (`Stable tag` **and** a new changelog entry **and** an Upgrade
-   Notice entry), `README.md`, `ROADMAP.md`, `SECURITY.md`. The constant is the
-   cache-buster on every enqueued asset, which is why it is checked separately
-   and why missing it ships stale CSS to everyone who updates. Do not work from
-   this list — `tests/docs-consistency.php` knows it better than prose does, and
-   this paragraph was itself written a version short.
+1. On a branch, run `bin/changeset version --dry-run`, then `bin/changeset version`.
+   It bumps `keel.php` **twice**, the `Version:` header and the
+   `KEEL_DEFAULTS_VERSION` constant below it, and the `readme.txt` Stable tag;
+   adds the release to `readme.txt`'s Changelog and `CHANGELOG.md`; and deletes
+   the notes. The constant is the cache-buster on every enqueued asset, which is
+   why it is a version target of its own. Then add the Upgrade Notice entry by
+   hand and update `README.md`, `ROADMAP.md`, and `SECURITY.md`. Do not work from
+   this list: `tests/docs-consistency.php` knows it better than prose does.
 2. Open it as a pull request and let CI go green.
 3. Run `bin/counterpart-sweep`. It must report no pending counterparts: deliver each
    port that was promised, or change its line to `not applicable` with the reason.
-4. Merge, and only then push the `v*` tag.
+4. Merge, and only then push the `v*` tag with `bin/changeset tag --push`. If you draft the GitHub release first,
+   draft it with `--notes-file` from `bash bin/release-notes.sh X.Y.Z`, never a
+   "see readme.txt" line. `release.yml` writes those notes and attaches `keel.zip`
+   and `SHA256SUMS` either way. The readme's Changelog is trimmed for the
+   wordpress.org word limit, so each release has to carry its own full changelog.
 5. Once the release is live on wordpress.org, bring the Bad Sector post
    [Keel Defaults](https://badsector.blog/keel-defaults/) up to date with it:
    the setting count (body, excerpt and SEO description), the activation table,

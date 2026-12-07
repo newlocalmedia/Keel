@@ -452,6 +452,23 @@ Item 1 is on the roadmap as an open question. The raw output below is from
    listed below for the same hooks are the place to look" and no longer claims
    nothing can be named. The Dashboard notice follows the same rule.
 
+### Vendor follow-up, 2026-11-30
+
+Each vendor got its findings on 2026-10-27, before the blog post went up. This is
+where each finding stands five weeks later, checked against the WordPress.org
+changelog of the current release (read through the plugin API on 2026-11-30). No
+newer release has been re-tested, so a fix that a changelog doesn't mention would
+not show up here.
+
+| Finding | Vendor response | Current release | Status |
+|---|---|---|---|
+| A. Sucuri's "Disable XML-RPC" leaves pingbacks working | No reply | 2.8.1 (2026-10-14), unchanged | Open. A misleading message, not a vulnerability: pingbacks are core behaviour that `xmlrpc_enabled` was never meant to control. |
+| D. Disable Comments reports "Everywhere" while a later `comments_open` filter reopens comments | WPDeveloper confirmed all three points on 2026-10-28 and described a late guard, plus a Site Health check that compares `comments_open()` with the settings | 2.9.2 (2026-11-19): "Improved: WPML compatibility" and "Minor bug fixes and improvements" | Fix planned, not in any changelog. Not a vulnerability: it needs another plugin to reopen comments. |
+| B. AIOS returns the author record for `/wp/v2/posts?_embed=author` with REST user protection on | TeamUpdraft confirmed it on 2026-10-28 and offered a patch "in a couple of days". The support ticket closed itself on 2026-11-06. | 5.5.1 (2026-10-30), with no mention of it | Open. A bypass of an advertised protection, low severity because WordPress doesn't treat usernames as private. Next: ask TeamUpdraft for a release date, and if no fix ships by mid-December, report it to their security contact. |
+| B, C. Really Simple Security: lost-password answers differ for real and unknown accounts; the oEmbed author URL stays; blocked author queries return HTTP 500 | Passed to its developers as three hardening items | 9.8.5 (2026-11-24): stricter REST API checks, and user roles no longer exposed through the REST API | None of the three items is in the changelog. Hardening gaps, not vulnerabilities. |
+| B. Wordfence keeps public display names in feeds | Deliberate: "We don't consider this a leak, since the display name is intended to be public." Open to an option to hide display names and to warning users whose display name matches their username. | 9.1.1 (2026-11-10) | Design choice. Nothing promised. |
+| B. Stop User Enumeration keeps display names in feeds and oEmbed, and removes the oEmbed `author_url` | Deliberate. Would consider adding a warning about matching names. | 1.7.10 (2026-10-23), unchanged | Design choice. Nothing promised. |
+
 ### Raw output for this pass
 
 Produced by the committed harnesses on the 7.1.3 lab, 2026-10-24. Stock is the
@@ -619,6 +636,16 @@ the column published here in every row (see finding F in the 2026-10-24 section
 above), so the "read the Keel comment and REST cells as stale" caveat for 0.6.1
 below is cleared. Disable Comments' column was re-measured at 2.9.0 with the same
 result (finding E). The rest of this section is the original method note.
+
+**0.12.0 release preparation (2026-12-03):** the legacy Keel rows now carry the 0.12.0
+label. 0.12.0 changes only how Auto-hide reveals the front-end toolbar. Neither Keel's
+row nor the competitor comparison has been re-measured for it.
+
+**0.11.0 release preparation (2026-12-01):** the legacy Keel rows now carry the 0.11.0
+label. 0.11.0 adds the Automatic security releases check in Site Health, evens out
+the response time of failed sign-ins for unknown accounts when Login Answers is on,
+and rewrites the Help tabs. Neither Keel's row nor the competitor comparison has been
+re-measured for it.
 
 **0.10.0 release preparation (2026-11-17):** the legacy Keel rows now carry the 0.10.0
 label. 0.10.0 adds Login Answers (#380), which gives failed logins and password-reset
@@ -870,7 +897,7 @@ Probed on the 7.0.2 lab.
 | [Disable WP REST API](https://wordpress.org/plugins/disable-wp-rest-api/) 2.6.8 | 30,000+ | live |
 | [Disable Blog](https://wordpress.org/plugins/disable-blog/) 0.5.5 | 20,000+ | live |
 | [Simply Disable Comments](https://wordpress.org/plugins/simply-disable-comments/) 0.3.1 | 6,000+ | live |
-| **Keel** 0.10.0 | — | legacy results; see Method |
+| **Keel** 0.12.0 | — | legacy results; see Method |
 | [Classic Editor](https://wordpress.org/plugins/classic-editor/) 1.7.0 | 9,000,000+ | live |
 | [Disable Gutenberg](https://wordpress.org/plugins/disable-gutenberg/) 3.3.2 | 500,000+ | live |
 | [Clearfy](https://wordpress.org/plugins/clearfy/) 2.4.3 | 50,000+ | live |
@@ -892,7 +919,7 @@ the day of the run.
 | [Disable WordPress Update Notifications](https://wordpress.org/plugins/disable-update-notifications/) 2.4.3 | 10,000+ | live |
 | [WP Auto Updater](https://wordpress.org/plugins/wp-auto-updater/) 1.7.4 | 7,000+ | live |
 | [Update Control](https://wordpress.org/plugins/update-control/) 1.5.1 | 4,000+ | live |
-| **Keel** 0.10.0 | — | legacy results; see Method |
+| **Keel** 0.12.0 | — | legacy results; see Method |
 
 **[WP Rollback](https://wordpress.org/plugins/wp-rollback/) (300,000+) is not in
 this field**, and it is the first name anyone will look for. It rolls back

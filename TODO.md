@@ -292,14 +292,14 @@ the WordPress.com settings-save confirmation below passed on 2026-10-27.
   concerns were addressed in the follow-up below. See the
   [validation record](docs/review/typography-compatibility-2026-10-17.md).
 - [x] **Develop the standalone typography feature plugin** — implemented 2026-10-19
-  in [feature-plugin #2](https://github.com/dknauss/wp-texturize-inline-quote-fix/pull/2); core #12249 now refreshes locale tables automatically
+  in [feature-plugin #2](https://github.com/newlocalmedia/wp-texturize-inline-quote-fix/pull/2); core #12249 now refreshes locale tables automatically
   and reduces added ~40 KB formatting cost by about 66% (HTML) / 55% (quote-heavy).
   All 10,260 real-locale/version/site-mode comparisons match the patched reference;
   Keel runtime stays unchanged. Feature-plugin review is complete and #2 is merged;
   a release remains a separate step.
 - [x] **Typography is out of Keel's scope** — decided 2026-10-19. The texturize
   fixes and any "leave punctuation as typed" control belong to the separate feature
-  plugin ([wp-texturize-inline-quote-fix](https://github.com/dknauss/wp-texturize-inline-quote-fix))
+  plugin ([wp-texturize-inline-quote-fix](https://github.com/newlocalmedia/wp-texturize-inline-quote-fix))
   and its core tickets. Keel registers nothing on `wptexturize`, `run_wptexturize`
   or the `no_texturize_*` filters, and adds no typography setting. The review
   records above stay as evidence; the [draft plan](docs/plans/typography-policy-review.md)
@@ -387,15 +387,46 @@ the WordPress.com settings-save confirmation below passed on 2026-10-27.
   - Add offer freshness, next scheduled core check and recent update failures.
   - Distinguish an unknown external scheduler from a broken WP-Cron configuration.
 
-## 0.10.0 Login Answers — prepared 2026-11-17
+## 0.12.0 — release prepared 2026-12-03
+
+- [ ] **Release 0.12.0** — Auto-hide reveals the front-end toolbar at the top of the
+  page and as the pointer nears the top of the window (#428). Version metadata,
+  changelog, upgrade notice and `.pot` are prepared in #428. Still to do: merge and tag
+  with `bin/changeset tag --push`. The AX port is pending, tracked in #429.
+
+## 0.11.0 — release prepared 2026-12-01
+
+- [ ] **Release 0.11.0** — version metadata, changelog, upgrade notice and `.pot` are
+  merged to main in #421. Still to do: tag with `bin/changeset tag --push`. The AX
+  ports for #403, #404, #407, and #408 all landed before tagging (#422, closed).
+
+## 0.10.0 Login Answers — released 2026-11-29
 
 - [x] **Prepare 0.10.0** — version metadata, changelog, upgrade notice and `.pot`
   (#380 Login Answers, plus #388 roadmap and #390 readme preview since 0.9.2; schema 47).
 - [ ] **Run the manual release checks** — the Keel half (K1–K8) of the Login Answers
   manual list, on a real hostname, before tagging.
-- [ ] **Tag and publish 0.10.0** — tag after the release PR merges, dry run, then deploy.
-- [ ] **Verify the public 0.10.0 ZIP** against the GitHub ZIP.
-- [ ] **Re-import en_CA** on translate.wordpress.org once 0.10.0 is the stable tag.
+- [x] **Tag and publish 0.10.0** — tagged on `71e3cda` (the merge of #397, the readme
+  rewrite) and the GitHub release published on 2026-11-29. The first deploy attempt in
+  Release run 46297223859 failed at the SVN commit (`E215004`): the `wordpress-org`
+  environment's `WP_ORG_SVN_USERNAME` was not the wordpress.org login `dpknauss`. With
+  that corrected, the re-run deployed 0.10.0 to WordPress.org the same day. The release
+  went public before `SHA256SUMS` was uploaded, and an immutable release cannot take it
+  afterwards; GitHub's own asset digest for `keel.zip` is SHA256 `a35a0172…9bbb`.
+- [x] **Verify the public 0.10.0 ZIP** — the WordPress.org API reports 0.10.0; the
+  public ZIP has the same 63 files as the GitHub ZIP, with identical contents.
+- [x] **Refresh the keel-defaults post** — badsector.blog/keel-defaults/ updated for
+  0.10.0 on 2026-11-29 (47 settings, Login Answers, author 404s, PHP 8.1).
+- [ ] **Re-import en_CA** on translate.wordpress.org now that 0.10.0 is the stable tag
+  (833 strings, 17 new).
+- [x] **Attach `SHA256SUMS` in the workflow** — `release.yml` now builds it and
+  attaches it with `keel.zip`, so a release no longer waits on a manual upload that
+  an immutable release refuses once it is published.
+- [x] **Give each GitHub release its own changelog** — 0.9.1, 0.9.2 and 0.10.0 said
+  "see readme.txt", whose Changelog is trimmed for the wordpress.org word limit.
+  `bin/release-notes.sh` builds full notes from the version's readme entry, upgrade
+  notice and merged pull requests; `release.yml` uses it. The three releases' notes
+  are rewritten by hand with `gh release edit --notes-file`.
 
 ## 0.9.2 breach-lookup storage and network-shared settings — released 2026-11-11
 
@@ -417,7 +448,8 @@ the WordPress.com settings-save confirmation below passed on 2026-10-27.
 - [x] **Verify the public 0.9.2 ZIP** — the WordPress.org API reports 0.9.2; the
   public ZIP has the same 68 entries as the GitHub ZIP (SHA256 `a366a216…b15e`) with
   identical file contents.
-- [ ] **Re-import en_CA** on translate.wordpress.org now that 0.9.2 is the stable tag.
+- [x] **Re-import en_CA** on translate.wordpress.org — imported 2026-11-11, Stable and
+  Development both 820/820.
 
 ## 0.9.1 public names and random redirects — released 2026-11-09
 
@@ -559,14 +591,14 @@ the WordPress.com settings-save confirmation below passed on 2026-10-27.
   cache slots, with cached verdicts ahead of throttling and explicit unknown on denial.
   See the [bounded HIBP design](docs/superpowers/specs/2026-10-23-hibp-budget-design.md).
 - [x] **Implement and verify the bounded HIBP lookup budget** — implemented in
-  [#316](https://github.com/dknauss/Keel/pull/316), merged as `e6de5ca`; unreleased.
+  [#316](https://github.com/newlocalmedia/Keel/pull/316), merged as `e6de5ca`; unreleased.
   Fixed database authority, two fenced leases, 64 cache slots, sampled shared
   diagnostics and paged uninstall preserve the 44-setting schema. SQLite labs
   and all four MySQL/MariaDB × WordPress floor/current cells pass, including
   process/connection loss, Redis, two networks, site-only activation and cleanup.
   See the [verification record](docs/review/bounded-hibp-budget-2026-10-23.md).
   AX counterpart is merged as commit `f628cb8d668c581beb43cffa26620783f384657a`;
-  [#315](https://github.com/dknauss/Keel/issues/315) is closed.
+  [#315](https://github.com/newlocalmedia/Keel/issues/315) is closed.
   #313 and #314 remain merged and unreleased. No version bump or release.
 
 ## Completed in v0.6.0
@@ -575,7 +607,7 @@ This release added no new defaults; it adds the security-patch status
 and deliberate same-line installer. The completed record stays here for provenance;
 active work belongs in **Now** or **Next**, above.
 
-- [x] **Security patch status** ([#134](https://github.com/dknauss/Keel/pull/134)) — done 2026-08-31, over four PRs.
+- [x] **Security patch status** ([#134](https://github.com/newlocalmedia/Keel/pull/134)) — done 2026-08-31, over four PRs.
       #134 the Site Health test, #135 asking core instead of re-deriving, #136 the
       offer ladder, #137 removing the link to a screen that cannot deliver the patch.
       A Site Health test over `api.wordpress.org/core/stable-check/1.0/`, which core
@@ -595,7 +627,7 @@ active work belongs in **Now** or **Next**, above.
       takes the highest permitted offer, so honouring a chosen rung means Keel
       running the core upgrader itself.
 
-- [x] **Structured blocker codes** ([#138](https://github.com/dknauss/Keel/issues/138), step 0) — done 2026-08-31.
+- [x] **Structured blocker codes** ([#138](https://github.com/newlocalmedia/Keel/issues/138), step 0) — done 2026-08-31.
       `keel_defaults_minor_update_state()` returned blockers as translated strings, so
       nothing could tell a filesystem blocker from a policy one without matching text —
       which breaks in every locale and is what CONTRIBUTING.md forbids. Each is now
@@ -603,7 +635,7 @@ active work belongs in **Now** or **Next**, above.
       The codes also let core's per-offer credential result outrank Keel's separate
       branch-tip probe without letting it override genuinely global blockers.
 
-- [x] **Install the same-line patch** ([#138](https://github.com/dknauss/Keel/issues/138)) — done 2026-09-01 in #141.
+- [x] **Install the same-line patch** ([#138](https://github.com/newlocalmedia/Keel/issues/138)) — done 2026-09-01 in #141.
       The install half of the above, scoped to one release rather than the ladder:
       a button that hands the site's own branch tip to `Core_Upgrader::upgrade()`.
       Cheap because the upgrader has no auto-update policy gate — those live in
@@ -614,10 +646,10 @@ active work belongs in **Now** or **Next**, above.
       one or go back. First write to the filesystem outside a settings save;
       wants the deep review.
 
-- [x] **Author-feed status** ([#101](https://github.com/dknauss/Keel/issues/101)) — done 2026-08-23. The feed was already caught by the
+- [x] **Author-feed status** ([#101](https://github.com/newlocalmedia/Keel/issues/101)) — done 2026-08-23. The feed was already caught by the
       archive's broad 301 because WordPress sets both query flags. It now returns
       an explicit 404 while the HTML archive keeps its existing 301. No new setting.
-- [x] **Revisions control** ([#102](https://github.com/dknauss/Keel/issues/102)) — done 2026-08-23. New activations seed 10; existing
+- [x] **Revisions control** ([#102](https://github.com/newlocalmedia/Keel/issues/102)) — done 2026-08-23. New activations seed 10; existing
       installs migrate to unlimited instead of changing on update. `-1` means
       unlimited and `0` disabled. Numeric/false wp-config policy locks site and
       network controls; core's indistinguishable default `true` cannot be detected.
@@ -711,7 +743,7 @@ These are maintenance increments alongside feature work, not new release promise
       cache modes and crowded diagnostics; eliminate repeated root resolution. See
       [performance record](docs/review/performance-budget.md).
 - [x] **Port diagnostic root memoization to counterpart** — completed 2026-10-14;
-      AX commit `d62da33`, resolving [#254](https://github.com/dknauss/Keel/issues/254).
+      AX commit `d62da33`, resolving [#254](https://github.com/newlocalmedia/Keel/issues/254).
 - [x] **Extract settings policy resolution** — extracted 2026-10-14 into a shared,
       declaration-only module; constant precedence and stored preferences preserved.
 - [ ] **Research a PHP 8.x minimum** — separately evaluate supported-version lifetimes,

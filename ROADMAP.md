@@ -3,7 +3,7 @@
 Where Keel is going, and what has to be true before each step. Milestone-level; the
 task-level checklist is [TODO.md](TODO.md).
 
-**Current version: `0.10.0` (prepared 2026-11-17)**. Keel was first published on wordpress.org as
+**Current version: `0.12.0` (release prepared 2026-12-03)**. Keel was first published on wordpress.org as
 `keel-defaults` on 2026-08-26. Requires WordPress 6.4+, PHP 8.1+, tested to 7.1.
 GPL-2.0-or-later.
 
@@ -18,9 +18,9 @@ GPL-2.0-or-later.
 ## 0.6.3 completion record
 
 **The offer is on the Updates screen.** U1 and U2 shipped in
-[#168](https://github.com/dknauss/Keel/pull/168) and U3 in
-[#169](https://github.com/dknauss/Keel/pull/169), with the copy pass in
-[#170](https://github.com/dknauss/Keel/pull/170); released as 0.6.3 on 2026-09-04.
+[#168](https://github.com/newlocalmedia/Keel/pull/168) and U3 in
+[#169](https://github.com/newlocalmedia/Keel/pull/169), with the copy pass in
+[#170](https://github.com/newlocalmedia/Keel/pull/170); released as 0.6.3 on 2026-09-04.
 
 The premise was confirmed against the live API rather than only read in core. A 6.9.6
 site asking WordPress.org gets five offers including `6.9.7 response=autoupdate`, and
@@ -41,7 +41,7 @@ of its own, so rendering inside core's own table was never available.
 Updates screen returned to Site Health, and usually reported nothing when it got
 there: a successful install leaves the site secure, so the panel carrying the result
 correctly stops rendering — meaning the better the outcome, the more certain the
-silence. [#171](https://github.com/dknauss/Keel/pull/171) made the request carry the
+silence. [#171](https://github.com/newlocalmedia/Keel/pull/171) made the request carry the
 screen it came from, as a key into a fixed map rather than anything the form supplies,
 and rendered the result outside the offer. AX had inherited both halves and was fixed
 alongside it.
@@ -151,7 +151,7 @@ hook names and multisite storage scopes. Those fixes are merged, not released.
 
 ## Release completion — 2026-10-15
 
-0.6.9 is published on [GitHub](https://github.com/dknauss/Keel/releases/tag/v0.6.9)
+0.6.9 is published on [GitHub](https://github.com/newlocalmedia/Keel/releases/tag/v0.6.9)
 and [WordPress.org](https://wordpress.org/plugins/keel-defaults/).
 #274 merged as `08ce568` after green candidate CI, all six live installer rows
 and a clear counterpart sweep. The tagged release/deploy workflow succeeded;
@@ -169,7 +169,7 @@ reporting (42 settings at release). The
 subsequent 0.7.0 scope decision, accessibility work and release preparation are
 recorded below. Continue field observation separately.
 
-The only open GitHub issue at this review, [#265](https://github.com/dknauss/Keel/issues/265),
+The only open GitHub issue at this review, [#265](https://github.com/newlocalmedia/Keel/issues/265),
 requests optional list-table compaction. Its affected helper code predates 0.6.9;
 no reported release regression is established. Keep it as a later UX increment.
 
@@ -206,14 +206,14 @@ plugin. The settings accessibility sweep and both lock improvements are complete
   concerns were addressed in the follow-up below. See the
   [validation record](docs/review/typography-compatibility-2026-10-17.md).
 - [x] **Develop the standalone typography feature plugin** — implemented 2026-10-19
-  in [feature-plugin #2](https://github.com/dknauss/wp-texturize-inline-quote-fix/pull/2); core #12249 now refreshes locale tables automatically
+  in [feature-plugin #2](https://github.com/newlocalmedia/wp-texturize-inline-quote-fix/pull/2); core #12249 now refreshes locale tables automatically
   and reduces added ~40 KB formatting cost by about 66% (HTML) / 55% (quote-heavy).
   All 10,260 real-locale/version/site-mode comparisons match the patched reference;
   Keel runtime stays unchanged. Feature-plugin review is complete and #2 is merged;
   a release remains a separate step.
 - [x] **Typography stays out of Keel** — decided 2026-10-19. The texturize fixes,
    and any control to leave punctuation as typed, belong to the separate
-   [feature plugin](https://github.com/dknauss/wp-texturize-inline-quote-fix) and its
+   [feature plugin](https://github.com/newlocalmedia/wp-texturize-inline-quote-fix) and its
    core tickets. Keel adds no typography setting and hooks no `wptexturize` filter.
    The records above remain as evidence; the
    [draft plan](docs/plans/typography-policy-review.md) is superseded for Keel.
@@ -369,14 +369,14 @@ sweep all passed by 2026-10-27; tagging and publication remain. See the [release
   cache slots, with cached verdicts ahead of throttling and explicit unknown on denial.
   See the [bounded HIBP design](docs/superpowers/specs/2026-10-23-hibp-budget-design.md).
 - [x] **Implement and verify the bounded HIBP lookup budget** — implemented in
-  [#316](https://github.com/dknauss/Keel/pull/316), merged as `e6de5ca`; unreleased.
+  [#316](https://github.com/newlocalmedia/Keel/pull/316), merged as `e6de5ca`; unreleased.
   Fixed database authority, two fenced leases, 64 cache slots, sampled shared
   diagnostics and paged uninstall preserve the 44-setting schema. SQLite labs
   and all four MySQL/MariaDB × WordPress floor/current cells pass, including
   process/connection loss, Redis, two networks, site-only activation and cleanup.
   See the [verification record](docs/review/bounded-hibp-budget-2026-10-23.md).
   AX counterpart is merged as commit `f628cb8d668c581beb43cffa26620783f384657a`;
-  [#315](https://github.com/dknauss/Keel/issues/315) is closed.
+  [#315](https://github.com/newlocalmedia/Keel/issues/315) is closed.
   #313 and #314 remain merged and unreleased. No version bump or release.
 
 ## Next — try core Feature Notifications 0.3.0 (around 2026-12-01)
@@ -391,11 +391,77 @@ sweep all passed by 2026-10-27; tagging and publication remain. See the [release
   whether a plugin can emit to it, resolve an item in code, target a capability rather
   than the users who exist at send time, and reach the network admin, and whether its
   email channel respects `pre_wp_mail` suppression. Findings feed the notice helper in
-  [#387](https://github.com/dknauss/Keel/issues/387) and design feedback on
+  [#387](https://github.com/newlocalmedia/Keel/issues/387) and design feedback on
   [wp-feature-notifications#655](https://github.com/WordPress/wp-feature-notifications/issues/655).
   No Keel code depends on it until it merges into core.
 
 ## Later
+
+- [ ] **Record last logins whenever they are useful, not only with the list-table helpers.**
+  Proposed 2026-12-01 (Dan). Today `keel_last_login` is written on `wp_login`
+  only while Admin List Tables is set to `tidy_helpers` (off by default), so
+  most sites have no record, and the column shows a date without a time. Record
+  it whenever any feature below needs it; show date and time, sortable; and
+  read WordPress’s own data alongside it: application-password `last_used` and
+  `last_ip`, and the login times stored in session tokens. Then add a Site
+  Health check for dormant privileged accounts, such as an administrator who
+  has not signed in for 90 days, since a forgotten admin account is a common way
+  in. One user-meta write per interactive login; nothing on anonymous requests.
+
+- [ ] **Optionally hold new accounts for approval.** Proposed 2026-12-01 (Dan),
+  after Konstantin Obenland’s [WP Approve User](https://wordpress.org/plugins/wp-approve-user/)
+  (GPL; credit it). A simplified version for sites with open registration: one
+  setting, off by default; accounts created while it is on cannot sign in until
+  an administrator approves them; accounts that existed before are treated as
+  approved, and administrators never need approval. Approve and unapprove as
+  row and bulk actions on Users, a Pending filter, and one plain email to the
+  user on approval. No email editor or separate settings page. The “pending
+  approval” sign-in message is shown only after the correct password, so it
+  reveals nothing Login Answers hides. Pairs with the registration item below.
+
+- [ ] **Manage sign-ups that were never activated, on multisite first.**
+  Proposed 2026-12-01 (Dan), after Boone Gorges’s
+  [Unconfirmed](https://wordpress.org/plugins/unconfirmed/) (GPL; credit it;
+  last tested on WordPress 6.4). Multisite holds unactivated sign-ups in
+  `wp_signups`, and activation emails get lost to spam filters, but WordPress
+  has no screen for them. A Network Admin → Users panel would list pending
+  sign-ups and let a Super Admin resend the activation email, activate, or
+  delete each one. Single-site registration has no pending state, so this is
+  multisite-only unless the approval item above adds one.
+
+- [ ] **Extend Login Answers to the registration form.** Proposed 2026-12-01
+  (Dan). On a site with open registration, WordPress’s sign-up form answers
+  “This username is already registered” and “This email is already
+  registered”, so anyone can test which accounts exist: the same leak Login
+  Answers closes on the login and lost-password forms, and the one form it
+  leaves open to anonymous visitors. Proposed behaviour, under the existing
+  setting and only while registration is open (`users_can_register`, or
+  multisite sign-up): every registration attempt gets “Check your email”; a new
+  address gets the normal welcome mail, and an address that already has an
+  account gets a sign-in or reset link instead of an on-screen error. Questions
+  to settle first: how a taken username (as opposed to email) is answered
+  without blocking honest sign-ups; multisite `wp-signup.php`; timing parity
+  with a real registration; and which plugin-rendered forms (WooCommerce,
+  membership plugins) to leave alone, as Login Answers already does. Profile
+  and user-edit screens stay out of scope: only signed-in users reach them, and
+  they need the “already registered” message to fix their own details.
+
+- [ ] **Consider session controls from tn-tame-session-defaults** (Dan, 2026-12-01). Keel already sets both session lengths (`session_regular_days` and `remember_me_days`). Tim Nash's plugin, which Dan's fork patched and upstream declined to merge (timnashcouk/tn-tame-session-defaults#5), also does three things Keel doesn't:
+  - **Limit concurrent sessions:** on login, optionally destroy a user's other sessions (`tn_tame_session_limit`). The upstream filter's meaning is inverted; Dan's fix made `true` enable it.
+  - **Re-authenticate for sensitive operations:** older sessions must log in again before chosen actions (`tn_tame_session_reauth_operations`). Weigh this against the Sudo research findings before adopting it.
+  - **Validate sessions in chosen areas:** check the session in admin or other areas (`tn_tame_session_validate_session_areas`).
+
+  Decide which, if any, fit Keel's "sane default, individually toggleable" scope. Run the conflict-overlap and registration-audit checks, since `auth_cookie_expiration` is already Keel's authoritative hook.
+
+- [ ] **Setup wizard: a default profile from a few answers.** Proposed
+  2026-12-01. Detect what the site can tell Keel (multisite, Jetpack,
+  environment, open registration, authors, comments in use, integrations,
+  managed host), then ask at most four questions: who signs in, whether readers
+  comment, whether anything outside the dashboard publishes, and who handles
+  updates. Show the settings it would change, apply them as ordinary settings,
+  and never overwrite a choice already made. WP-CLI and posture export first,
+  the screen second. Plan, decision table, and open questions:
+  [setup wizard plan](docs/plans/setup-wizard.md).
 
 - [x] **Close the monitoring gap the 0.6.0 review found** — scoped static checks and runtime registration audit completed through #297; unreleased audit. Historically the important gap, and
   not the one the review named. It recommended adding `user_has_cap` and
@@ -469,9 +535,9 @@ sweep all passed by 2026-10-27; tagging and publication remain. See the [release
   it: reading the hook array changes nothing and asks nobody.
 
 - [x] **Complete the bounded breach-lookup budget verification** — implemented and
-  verified in [#316](https://github.com/dknauss/Keel/pull/316); unreleased.
+  verified in [#316](https://github.com/newlocalmedia/Keel/pull/316); unreleased.
   See the active item and verification record above. The AX counterpart is merged as commit `f628cb8`;
-  [#315](https://github.com/dknauss/Keel/issues/315) is closed. No version bump, tag or release.
+  [#315](https://github.com/newlocalmedia/Keel/issues/315) is closed. No version bump, tag or release.
 
 - [x] **Report what this site normally sends to WordPress.org** — merged in #300 (`3a19720`); unreleased.
   Core’s update requests include site identity, environment categories and installed
@@ -568,7 +634,7 @@ sweep all passed by 2026-10-27; tagging and publication remain. See the [release
 
 - [x] **Question: should Keel stop the login and lost-password forms from
   confirming which accounts exist?** Decided 2026-11-14 in
-  [#378](https://github.com/dknauss/Keel/issues/378): one setting, Login Answers,
+  [#378](https://github.com/newlocalmedia/Keel/issues/378): one setting, Login Answers,
   on by default, covering both forms; hiding the login URL and attempt limiting
   stay out of scope. Implemented on the #378 pull request; unreleased. Raised 2026-10-24 by the
   [competitor re-measurement](docs/competitive-teardown-matrix.md), which found
@@ -597,7 +663,7 @@ sweep all passed by 2026-10-27; tagging and publication remain. See the [release
   setting covers and what it does not.
 
 - [x] **Flag accounts whose public name or slug exposes an email-address
-  username** ([#355](https://github.com/dknauss/Keel/issues/355)). Raised
+  username** ([#355](https://github.com/newlocalmedia/Keel/issues/355)). Raised
   2026-10-30; policy decided 2026-11-02; shipped in 0.9.1 (2026-11-09) and the
   issue closed. Upstream fix tracked in
   [Core Trac #66446](https://core.trac.wordpress.org/ticket/66446). When `user_login` is an
@@ -668,18 +734,18 @@ versions landed before the first push and what went up was 0.5.9.
 
 **Security patch status and the deliberate same-line installer shipped in 0.6.0**,
 over a series of pull requests rather than the one this section expected.
-[#134](https://github.com/dknauss/Keel/pull/134) added the Site
+[#134](https://github.com/newlocalmedia/Keel/pull/134) added the Site
 Health test reporting whether the installed core version is currently flagged
 insecure — a question core never asks and no admin screen answers.
-[#135](https://github.com/dknauss/Keel/pull/135) replaced Keel's own reconstruction
+[#135](https://github.com/newlocalmedia/Keel/pull/135) replaced Keel's own reconstruction
 of the updater's state with core's answers to the same questions.
-[#136](https://github.com/dknauss/Keel/pull/136) added the ladder of releases
+[#136](https://github.com/newlocalmedia/Keel/pull/136) added the ladder of releases
 WordPress.org is actually offering, and which one core would take.
-[#137](https://github.com/dknauss/Keel/pull/137) made the route depend on what the
+[#137](https://github.com/newlocalmedia/Keel/pull/137) made the route depend on what the
 Updates screen actually shows instead of assuming it can deliver the patch.
-[#139](https://github.com/dknauss/Keel/pull/139) gave updater blockers stable codes,
-and [#141](https://github.com/dknauss/Keel/pull/141) added the deliberate installer
-specified in [#138](https://github.com/dknauss/Keel/issues/138). The later release
+[#139](https://github.com/newlocalmedia/Keel/pull/139) gave updater blockers stable codes,
+and [#141](https://github.com/newlocalmedia/Keel/pull/141) added the deliberate installer
+specified in [#138](https://github.com/newlocalmedia/Keel/issues/138). The later release
 passes added the live rollback/forward matrix, compatibility fixes, screenshots and
 copy corrections that made the feature releasable.
 
@@ -1310,7 +1376,7 @@ re-argued.
 - [~] **Typography — excluded from Keel** (decided 2026-10-19). The earlier
       opt-in punctuation proposal is superseded. Both texturize fixes and any
       "leave punctuation as typed" control belong to the separate
-      [feature plugin](https://github.com/dknauss/wp-texturize-inline-quote-fix)
+      [feature plugin](https://github.com/newlocalmedia/wp-texturize-inline-quote-fix)
       and its core tickets. Keel adds no typography filters or setting. Historical
       research remains in the linked review records and the Non-goals section.
 
@@ -1483,7 +1549,7 @@ the exact policy and currently sends the user to `wp-config.php` to get it. The
 author-feed fix adds no setting. The two rejected items would trade away useful
 core behaviour or hide ordinary admin UI for a preference.
 
-- [~] **Disable embeds — not taken** ([#100](https://github.com/dknauss/Keel/issues/100)). The proposal joined two different surfaces.
+- [~] **Disable embeds — not taken** ([#100](https://github.com/newlocalmedia/Keel/issues/100)). The proposal joined two different surfaces.
       `wp-embed.js` is conditionally enqueued on a page that contains another
       WordPress site's post embed, but the discovery links advertise this site's
       posts to other consumers. Removing both is not a front-end payload default;
@@ -1494,7 +1560,7 @@ core behaviour or hide ordinary admin UI for a preference.
       WordPress post embed and would make the ones that have one less robust.
       That is too small and too conditional a gain to justify another switch.
 
-- [x] **Return 404 for author feeds with author archives** ([#101](https://github.com/dknauss/Keel/issues/101)). Done 2026-08-23. Do not add a broad feed switch.
+- [x] **Return 404 for author feeds with author archives** ([#101](https://github.com/newlocalmedia/Keel/issues/101)). Done 2026-08-23. Do not add a broad feed switch.
       The main feed is a public publishing surface readers deliberately subscribe
       to, and per-post-type feeds are equally capable of being intentional. An
       author feed is different: it is the feed form of an archive Keel already
@@ -1508,7 +1574,7 @@ core behaviour or hide ordinary admin UI for a preference.
       archive keeps its existing home-page redirect. Global and post-type feeds
       remain untouched, and a real-query integration probe guards the two flags.
 
-- [x] **Revisions control — accepted as the one new setting** ([#102](https://github.com/dknauss/Keel/issues/102)). Done 2026-08-23. `readme.txt` recommends `WP_POST_REVISIONS` in
+- [x] **Revisions control — accepted as the one new setting** ([#102](https://github.com/newlocalmedia/Keel/issues/102)). Done 2026-08-23. `readme.txt` recommends `WP_POST_REVISIONS` in
       `wp-config.php` and offers no switch, which is the only place in the plugin
       that tells somebody to go and edit a file to get a default Keel is otherwise
       happy to set. Held by Admin and Site Enhancements and Disabler.
@@ -1521,7 +1587,7 @@ core behaviour or hide ordinary admin UI for a preference.
       an explicit `true` is indistinguishable from that default and cannot be
       presented as a detectable operator lock.
 
-- [~] **Disable dashboard widgets — not taken** ([#103](https://github.com/dknauss/Keel/issues/103)). Keel removes a dashboard widget
+- [~] **Disable dashboard widgets — not taken** ([#103](https://github.com/newlocalmedia/Keel/issues/103)). Keel removes a dashboard widget
       when the feature behind it is disabled — Recent Comments goes with comments
       — but Activity, Quick Draft, and Events and News are ordinary core UI, not
       residue of a policy Keel already applies. Calling them noise is a preference,
@@ -1717,7 +1783,7 @@ Recording these so they stop being re-litigated:
 - **Typography.** Decided 2026-10-19. Keel does not change `wptexturize` output
   or offer a "leave punctuation as typed" setting. The texturize fixes belong in
   core and, until then, in the separate
-  [feature plugin](https://github.com/dknauss/wp-texturize-inline-quote-fix), which
+  [feature plugin](https://github.com/newlocalmedia/wp-texturize-inline-quote-fix), which
   sites can use with or without Keel.
 - **Plugin/theme governance screens.** Dropped deliberately — blocking admin screens is a
   wordpress.org review problem, and it is not what a defaults plugin is for.
