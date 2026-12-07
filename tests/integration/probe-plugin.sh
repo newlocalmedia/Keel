@@ -84,7 +84,7 @@ if [ -f "$CONFIG" ]; then
 	echo
 fi
 
-wp plugin activate "$SLUG" --path="$WP" >/dev/null 2>&1 || {
+wp plugin activate "$SLUG" --path="$WP" --context=cli >/dev/null 2>&1 || {
 	echo "probe-plugin: could not activate $SLUG" >&2
 	exit 1
 }
@@ -105,7 +105,7 @@ POST="${CONFIG%.php}.post.php"
 if [ -f "$POST" ]; then
 	if ! wp eval-file "$POST" --path="$WP"; then
 		echo "probe-plugin: post-activation configuration of $SLUG failed; not probing a plugin in an unknown state." >&2
-		wp plugin deactivate "$SLUG" --path="$WP" >/dev/null 2>&1
+		wp plugin deactivate "$SLUG" --path="$WP" --context=cli >/dev/null 2>&1
 		exit 1
 	fi
 	echo
@@ -118,4 +118,4 @@ fi
 # the same either way, and it is the part worth not duplicating.
 PROBE_URL="$URL" PROBE_PATH="$WP" bash "$HERE/${PROBE_SCRIPT:-probe-teardown.sh}" "$LABEL"
 
-wp plugin deactivate "$SLUG" --path="$WP" >/dev/null 2>&1
+wp plugin deactivate "$SLUG" --path="$WP" --context=cli >/dev/null 2>&1

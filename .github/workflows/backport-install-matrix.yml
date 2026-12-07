@@ -152,12 +152,12 @@ jobs:
             wp core install --path=/tmp/keel-wp --url=http://127.0.0.1:8899 --title=Keel --admin_user=admin --admin_password=password --admin_email=admin@example.test --skip-email --allow-root
           fi
           ln -s "$GITHUB_WORKSPACE" /tmp/keel-wp/wp-content/plugins/keel
-          wp plugin activate keel --path=/tmp/keel-wp --allow-root
+          wp plugin activate keel --path=/tmp/keel-wp --context=cli --allow-root
 
       - name: Enable persistent object cache for the multisite diagnostic probe
         if: matrix.multisite
         run: |
-          wp plugin install redis-cache --activate-network --path=/tmp/keel-wp --allow-root
+          wp plugin install redis-cache --activate-network --path=/tmp/keel-wp --context=cli --allow-root
           wp redis enable --path=/tmp/keel-wp --allow-root
           wp redis status --path=/tmp/keel-wp --allow-root
 
