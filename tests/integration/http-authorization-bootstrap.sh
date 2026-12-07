@@ -66,9 +66,9 @@ build() {
     ln -s "$lab_repo" "$path/wp-content/plugins/$folder"
   fi
   if [[ "$name" == multi ]]; then
-    wp plugin activate "$folder" --network --path="$path" --allow-root
+    wp plugin activate "$folder" --network --path="$path" --context=cli --allow-root
   else
-    wp plugin activate "$folder" --path="$path" --allow-root
+    wp plugin activate "$folder" --path="$path" --context=cli --allow-root
   fi
 }
 

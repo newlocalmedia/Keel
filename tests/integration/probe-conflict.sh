@@ -41,15 +41,15 @@ if [ -z "$URL" ] || [ -z "$WP" ] || [ -z "$SLUG" ]; then
 	exit 2
 fi
 
-wp plugin deactivate --all --path="$WP" >/dev/null 2>&1
+wp plugin deactivate --all --path="$WP" --context=cli >/dev/null 2>&1
 # Keel records a divergence when it sees one; start without an old record.
 wp eval 'delete_transient( "keel_policy_divergence" );' --path="$WP" --skip-plugins >/dev/null 2>&1
 
 [ -f "$CONFIGS/$SLUG.php" ] && wp eval-file "$CONFIGS/$SLUG.php" --path="$WP" --skip-plugins --skip-themes >/dev/null 2>&1
-wp plugin activate "$SLUG" --path="$WP" >/dev/null 2>&1 || { echo "probe-conflict: could not activate $SLUG" >&2; exit 1; }
+wp plugin activate "$SLUG" --path="$WP" --context=cli >/dev/null 2>&1 || { echo "probe-conflict: could not activate $SLUG" >&2; exit 1; }
 [ -f "$CONFIGS/$SLUG.post.php" ] && wp eval-file "$CONFIGS/$SLUG.post.php" --path="$WP" >/dev/null 2>&1
 if [ "$REOPENER" != none ]; then
-	wp plugin activate "$REOPENER" --path="$WP" >/dev/null 2>&1 || { echo "probe-conflict: could not activate $REOPENER" >&2; exit 1; }
+	wp plugin activate "$REOPENER" --path="$WP" --context=cli >/dev/null 2>&1 || { echo "probe-conflict: could not activate $REOPENER" >&2; exit 1; }
 fi
 
 PERMA="$( wp eval 'echo get_permalink( 1 );' --path="$WP" 2>/dev/null | tr -d '\r' | tail -1 )"
@@ -107,4 +107,4 @@ case "$SLUG" in
 		;;
 esac
 
-wp plugin deactivate --all --path="$WP" >/dev/null 2>&1
+wp plugin deactivate --all --path="$WP" --context=cli >/dev/null 2>&1

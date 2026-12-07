@@ -90,9 +90,9 @@ jobs:
       - name: Prove shared authority with site-only activation after uninstall
         run: |
           set -euo pipefail
-          wp --path="$RUNNER_TEMP/hibp-budget-wp" plugin deactivate keel --network --url=http://hibp-budget.test
-          wp --path="$RUNNER_TEMP/hibp-budget-wp" plugin activate keel --url=http://hibp-budget.test
-          wp --path="$RUNNER_TEMP/hibp-budget-wp" plugin activate keel --url=http://hibp-budget.test/child/
+          wp --path="$RUNNER_TEMP/hibp-budget-wp" --context=cli plugin deactivate keel --network --url=http://hibp-budget.test
+          wp --path="$RUNNER_TEMP/hibp-budget-wp" --context=cli plugin activate keel --url=http://hibp-budget.test
+          wp --path="$RUNNER_TEMP/hibp-budget-wp" --context=cli plugin activate keel --url=http://hibp-budget.test/child/
           python3 tests/integration/hibp-budget-runner.py \
             --wp "$RUNNER_TEMP/hibp-budget-wp" \
             --cases scope,no_retention \
