@@ -5,7 +5,7 @@ Tags: security, updates, xml-rpc, disable comments, hardening
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.11.0
+Stable tag: 0.12.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -73,14 +73,14 @@ Each of Keel’s 47 defaults has a control and an explanation under **Settings �
 
 **Off only if you choose.** Keel can switch these off too, but leaves them as WordPress has them until you change them:
 
-* The REST API for visitors who are not logged in
-* XML-RPC as a whole
-* Application passwords, the separate passwords WordPress issues for apps
-* The tag in your pages and feeds that names your WordPress version
-* “Remember me” on the login screen
-* Password protection in the editor
-* The block editor, in favour of the Classic editor
-* Frequent background checks in the admin (the Heartbeat API), which can be slowed
+* **The REST API** for visitors who are not logged in
+* **XML-RPC** as a whole
+* **Application passwords**, the separate passwords WordPress issues for apps
+* **The tag in your pages and feeds that names your WordPress version**
+* **“Remember me”** on the login screen
+* **Password protection** in the editor
+* **The block editor**, in favour of the Classic editor
+* **Frequent background checks** in the admin (the Heartbeat API), which can be slowed
 
 == External services ==
 
@@ -198,6 +198,9 @@ Keel is free and will stay free. If it saves you an afternoon of securing a new 
 Bug reports and feature requests are welcome on the issue tracker: [https://github.com/newlocalmedia/Keel/issues](https://github.com/newlocalmedia/Keel/issues). If you have found a security problem, please report it privately rather than in a public issue — SECURITY.md ships with the plugin and says how.
 
 == Changelog ==
+
+= 0.12.0 =
+* Changed: with the Front-End Admin Bar set to Auto-hide, the toolbar now shows whenever the page is scrolled to the top and slides away as you scroll down. It also comes down as the pointer approaches the top of the window, before the pointer reaches the edge, and keyboard focus still reveals it anywhere. This keeps the toolbar reachable in browser full screen, where Chrome’s own toolbar covers the top edge of the page.
 
 = 0.11.0 =
 * Added: a Site Health check, Automatic security releases, warns when something stops WordPress from installing security releases on its own: recommended before a patch is due, critical once the site has fallen behind its release line. It names the cause, such as `WP_AUTO_UPDATE_CORE` in wp-config or the plugin, theme or must-use plugin that filters updates off, and gives hosts that manage updates themselves, such as GoDaddy, WP Engine, and Pantheon, information instead of a warning. On multisite it runs on the main site only.
@@ -329,6 +332,9 @@ Bug reports and feature requests are welcome on the issue tracker: [https://gith
 Entries for 0.6.2 and earlier are in `changelog.txt` in the plugin’s repository: [https://github.com/newlocalmedia/Keel/blob/main/changelog.txt](https://github.com/newlocalmedia/Keel/blob/main/changelog.txt). Versions before 0.5.9 were not published to the directory; their entries are the development history that led to the first release.
 
 == Upgrade Notice ==
+
+= 0.12.0 =
+Auto-hide now shows the front-end toolbar at the top of the page and as the pointer nears the top of the window, so it stays reachable in browser full screen. Saved settings carry over.
 
 = 0.11.0 =
 Adds an Automatic security releases check to Site Health. With Login Answers on, failed sign-ins for unknown accounts now take as long as real ones. The Help tabs are rewritten, and Auto-hide no longer leaves a blank strip. Saved settings carry over.
