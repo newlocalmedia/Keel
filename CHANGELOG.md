@@ -1,3 +1,7 @@
+## 0.12.1 (2026-12-08)
+
+- Changed: Keel is tested up to WordPress 7.2, and in Site Health → Info, Keel’s update-check disclosure (what WordPress sends to WordPress.org when it checks for updates) now covers stable WordPress 6.4–7.2 instead of marking 7.2 “unverified,” because 7.2 sends the same update requests as 7.1.5. Pre-release versions still show as unverified.
+
 ## 0.12.0 (2026-12-03)
 
 - Changed: with the Front-End Admin Bar set to Auto-hide, the toolbar now shows whenever the page is scrolled to the top and slides away as you scroll down. It also comes down as the pointer approaches the top of the window, before the pointer reaches the edge, and keyboard focus still reveals it anywhere. This keeps the toolbar reachable in browser full screen, where Chrome's own toolbar covers the top edge of the page.

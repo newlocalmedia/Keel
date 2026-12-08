@@ -387,6 +387,14 @@ the WordPress.com settings-save confirmation below passed on 2026-10-27.
   - Add offer freshness, next scheduled core check and recent update failures.
   - Distinguish an unknown external scheduler from a broken WP-Cron configuration.
 
+## 0.12.1 — release prepared 2026-12-08
+
+- [ ] **Release 0.12.1** — Tested up to WordPress 7.2, and the update-check disclosure
+  covers 7.2 (#395). 0.12.0 was prepared but never tagged, so 0.12.1 is the first
+  published release to carry the #428 Auto-hide change. Still to do: deliver the AX
+  port in #429 so `bin/counterpart-sweep` is clear, merge, and tag with
+  `bin/changeset tag --push`.
+
 ## 0.12.0 — release prepared 2026-12-03
 
 - [ ] **Release 0.12.0** — Auto-hide reveals the front-end toolbar at the top of the

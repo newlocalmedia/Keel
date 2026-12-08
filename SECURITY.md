@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-The current version is `0.12.0`.
+The current version is `0.12.1`.
 Keel is published on wordpress.org as `keel-defaults`; install the published
 stable version from the plugin directory. GitHub releases remain available for
 anyone who prefers them. The rolling build of `main` on the `rolling-build`
