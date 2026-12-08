@@ -31,6 +31,10 @@ On 2026-11-25, 7.2 was added after diffing `wp-includes/update.php` and
 `class-wp-http.php` between the 7.1.5 and 7.2-RC3 packages: `wp_version_check()`,
 `wp_update_plugins()` and `wp_update_themes()` build the same requests. 7.2 only
 adds deferred-translation helpers, which are not part of any request.
+On 2026-12-08 the same diff was repeated against the released 7.2 package, with
+the same result: the three functions are unchanged from 7.1.5. Between RC3 and
+the release, `update.php` changed only the translations count in
+`wp_get_update_data()`, and `class-wp-http.php` did not change.
 Reference functions: [wp_version_check](https://developer.wordpress.org/reference/functions/wp_version_check/),
 [wp_update_plugins](https://developer.wordpress.org/reference/functions/wp_update_plugins/) and
 [wp_update_themes](https://developer.wordpress.org/reference/functions/wp_update_themes/).

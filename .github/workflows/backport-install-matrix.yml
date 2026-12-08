@@ -27,13 +27,14 @@ jobs:
         include:
           - id: '6.4-floor'
             branch: '6.4'
-            forward: '7.2-RC3'
+            forward: '7.2'
             php: '8.1'
             locale: en_US
             multisite: false
-          # WordPress.org publishes no localized packages for a release candidate
-          # (downloads.wordpress.org/release/fr_FR/wordpress-7.2-RC3.zip is a 404),
-          # so the localized row moves forward to the newest final release instead.
+          # Localized packages follow a release by hours or days: on 2026-12-08, release
+          # day, downloads.wordpress.org/release/fr_FR/wordpress-7.2.zip was still a 404.
+          # So the localized row moves forward to the newest release that has a fr_FR
+          # package. Raise it to 7.2 once that package exists.
           - id: '6.8-fr'
             branch: '6.8'
             forward: '7.1'
@@ -42,23 +43,30 @@ jobs:
             multisite: false
           - id: '6.9-multisite'
             branch: '6.9'
-            forward: '7.2-RC3'
+            forward: '7.2'
             php: '8.2'
             locale: en_US
             multisite: true
           - id: '7.0-line'
             branch: '7.0'
-            forward: '7.2-RC3'
+            forward: '7.2'
             php: '8.2'
             locale: en_US
             multisite: false
-          # A fresh install of the next release, so every contract below runs on it
+          - id: '7.1-line'
+            branch: '7.1'
+            forward: '7.2'
+            php: '8.2'
+            locale: en_US
+            multisite: false
+          # A fresh install of the newest release, so every contract below runs on it
           # directly rather than only after an upgrade. No same-line patch exists
-          # yet, so this row skips the branch resolver and the rollback step. Move
-          # it to the final release once it ships, and to the next RC after that.
+          # yet, so this row skips the branch resolver and the rollback step. Once
+          # 7.2.1 ships, replace it with a 7.2-line row and point this one at the
+          # next release candidate.
           - id: '7.2-fresh'
             branch: '7.2'
-            fresh: '7.2-RC3'
+            fresh: '7.2'
             php: '8.6'
             locale: en_US
             multisite: false
@@ -69,7 +77,7 @@ jobs:
           # same-line patch, one where majors are permitted and core steps over it.
           - id: '6.9-operable-minor'
             branch: '6.9'
-            forward: '7.2-RC3'
+            forward: '7.2'
             php: '8.2'
             locale: en_US
             multisite: false
@@ -77,7 +85,7 @@ jobs:
             majors: false
           - id: '6.9-operable-majors'
             branch: '6.9'
-            forward: '7.2-RC3'
+            forward: '7.2'
             php: '8.2'
             locale: en_US
             multisite: false
