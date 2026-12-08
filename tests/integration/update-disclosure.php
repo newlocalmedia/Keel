@@ -34,7 +34,11 @@ try {
 		} else {
 			$assert( false !== strpos( $text, 'not evidence' ), 'No transmission assertion.' );
 		}
-		$assert( false === strpos( $text, 'localhost' ) && false === strpos( $text, $version ), 'No actual site URL or installed version.' );
+		// The coverage line names the audited range, "6.4–7.2", as a fixed string. On a
+		// site running exactly 7.2 that range contains the installed version without
+		// reporting it, so it is removed before looking for the version.
+		$dynamic = preg_replace( '/\d+\.\d+(?:–|\\\\u2013)\d+\.\d+/u', '', $text );
+		$assert( false === strpos( $text, 'localhost' ) && false === strpos( $dynamic, $version ), 'No actual site URL or installed version.' );
 		$GLOBALS['wp_version'] = '99.9';
 		$unknown               = keel_defaults_update_disclosure_info( array() );
 		$assert( ! isset( $unknown['keel_update_disclosure']['fields']['core'] ), 'Future version has no fabricated category coverage.' );
