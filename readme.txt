@@ -5,7 +5,7 @@ Tags: security, updates, xml-rpc, disable comments, hardening
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.12.0
+Stable tag: 0.12.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -199,6 +199,9 @@ Bug reports and feature requests are welcome on the issue tracker: [https://gith
 
 == Changelog ==
 
+= 0.12.1 =
+* Changed: Keel is tested up to WordPress 7.2, and in Site Health → Info, Keel’s update-check disclosure (what WordPress sends to WordPress.org when it checks for updates) now covers stable WordPress 6.4–7.2 instead of marking 7.2 “unverified,” because 7.2 sends the same update requests as 7.1.5. Pre-release versions still show as unverified.
+
 = 0.12.0 =
 * Changed: with the Front-End Admin Bar set to Auto-hide, the toolbar now shows whenever the page is scrolled to the top and slides away as you scroll down. It also comes down as the pointer approaches the top of the window, before the pointer reaches the edge, and keyboard focus still reveals it anywhere. This keeps the toolbar reachable in browser full screen, where Chrome’s own toolbar covers the top edge of the page.
 
@@ -332,6 +335,9 @@ Bug reports and feature requests are welcome on the issue tracker: [https://gith
 Entries for 0.6.2 and earlier are in `changelog.txt` in the plugin’s repository: [https://github.com/newlocalmedia/Keel/blob/main/changelog.txt](https://github.com/newlocalmedia/Keel/blob/main/changelog.txt). Versions before 0.5.9 were not published to the directory; their entries are the development history that led to the first release.
 
 == Upgrade Notice ==
+
+= 0.12.1 =
+Auto-hide now shows the front-end toolbar at the top of the page and as the pointer nears the top of the window, so it stays reachable in browser full screen. Tested up to WordPress 7.2, and Site Health’s update-check disclosure now covers 7.2. Saved settings carry over.
 
 = 0.12.0 =
 Auto-hide now shows the front-end toolbar at the top of the page and as the pointer nears the top of the window, so it stays reachable in browser full screen. Saved settings carry over.
