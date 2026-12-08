@@ -337,7 +337,7 @@ Entries for 0.6.2 and earlier are in `changelog.txt` in the plugin’s repositor
 == Upgrade Notice ==
 
 = 0.12.1 =
-Tested up to WordPress 7.2, and the update-check disclosure in Site Health now covers 7.2. Auto-hide now shows the front-end toolbar at the top of the page and as the pointer nears the top of the window. Saved settings carry over.
+Auto-hide now shows the front-end toolbar at the top of the page and as the pointer nears the top of the window, so it stays reachable in browser full screen. Tested up to WordPress 7.2, and Site Health’s update-check disclosure now covers 7.2. Saved settings carry over.
 
 = 0.12.0 =
 Auto-hide now shows the front-end toolbar at the top of the page and as the pointer nears the top of the window, so it stays reachable in browser full screen. Saved settings carry over.

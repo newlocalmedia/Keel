@@ -397,10 +397,9 @@ the WordPress.com settings-save confirmation below passed on 2026-10-27.
 
 ## 0.12.0 — release prepared 2026-12-03
 
-- [ ] **Release 0.12.0** — Auto-hide reveals the front-end toolbar at the top of the
-  page and as the pointer nears the top of the window (#428). Version metadata,
-  changelog, upgrade notice and `.pot` are prepared in #428. Still to do: merge and tag
-  with `bin/changeset tag --push`. The AX port is pending, tracked in #429.
+- [x] **Release 0.12.0** — superseded by 0.12.1. Auto-hide reveals the front-end toolbar at the
+  top of the page and as the pointer nears the top of the window (#428). Merged to main but
+  never tagged; 0.12.1 publishes it. The AX port is tracked in #429.
 
 ## 0.11.0 — release prepared 2026-12-01
 
