@@ -2,7 +2,7 @@ LAB=${KEEL_LA_LAB:-/tmp/keel-login-answers-lab}
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 KEEL=${KEEL_LA_KEEL:-$(cd "$HERE/../../.." && pwd)}
 export KEEL_LA_STATE=$LAB/state
-WP="${KEEL_LA_WPCLI:-wp} --allow-root"
+WP="${KEEL_LA_WPCLI:-wp} --allow-root --context=cli"
 DATADIR=$LAB/mysql
 db_start() {
   [ -d $DATADIR/mysql ] || mariadb-install-db --no-defaults --datadir=$DATADIR --user=root >/dev/null 2>&1

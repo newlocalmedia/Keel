@@ -316,6 +316,19 @@ than blocking an unrelated patch by default.
 
 ## Things that will waste an hour if you do not know them
 
+**WP-CLI 3 runs `wp plugin` and `wp theme` commands as a logged-in admin.**
+WP-CLI 3.0 changed the default `--context` from `cli` to `auto`, which picks the
+admin context for those two command groups and `cli` for everything else. An
+admin-context `wp plugin activate` loads wp-admin, fires `admin_init`, asks
+WordPress.org for core, plugin, and theme updates, and schedules extra cron
+events. On a fresh WordPress 7.1.5 site, activating Keel that way left
+`update_core`, `update_plugins`, and `update_themes` filled in and four more
+cron hooks scheduled; with `--context=cli` none of that happened, and Keel's own
+options were the same either way. The update probes measure that offer cache, so
+every lab script pins `--context=cli` on these calls or in its WP-CLI wrapper,
+and `tests/wp-cli-context-pin.php` fails when a new call leaves it out.
+`wp eval` and `wp eval-file` were never affected.
+
 **A transient hook does not fire for a write that changes nothing.**
 `set_site_transient()` runs `set_site_transient_{$transient}` only when the store
 reports a change, and updating an option to its current value is not one. Core

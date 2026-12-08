@@ -15,7 +15,7 @@ if [[ "$lab_wp" != /* || "$lab_wp" == / || -e "$lab_wp/wp-config.php" || -e "$la
 fi
 mkdir -p "$lab_wp"
 lab_wp="$(cd -- "$lab_wp" && pwd)"
-wp_lab() { wp --path="$lab_wp" --allow-root "$@"; }
+wp_lab() { wp --path="$lab_wp" --allow-root --context=cli "$@"; }
 
 wp_lab core download --version="$lab_version" --locale=en_US
 wp_lab config create --dbname="${KEEL_LAB_DB_NAME:-wordpress}" \
