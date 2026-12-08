@@ -397,6 +397,38 @@ sweep all passed by 2026-10-27; tagging and publication remain. See the [release
 
 ## Later
 
+- [ ] **Test against WordPress trunk and the previous major every week.**
+  Proposed 2026-12-08 (Dan), after Aaron Jorbin’s
+  [Ten Out Of Ten – No Notes](https://github.com/aaronjorbin/ten-out-of-ten-no-notes)
+  (GPL; credit it). Keel’s CI tests the WordPress it installs today, so a core
+  change that breaks a default is found after a release ships, not before. Add a
+  scheduled workflow (weekly, plus manual dispatch) that runs the real-WordPress
+  checks against three cores: the newest point release of the previous major,
+  latest, and trunk. Resolve the previous major from
+  `api.wordpress.org/core/stable-check/1.0/` rather than pinning it, so the row
+  moves on by itself. A trunk failure opens or updates one issue and does not
+  block pull requests; trunk is a smoke alarm, not a gate. Weigh which lab
+  suites earn a trunk row against the runner minutes. AX’s compatibility matrix
+  tops out at a pinned 7.1 zip, so the same job is a candidate there.
+
+- [ ] **Run WordPress Plugin Check on the zip that ships.** Proposed 2026-12-08
+  (Dan), same source. Run
+  [`WordPress/plugin-check-action`](https://github.com/WordPress/plugin-check-action)
+  in CI against the output of `bin/build-zip.sh`, not the repository checkout,
+  so it checks exactly what WordPress.org receives and catches a dev file that
+  slipped into the package. Start it as a non-blocking job, settle or document
+  any findings it reports today, then make it required. Same check for AX.
+
+- [ ] **Question for Dan: an optional switch to turn off block-editor Notes?**
+  Proposed 2026-12-08, same source. That plugin removes the `notes` flag from
+  each post type’s `editor` support (on `register_post_type_args`, plus a late
+  `init` sweep), never touches stored `note` comments, and has a per-post-type
+  filter. Keel’s stance so far runs the other way: “comments off, editorial
+  Notes stay” (`keel_allowed_comment_types`, `tests/comments.php`). If this is
+  added, it would be a separate setting, off by default, with Notes untouched
+  by the comments switch. Decide first whether Keel should own it or point to
+  that plugin in `docs/settings.md`.
+
 - [ ] **Record last logins whenever they are useful, not only with the list-table helpers.**
   Proposed 2026-12-01 (Dan). Today `keel_last_login` is written on `wp_login`
   only while Admin List Tables is set to `tidy_helpers` (off by default), so
