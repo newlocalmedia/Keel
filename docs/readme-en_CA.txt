@@ -13,6 +13,10 @@ Change WordPress’s hidden defaults for updates, passwords, comments, and XML-R
 
 == Description ==
 
+[Live demo](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/newlocalmedia/Keel/main/playground/blueprint-stable.json) | [Documentation](https://github.com/newlocalmedia/Keel#readme) | [Settings guide](https://github.com/newlocalmedia/Keel/blob/main/docs/settings.md) | [Changelog](https://github.com/newlocalmedia/Keel/blob/main/CHANGELOG.md) | [Support](https://wordpress.org/support/plugin/keel-defaults/) | [Report a bug](https://github.com/newlocalmedia/Keel/issues) | [Report a vulnerability](https://github.com/newlocalmedia/Keel/blob/main/SECURITY.md)
+
+**Solid WordPress defaults that verify they are working.**
+
 A new WordPress site leaves you with decisions that matter: who decides when WordPress, plugins, and themes update; whether an older version of WordPress gets the security patches it is still eligible for; how strong passwords must be; and what the outside world — including threat actors — can learn about your site and its users.
 
 WordPress has default behaviours for all of these, but you can’t review or change most of them in an admin screen. Keel lets you do that, and it uniquely verifies that each chosen setting is actually taking effect. Keel is opinionated: it makes these decisions for you, then surfaces each one as a well-explained option you can change.
@@ -45,7 +49,13 @@ Every WordPress site is safer with Keel installed, even if it’s a set-and-forg
 
 Keel is especially useful if you build or look after many sites, as a freelancer, an agency, or the owner of a membership community or multisite network.
 
-Keel is free, with no paid version, no account to create, and no upsells in your dashboard.
+= Free, and made in the open =
+
+Every feature is free, with no paid version, no account to create, no licence key, and no upsells in your dashboard. Keel is Dan Knauss’s project at New Local Media, built in public on [GitHub](https://github.com/newlocalmedia/Keel), and questions in the [support forum](https://wordpress.org/support/plugin/keel-defaults/) reach the person who wrote the code.
+
+= Why “Keel”? =
+
+A keel is the backbone along the bottom of a boat. You rarely see it, but it keeps the boat upright and on course when the wind shifts. That’s the job I want this plugin to do for a WordPress site: sit below the waterline, hold sound defaults, and keep the site steady without anyone having to think about it.
 
 = Safe to use, easy to undo =
 
@@ -81,6 +91,21 @@ Each of Keel’s 47 defaults has a control and an explanation under **Settings �
 * **Password protection** in the editor
 * **The block editor**, in favour of the Classic editor
 * **Frequent background checks** in the admin (the Heartbeat API), which can be slowed
+
+== Lightweight by design ==
+
+Most of Keel’s defaults switch a WordPress feature off or add a response header, so your public pages do less work, not more.
+
+* **No stylesheet or script files on your public pages.** The emoji script Keel removes is one fewer. Logged-in users who see the admin bar get a few lines of inline CSS for the features that need it.
+* **No custom database tables, post types, or user data of its own** beyond its settings. Its reports are built in the admin, cached, and refreshed in the background.
+* **Outside lookups are rare and cached.** The breach check runs only when a password is set or someone logs in, and the WordPress version check about once a day.
+* **Nothing left behind.** Uninstalling removes all of Keel’s own data.
+
+== Development ==
+
+Source code, developer documentation, and the issue tracker are in the [Keel repository on GitHub](https://github.com/newlocalmedia/Keel). Bug reports, feature requests, and pull requests are welcome. [CONTRIBUTING.md](https://github.com/newlocalmedia/Keel/blob/main/CONTRIBUTING.md) explains how to set up, test, and submit a change.
+
+If you have found a security problem, please report it privately rather than in a public issue. [SECURITY.md](https://github.com/newlocalmedia/Keel/blob/main/SECURITY.md) ships with the plugin and says how.
 
 == External services ==
 
@@ -174,6 +199,10 @@ Yes. Go to **Settings → Site Defaults** and use **Download JSON** under Export
 
 Yes. Many defaults can be set with a `wp-config.php` constant or a filter, for example `KEEL_DISABLE_HIBP` or `KEEL_ALLOW_NONPRODUCTION_MAIL`. A constant wins over the settings screen, and the screen shows when a setting is being overridden. The full list is in the plugin’s documentation on GitHub.
 
+= Which translations are available? =
+
+The Languages list on this page shows the published language packs. Keel is translation-ready, and new languages appear as community translations are approved on [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/keel-defaults/).
+
 == Screenshots ==
 
 1. Site Health → Status. Whether your version of WordPress has known vulnerabilities, which secure fix is available for it, and what WordPress itself is offering.
@@ -194,8 +223,6 @@ Keel is licensed GPL-2.0-or-later. The full text is in [LICENSE](https://github.
 == Support This Plugin ==
 
 Keel is free and will stay free. If it saves you an afternoon of securing a new site, or keeps a staging server from emailing your client’s customers, you can support its maintenance through [GitHub Sponsors](https://github.com/sponsors/dknauss).
-
-Bug reports and feature requests are welcome on the issue tracker: [https://github.com/newlocalmedia/Keel/issues](https://github.com/newlocalmedia/Keel/issues). If you have found a security problem, please report it privately rather than in a public issue — SECURITY.md ships with the plugin and says how.
 
 == Changelog ==
 
