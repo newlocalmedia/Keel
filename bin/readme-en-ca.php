@@ -43,6 +43,7 @@ function keel_readme_en_ca_words() {
 		'catalogs'    => 'catalogues',
 		'center'      => 'centre',
 		'centers'     => 'centres',
+		'centerline'  => 'centreline',
 		'canceled'    => 'cancelled',
 		'canceling'   => 'cancelling',
 		'labeled'     => 'labelled',
