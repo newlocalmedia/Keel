@@ -49,14 +49,6 @@ Every WordPress site is safer with Keel installed, even if it’s a set-and-forg
 
 Keel is especially useful if you build or look after many sites, as a freelancer, an agency, or the owner of a membership community or multisite network.
 
-= Free, and made in the open =
-
-Every feature is free, with no paid version, no account to create, no license key, and no upsells in your dashboard. Keel is Dan Knauss’s project at New Local Media, built in public on [GitHub](https://github.com/newlocalmedia/Keel), and questions in the [support forum](https://wordpress.org/support/plugin/keel-defaults/) reach the person who wrote the code.
-
-= Why “Keel”? =
-
-A keel is the structural backbone of a sailing vessel, running along the centerline under the hull from stem to stern. It strengthens the hull, reduces sideways drift, and — on smaller sailing craft — an extended keel lowers the center of gravity to help keep the boat upright. You rarely see or think about the keel, but it keeps you upright and on course when the wind shifts. That’s the job I want this plugin to do for any WordPress site.
-
 = Safe to use, easy to undo =
 
 Each of Keel’s 47 defaults has a control and an explanation under **Settings → Site Defaults**. Some settings depend on others or are managed by configuration or network policy. The [settings guide](https://github.com/newlocalmedia/Keel/blob/main/docs/settings.md) explains each one in detail.
@@ -91,6 +83,14 @@ Each of Keel’s 47 defaults has a control and an explanation under **Settings �
 * **Password protection** in the editor
 * **The block editor**, in favor of the Classic editor
 * **Frequent background checks** in the admin (the Heartbeat API), which can be slowed
+
+= Free, and made in the open =
+
+Every feature is free, with no paid version, no account to create, no license key, and no upsells in your dashboard. Keel is Dan Knauss’s project at New Local Media, built in public on [GitHub](https://github.com/newlocalmedia/Keel), and questions in the [support forum](https://wordpress.org/support/plugin/keel-defaults/) reach the person who wrote the code.
+
+= Why “Keel”? =
+
+A keel is the structural backbone of a sailing vessel, running along the centerline under the hull from stem to stern. It strengthens the hull, reduces sideways drift, and — on smaller sailing craft — an extended keel lowers the center of gravity to help keep the boat upright. You rarely see or think about the keel, but it keeps you upright and on course when the wind shifts. That’s the job I want this plugin to do for any WordPress site.
 
 == Lightweight by design ==
 
