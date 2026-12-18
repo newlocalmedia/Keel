@@ -55,7 +55,7 @@ Every feature is free, with no paid version, no account to create, no license ke
 
 = Why “Keel”? =
 
-A keel is the backbone along the bottom of a boat. You rarely see it, but it keeps the boat upright and on course when the wind shifts. That’s the job I want this plugin to do for a WordPress site: sit below the waterline, hold sound defaults, and keep the site steady without anyone having to think about it.
+A keel is the structural backbone of a sailing vessel, running along the centerline under the hull from stem to stern. It strengthens the hull, reduces sideways drift, and — on smaller sailing craft — an extended keel lowers the center of gravity to help keep the boat upright. You rarely see or think about the keel, but it keeps you upright and on course when the wind shifts. That’s the job I want this plugin to do for any WordPress site.
 
 = Safe to use, easy to undo =
 
