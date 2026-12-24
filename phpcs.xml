@@ -95,4 +95,18 @@
 		<exclude-pattern>includes/bootstrap.php</exclude-pattern>
 		<exclude-pattern>tests/*</exclude-pattern>
 	</rule>
+	<!--
+		Four checks borrowed one by one from WordPress VIP's standard
+		(automattic/vipwpcs), not the whole ruleset: its VIP-hosting rules don't
+		fit a plugin that runs anywhere, and one of them objects to hiding the
+		admin bar, which Keel's Front-End Admin Bar setting does on purpose.
+		  - exit after wp_redirect() / wp_safe_redirect()
+		  - the right escaping function for the spot, such as esc_url() in href
+		  - every filter callback returns a value
+		  - remote requests keep timeouts at 3 seconds or less
+	-->
+	<rule ref="WordPressVIPMinimum.Security.ExitAfterRedirect"/>
+	<rule ref="WordPressVIPMinimum.Security.ProperEscapingFunction"/>
+	<rule ref="WordPressVIPMinimum.Hooks.AlwaysReturnInFilter"/>
+	<rule ref="WordPressVIPMinimum.Performance.RemoteRequestTimeout"/>
 </ruleset>

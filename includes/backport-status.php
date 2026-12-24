@@ -51,6 +51,7 @@ function keel_defaults_stable_check() {
 		KEEL_DEFAULTS_STABLE_CHECK_URL,
 		array(
 			// Short: this can run on a cold cache during a Site Health render.
+			// phpcs:ignore WordPressVIPMinimum.Performance.RemoteRequestTimeout.timeout_timeout -- A good answer is cached for a day and a failure for 5 minutes, so a slow api.wordpress.org stalls at most one admin request every 5 minutes. 3 seconds would fail more often on slow hosts.
 			'timeout'    => 5,
 			'user-agent' => 'Keel; ' . home_url( '/' ),
 		)
