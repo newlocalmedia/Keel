@@ -52,6 +52,47 @@ add_action(
 	}
 );
 
+// Round 2 fixtures (round-2-probes.md), printed before the footer scripts.
+add_action(
+	'wp_footer',
+	function () {
+		if ( keel_csp_lab_param( 'discard' ) ) {
+			wp_get_script_tag( array( 'src' => KEEL_CSP_LAB_CDN . '/lab/discarded.js' ) );
+			wp_get_inline_script_tag( 'window.LAB_DISCARDED = 1;' );
+		}
+		if ( keel_csp_lab_param( 'twosrc' ) ) {
+			wp_print_script_tag(
+				array(
+					'SRC' => KEEL_CSP_LAB_CDN . '/lab/first.js',
+					'src' => KEEL_CSP_LAB_CDN . '/lab/second.js',
+				)
+			);
+		}
+		if ( keel_csp_lab_param( 'latin' ) ) {
+			wp_print_inline_script_tag( 'window.LAB_LATIN = "é";' );
+		}
+		if ( keel_csp_lab_param( 'switchprint' ) && is_multisite() && get_site( 2 ) ) {
+			switch_to_blog( 2 );
+			wp_print_inline_script_tag( 'window.LAB_SWITCHED = 1;' );
+			wp_get_inline_script_tag( 'window.LAB_SWITCH_DISCARD = 1;' );
+			restore_current_blog();
+		}
+	},
+	4
+);
+
+// Write log: every write to an option or site option named keel*.
+foreach ( array( 'added_option', 'updated_option', 'deleted_option', 'add_site_option', 'update_site_option', 'delete_site_option' ) as $keel_csp_lab_hook ) {
+	add_action(
+		$keel_csp_lab_hook,
+		function ( $name ) use ( $keel_csp_lab_hook ) {
+			if ( is_string( $name ) && 0 === strpos( $name, 'keel' ) && isset( $_GET['labreq'] ) ) {
+				file_put_contents( WP_CONTENT_DIR . '/lab-writes.log', sanitize_key( wp_unslash( $_GET['labreq'] ) ) . "\t{$keel_csp_lab_hook}\t{$name}\n", FILE_APPEND );
+			}
+		}
+	);
+}
+
 add_action(
 	'wp_footer',
 	function () {
@@ -88,6 +129,9 @@ add_filter(
 		if ( 'lab-cdn' !== $handle ) {
 			return $tag;
 		}
+		if ( keel_csp_lab_param( 'droptag' ) ) {
+			return '';
+		}
 		if ( keel_csp_lab_param( 'addattr' ) ) {
 			$tag = str_replace( '<script ', '<script defer data-lab="1" ', $tag );
 		}
@@ -107,6 +151,8 @@ add_action(
 		if ( 'fa' === $other ) {
 			header( "Content-Security-Policy: frame-ancestors 'self'" );
 			header( "Content-Security-Policy-Report-Only: frame-ancestors 'self'" );
+		} elseif ( 'attr' === $other ) {
+			header( "Content-Security-Policy-Report-Only: script-src-attr 'none'" );
 		} elseif ( 'script' === $other ) {
 			header( "Content-Security-Policy-Report-Only: script-src 'none'" );
 		}

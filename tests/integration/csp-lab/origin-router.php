@@ -12,6 +12,9 @@ $map  = array(
 	'/lab/other.js' => "window.LAB_OTHER = 1;\n",
 	'/lab/dep.js'   => "export const dep = 1; window.LAB_DEP = 1;\n",
 	'/x.js'         => "window.PWNED = 'evil origin ran';\n",
+	'/lab/first.js'     => "window.LAB_FIRST = 1;\n",
+	'/lab/second.js'    => "window.LAB_SECOND = 1;\n",
+	'/lab/discarded.js' => "window.LAB_DISCARDED_SRC = 1;\n",
 );
 if ( ! isset( $map[ $path ] ) ) {
 	http_response_code( 404 );

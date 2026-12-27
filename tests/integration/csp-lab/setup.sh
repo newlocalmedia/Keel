@@ -12,7 +12,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 KEEL="$(cd "$HERE/../../.." && pwd)"
 LAB="${LAB:-/tmp/keel-csp-lab}"
 WP="${WP:-wp}"
-CELLS="${CELLS:-w68:6.8:8068 w69:6.9:8069 w72:7.2:8072}"
+CELLS="${CELLS:-w68:6.8:8068 w69:6.9:8069 w72:7.2:8072 m72:7.2:8073:multi}"
 mkdir -p "$LAB"
 
 if [ ! -d "$LAB/sqlite-database-integration" ]; then
@@ -21,7 +21,7 @@ if [ ! -d "$LAB/sqlite-database-integration" ]; then
 fi
 
 for cell in $CELLS; do
-	IFS=: read -r name version port <<<"$cell"
+	IFS=: read -r name version port kind <<<"$cell"
 	d="$LAB/$name"
 	w() { $WP --allow-root --path="$d" "$@"; }
 	rm -rf "$d" && mkdir -p "$d"
@@ -33,11 +33,27 @@ for cell in $CELLS; do
 	w config set WP_DEBUG true --raw --quiet
 	w config set WP_DEBUG_LOG true --raw --quiet
 	w config set WP_DEBUG_DISPLAY false --raw --quiet
-	w core install --url="http://127.0.0.1:$port" --title="Keel CSP lab" --admin_user=labadmin --admin_password=labpass \
-		--admin_email=labadmin@example.test --skip-email --quiet
+	if [ "${kind:-}" = "multi" ]; then
+		w core multisite-install --url="http://127.0.0.1:$port" --title="Keel CSP lab" --admin_user=labadmin --admin_password=labpass \
+			--admin_email=labadmin@example.test --skip-email --skip-config --quiet
+		w config set MULTISITE true --raw --quiet
+		w config set SUBDOMAIN_INSTALL false --raw --quiet
+		w config set DOMAIN_CURRENT_SITE "127.0.0.1:$port" --quiet
+		w config set PATH_CURRENT_SITE / --quiet
+		w config set SITE_ID_CURRENT_SITE 1 --raw --quiet
+		w config set BLOG_ID_CURRENT_SITE 1 --raw --quiet
+		w site create --slug=two --title="Site two" --quiet
+	else
+		w core install --url="http://127.0.0.1:$port" --title="Keel CSP lab" --admin_user=labadmin --admin_password=labpass \
+			--admin_email=labadmin@example.test --skip-email --quiet
+	fi
 	w rewrite structure '/%postname%/' --quiet
 	ln -sfn "$KEEL" "$d/wp-content/plugins/keel"
-	w plugin activate keel --quiet
+	if [ "${kind:-}" = "multi" ]; then
+		w plugin activate keel --network --quiet
+	else
+		w plugin activate keel --quiet
+	fi
 	mkdir -p "$d/wp-content/mu-plugins/keel-csp-lab"
 	cp "$HERE/lab-plugin.php" "$HERE/lab-text-template.php" "$HERE/lab-local.js" "$HERE/lab-entry.js" "$d/wp-content/mu-plugins/keel-csp-lab/"
 	printf '<?php\nrequire __DIR__ . "/keel-csp-lab/lab-plugin.php";\n' > "$d/wp-content/mu-plugins/keel-csp-lab.php"

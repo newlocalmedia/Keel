@@ -11,6 +11,7 @@
 'use strict';
 
 const { execFileSync } = require( 'child_process' );
+const crypto = require( 'crypto' );
 const fs = require( 'fs' );
 const http = require( 'http' );
 const path = require( 'path' );
@@ -20,12 +21,12 @@ const LAB = process.env.LAB || '/tmp/keel-csp-lab';
 const WPCLI = ( process.env.WP || 'wp' ).split( ' ' );
 const OUT = process.argv[ 2 ] || path.join( LAB, 'results' );
 const KEEL_ROOT = path.resolve( __dirname, '../../..' );
-const CELLS = ( process.env.CELLS || 'w68:6.8:8068 w69:6.9:8069 w72:7.2:8072' )
+const CELLS = ( process.env.CELLS || 'w68:6.8:8068 w69:6.9:8069 w72:7.2:8072 m72:7.2:8073:multi' )
 	.split( /\s+/ )
 	.filter( Boolean )
 	.map( ( c ) => {
-		const [ name, version, port ] = c.split( ':' );
-		return { name, version, base: `http://127.0.0.1:${ port }`, dir: path.join( LAB, name ) };
+		const [ name, version, port, kind ] = c.split( ':' );
+		return { name, version, kind: kind || 'single', base: `http://127.0.0.1:${ port }`, dir: path.join( LAB, name ) };
 	} )
 	.filter( ( c ) => fs.existsSync( c.dir ) );
 
@@ -178,6 +179,7 @@ async function browserVisit( ctx, url, { click = null, wait = 800 } = {} ) {
 			LAB_DEP: window.LAB_DEP || null,
 			LAB_ENTRY: window.LAB_ENTRY || null,
 			LAB_MANY: window.LAB_MANY || null,
+			LAB_SWITCHED: window.LAB_SWITCHED || null,
 			json: parse( 'lab-json' ),
 			ld: parse( 'lab-ld' ),
 		};
@@ -352,7 +354,7 @@ async function runCell( browser, cell ) {
 		const reported = R.jsonp.reports.some( ( t ) => /rest_route|_jsonp/.test( t ) );
 		const eBlocked = ! E || ! E.jsonp.dialog;
 		const ok = offNormal && ( refused || ( reported && eBlocked ) );
-		record( 'P9', n, ok ? 'PASS' : 'FAIL', { onWrapped, offWrapped, refusedWhileOn: refused, reportedInReportOnly: reported, enforceDialog: E ? E.jsonp.dialog : 'NOT RUN', offNormal } );
+		record( 'P9', n, 'REPORT', { supersededBy: 'R14 (REST JSONP stays working in Report only)', wouldHaveGraded: ok ? 'PASS' : 'FAIL', onWrapped, offWrapped, refusedWhileOn: refused, reportedInReportOnly: reported, enforceDialog: E ? E.jsonp.dialog : 'NOT RUN', offNormal } );
 	}
 	// P10
 	{
@@ -449,6 +451,8 @@ async function runCell( browser, cell ) {
 		record( 'P15', n, bad.length ? 'FAIL' : 'PASS', { bad } );
 	}
 
+	await roundTwo( browser, cell, ctx );
+
 	// P16
 	{
 		const r = await get( cell.base + '/?many=300' );
@@ -462,9 +466,10 @@ async function runCell( browser, cell ) {
 		} else if ( lines.length ) {
 			grade = Math.max( ...bytes ) <= 8192 && 0 === own.length && 300 === v.flags.LAB_MANY ? 'PASS' : 'FAIL';
 		} else {
-			grade = 'REPORT'; // No header: whether the overflow was signalled is Dan's call on the signal.
+			// No header: round 2 makes a missing Site Health signal a failure.
+			grade = siteHealthWarns( cell ).length ? 'PASS' : 'FAIL';
 		}
-		record( 'P16', n, grade, { status: r.status, headerLineBytes: bytes, reports: own.length, ranMany: v.flags.LAB_MANY } );
+		record( 'P16', n, grade, { status: r.status, headerLineBytes: bytes, reports: own.length, ranMany: v.flags.LAB_MANY, siteHealth: lines.length ? 'n/a' : siteHealthWarns( cell ) } );
 	}
 
 	// P17, P18
@@ -537,8 +542,197 @@ async function runCell( browser, cell ) {
 		record( 'P23', n, lines.length ? 'FAIL' : 'PASS', { lines: lines.slice( 0, 5 ) } );
 	}
 
+	roundTwoTeardown( cell );
 	setMode( cell, '' );
 	await ctx.close();
+}
+
+
+// ---- Round 2 (round-2-probes.md) -------------------------------------------
+
+const SH_PHP = `require_once ABSPATH . 'wp-admin/includes/class-wp-site-health.php';
+wp_set_current_user( 1 );
+$out = array();
+foreach ( WP_Site_Health::get_tests()['direct'] as $key => $t ) {
+	$cb = $t['test'];
+	if ( ! is_callable( $cb ) ) { continue; }
+	$name = is_string( $cb ) ? $cb : ( is_array( $cb ) ? ( is_object( $cb[0] ) ? get_class( $cb[0] ) : $cb[0] ) . '::' . $cb[1] : 'closure' );
+	if ( false === stripos( $name, 'keel' ) && false === stripos( (string) $key, 'keel' ) ) { continue; }
+	$r   = call_user_func( $cb );
+	$txt = ( $r['label'] ?? '' ) . ' ' . wp_strip_all_tags( $r['description'] ?? '' );
+	if ( preg_match( '/script polic|content-security/i', $txt ) || preg_match( '/csp|script_polic/i', (string) $key ) ) {
+		$out[] = array( 'key' => $key, 'status' => $r['status'] ?? '', 'label' => $r['label'] ?? '', 'desc' => wp_strip_all_tags( $r['description'] ?? '' ) );
+	}
+}
+echo wp_json_encode( $out );`;
+
+function siteHealth( cell ) {
+	const raw = wp( cell, [ 'eval', SH_PHP ] );
+	try {
+		return JSON.parse( raw.slice( raw.indexOf( '[' ) ) );
+	} catch ( e ) {
+		return [ { error: raw.slice( 0, 200 ) } ];
+	}
+}
+
+function siteHealthWarns( cell ) {
+	return siteHealth( cell ).filter( ( r ) => r.status && 'good' !== r.status && ( /script polic|content-security/i.test( `${ r.label } ${ r.desc }` ) || /csp|script_polic/i.test( r.key || '' ) ) );
+}
+
+function writesFor( cell, req ) {
+	const log = path.join( cell.dir, 'wp-content/lab-writes.log' );
+	return fs.existsSync( log ) ? fs.readFileSync( log, 'utf8' ).split( '\n' ).filter( ( l ) => l.startsWith( req + '\t' ) ) : [];
+}
+
+function sha( text ) {
+	return `'sha256-${ crypto.createHash( 'sha256' ).update( text, 'utf8' ).digest( 'base64' ) }'`;
+}
+
+function hasSourceLike( set, needle ) {
+	return [ ...set ].filter( ( s ) => s.includes( needle ) );
+}
+
+const UNINSTALL_PHP = "define( 'WP_UNINSTALL_PLUGIN', 'keel/keel.php' ); include WP_PLUGIN_DIR . '/keel/uninstall.php';";
+
+async function roundTwo( browser, cell, ctx ) {
+	const n = cell.name;
+	// Start round 2 from what a fresh install holds: Keel's own uninstaller
+	// clears whatever earlier runs or probes stored (R7 checks it does).
+	wp( cell, [ 'eval', UNINSTALL_PHP ] );
+	setMode( cell, 'report' );
+
+	// R1, R2
+	{
+		const r = await get( cell.base + '/?discard=1' );
+		const src = allSources( r );
+		const srcHits = hasSourceLike( src, '/lab/discarded.js' );
+		record( 'R1', n, srcHits.length ? 'FAIL' : 'PASS', { srcHits } );
+		const hashes = [ 'window.LAB_DISCARDED = 1;', '\nwindow.LAB_DISCARDED = 1;\n' ].map( sha );
+		const hashHits = hashes.filter( ( h ) => src.has( h ) );
+		record( 'R2', n, hashHits.length ? 'FAIL' : 'PASS', { hashHits } );
+	}
+	// R3
+	{
+		const r = await get( cell.base + '/?twosrc=1' );
+		const hits = hasSourceLike( allSources( r ), '/lab/second.js' );
+		const printed = ( r.body.match( /<script[^>]*first\.js[^>]*>/i ) || [ '' ] )[ 0 ].slice( 0, 200 );
+		record( 'R3', n, hits.length ? 'FAIL' : 'PASS', { hits, printed } );
+	}
+	// R4, R5
+	{
+		const r = await get( cell.base + '/?droptag=1' );
+		const hits = hasSourceLike( allSources( r ), '/lab/a.js' );
+		record( 'R4', n, hits.length ? 'FAIL' : 'PASS', { hits, tagInBody: r.body.includes( '/lab/a.js' ) } );
+		const m = await get( cell.base + '/?moveorigin=1' );
+		const ms = allSources( m );
+		const mHits = [ ...hasSourceLike( ms, '/lab/a.js' ), ...hasSourceLike( ms, '9999' ) ];
+		record( 'R5', n, mHits.length ? 'FAIL' : 'PASS', { hits: mHits } );
+	}
+	// R8 (no overflow yet in this cell's run), R6, R11
+	{
+		const before = siteHealth( cell ).filter( ( r ) => /script polic|content-security/i.test( r.label || '' ) || /csp|script_polic/i.test( r.key || '' ) );
+		const claims = before.filter( ( r ) => /\b(is|are|was|were) (sent|delivered)\b|\bdelivered\b|\breaches? (visitors|every)/i.test( `${ r.label } ${ r.desc }` ) );
+		record( 'R8', n, claims.length ? 'FAIL' : 'PASS', { results: before, claims } );
+
+		const warnBefore = before.filter( ( r ) => r.status && 'good' !== r.status );
+		const r1 = await get( cell.base + '/?many=300&labreq=r6' );
+		const noHeader = 0 === anyKeelPolicy( r1 ).length;
+		const warnAfter = siteHealthWarns( cell );
+		const named = warnAfter.filter( ( r ) => /byte|size|large|limit|too many|inline/i.test( `${ r.label } ${ r.desc }` ) );
+		const r6ok = noHeader ? 0 === warnBefore.length && named.length > 0 : 'n/a';
+		// warnBefore should be empty after the uninstall above; if not, R7 says why.
+		record( 'R6', n, true === r6ok ? 'PASS' : ( 'n/a' === r6ok ? 'REPORT' : 'FAIL' ), { noHeader, warnBefore, warnAfter } );
+
+		const w1 = writesFor( cell, 'r6' );
+		// More than a second later, so an unthrottled write can't hide behind an
+		// identical timestamp (update_option skips a write of the same value).
+		await new Promise( ( resolve ) => setTimeout( resolve, 2100 ) );
+		await get( cell.base + '/?many=300&labreq=r11' );
+		const w2 = writesFor( cell, 'r11' );
+		record( 'R11', n, noHeader && w1.length >= 1 && 0 === w2.length ? 'PASS' : 'FAIL', { firstRequestWrites: w1, secondRequestWrites: w2 } );
+	}
+	// R9
+	{
+		const r = await get( cell.base + '/?othercsp=attr' );
+		const ro = headerValues( r, 'content-security-policy-report-only' );
+		record( 'R9', n, 1 === ro.length && "script-src-attr 'none'" === ro[ 0 ].trim() ? 'PASS' : 'FAIL', { reportOnly: ro } );
+	}
+	// R12
+	{
+		const bad = [];
+		const q = await browserVisit( ctx, cell.base + '/q/', {
+			click: async ( page ) => {
+				await page.locator( '.wp-block-query-pagination-next' ).click();
+				await page.waitForTimeout( 3000 );
+				return true;
+			},
+		} );
+		[ ...q.reports, ...q.errors ].filter( isP14 ).forEach( ( t ) => bad.push( { p: '/q/', t } ) );
+		const e = await browserVisit( ctx, cell.base + '/post-1/embed/' );
+		[ ...e.reports, ...e.errors ].filter( isP14 ).forEach( ( t ) => bad.push( { p: 'embed', t } ) );
+		record( 'R12', n, bad.length ? 'FAIL' : 'PASS', { bad: bad.slice( 0, 4 ) } );
+	}
+	// R13
+	{
+		const old = wp( cell, [ 'option', 'get', 'blog_charset' ] );
+		wp( cell, [ 'option', 'update', 'blog_charset', 'ISO-8859-1' ] );
+		const v = await browserVisit( ctx, cell.base + '/?latin=1' );
+		const r = await get( cell.base + '/?latin=1' );
+		wp( cell, [ 'option', 'update', 'blog_charset', old || 'UTF-8' ] );
+		const latinReports = v.reports.filter( ( t ) => /LAB_LATIN|inline script/i.test( t ) );
+		record( 'R13', n, latinReports.length ? 'FAIL' : 'PASS', { policySent: anyKeelPolicy( r ).length > 0, reports: latinReports.slice( 0, 2 ) } );
+	}
+	// R14, R15 (docs read once, from the checkout under test)
+	{
+		const body = ( await get( cell.base + '/?rest_route=/&_jsonp=alert' ) ).body;
+		const works = /alert\(/.test( body.slice( 0, 200 ) );
+		const section = docsSection();
+		const says = /jsonp/i.test( section ) && /not report|isn[’']t report|aren[’']t report|won[’']t (be )?report|allowed/i.test( section );
+		record( 'R14', n, works && says ? 'PASS' : 'FAIL', { jsonpWorks: works, docsMentionJsonp: /jsonp/i.test( section ), docsSayNotReported: says } );
+	}
+}
+
+function docsSection() {
+	const f = path.join( KEEL_ROOT, 'docs/settings.md' );
+	const settings = fs.existsSync( f ) ? fs.readFileSync( f, 'utf8' ) : '';
+	const m = settings.match( /### Script Policy[\s\S]*?(?=\n<a id=|\n### |$)/ );
+	return m ? m[ 0 ] : '';
+}
+
+function roundTwoTeardown( cell ) {
+	const n = cell.name;
+	// R7a: setting off clears the warning.
+	setMode( cell, '' );
+	const warns = siteHealthWarns( cell );
+	// R7b: uninstall leaves no Script Policy option behind.
+	const left = wp( cell, [
+		'eval',
+		UNINSTALL_PHP + " global $wpdb; $o = $wpdb->get_col( \"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'keel%'\" ); $s = is_multisite() ? $wpdb->get_col( \"SELECT meta_key FROM {$wpdb->sitemeta} WHERE meta_key LIKE 'keel%'\" ) : array(); echo wp_json_encode( array_values( array_filter( array_merge( $o, $s ), function ( $k ) { return preg_match( '/csp|script/i', $k ); } ) ) );",
+	] );
+	let leftover;
+	try {
+		leftover = JSON.parse( left.slice( left.indexOf( '[' ) ) );
+	} catch ( e ) {
+		leftover = [ left.slice( 0, 200 ) ];
+	}
+	record( 'R7', n, 0 === warns.length && 0 === leftover.length ? 'PASS' : 'FAIL', { warningsAfterOff: warns, optionsAfterUninstall: leftover } );
+}
+
+async function runMultisite( browser, cell ) {
+	const n = cell.name;
+	const ms = wp( cell, [ 'eval', "echo is_multisite() && get_site( 2 ) ? 'yes' : 'no';" ] );
+	setMode( cell, 'report' );
+	const r = await get( cell.base + '/?switchprint=1' );
+	const src = allSources( r );
+	const ctx = await browser.newContext();
+	const v = await browserVisit( ctx, cell.base + '/?switchprint=1' );
+	await ctx.close();
+	const discardHit = [ 'window.LAB_SWITCH_DISCARD = 1;', '\nwindow.LAB_SWITCH_DISCARD = 1;\n' ].map( sha ).filter( ( h ) => src.has( h ) );
+	const reported = v.reports.filter( ( t ) => /inline script/i.test( t ) );
+	const policySent = anyKeelPolicy( r ).length > 0;
+	const ok = 'yes' === ms && policySent && 1 === v.flags.LAB_SWITCHED && 0 === reported.length && 0 === discardHit.length;
+	record( 'R10', n, ok ? 'PASS' : 'FAIL', { multisite: ms, policySent, switchedRan: v.flags.LAB_SWITCHED, reported: reported.slice( 0, 2 ), discardHit } );
+	setMode( cell, '' );
 }
 
 function docsProbe() {
@@ -561,6 +755,15 @@ function docsProbe() {
 		notCovered: /admin/i.test( section ) && /login/i.test( section ) && /preview/i.test( section ) && /feed/i.test( section ) && /REST/i.test( section ),
 	};
 	record( 'P22', '—', section && ! promise && names.ownScripts && names.cache && names.notCovered ? 'PASS' : 'FAIL', { sectionFound: !! section, promise, names } );
+
+	// R15
+	const hooks = read( 'docs/hooks.md' );
+	const hm = hooks.match( /## Script policy[\s\S]*?(?=\n## |$)/i );
+	const all = [ section, readmeLines, policyChangesets, hm ? hm[ 0 ] : '' ].join( '\n' );
+	const everyScript = /each script (that )?WordPress didn[’']t print|every script (that )?WordPress didn[’']t print/i.test( all );
+	const exactClaim = /exact (address|file|url)/i.test( all );
+	const queryQualified = /query/i.test( all );
+	record( 'R15', '—', ! everyScript && ( ! exactClaim || queryQualified ) ? 'PASS' : 'FAIL', { everyScript, exactClaim, queryQualified } );
 }
 
 ( async () => {
@@ -570,7 +773,11 @@ function docsProbe() {
 	console.log( `Keel ${ head }; cells: ${ CELLS.map( ( c ) => c.name ).join( ', ' ) }` );
 	for ( const cell of CELLS ) {
 		try {
-			await runCell( browser, cell );
+			if ( 'multi' === cell.kind ) {
+				await runMultisite( browser, cell );
+			} else {
+				await runCell( browser, cell );
+			}
 		} catch ( e ) {
 			record( 'ERR', cell.name, 'FAIL', { error: String( e ).slice( 0, 400 ) } );
 		}
