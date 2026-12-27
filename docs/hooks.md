@@ -35,11 +35,11 @@ sets its own frame header there so the preview can load.
 
 ## Script policy
 
-Runs only while **Script Policy** (`script_policy`) is set to Report only.
+Runs only while **Script Policy** (`script_policy`) is on. Any saved value other than “Leave unchanged”, including an `enforce` saved by an earlier build, means Report only.
 
 | Hook | Type | Arguments and default | Source |
 | --- | --- | --- | --- |
-| `keel_csp_directives` | filter | `array $directives` = directive name => list of sources, for `script-src`, `worker-src`, `object-src`, and `base-uri`; `string $mode` = `report`. A source containing a space, comma, semicolon, or control character is dropped. This filter can also weaken or remove the policy, so add exact file addresses rather than whole hosts. | `includes/csp.php` |
+| `keel_csp_directives` | filter | `array $directives` = directive name => list of sources, for `script-src`, `worker-src`, `object-src`, and `base-uri`; `string $mode` = always `report` in this release. A source containing a space, comma, semicolon, or control character is dropped. This filter can also weaken or remove the policy, so add file paths rather than whole hosts. | `includes/csp.php` |
 
 ```php
 add_filter( 'keel_csp_directives', function ( $directives ) {

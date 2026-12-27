@@ -7,15 +7,16 @@
  * visitor. Inline scripts are approved by hash instead, and scripts from other
  * hosts by their exact URL.
  *
- * Approvals are recorded at the moment WordPress prints a script, from the
+ * Approvals are recorded at the moment WordPress builds a script tag, from the
  * script text and `src` that WordPress itself hands to the
- * `wp_inline_script_attributes` and `wp_script_attributes` filters. The finished
- * page is never read to decide what to approve, and nothing is added to the
- * page. Injected markup has nothing to borrow: a tag that merges with one of
- * WordPress's own tags keeps the injected `src` or text, which was never
- * recorded. A script changed after WordPress printed it (a minifier, or a
- * `script_loader_tag` filter that moves it to another host) stops matching, and
- * the report shows it.
+ * `wp_inline_script_attributes` and `wp_script_attributes` filters. Nothing is
+ * added to the page. When the page is finished, each recorded approval is kept
+ * only if a script with that address or text is really in it. The finished page
+ * can only take approvals away, never add one, so injected markup has nothing
+ * to borrow: a tag that merges with one of WordPress's own tags keeps the
+ * injected `src` or text, which was never recorded. A tag WordPress built but
+ * didn't print, or that a `script_loader_tag` filter or a minifier replaced
+ * afterwards, loses its approval, and the report shows the replacement.
  *
  * This release only reports. Nothing is blocked.
  *
@@ -31,11 +32,6 @@ defined( 'ABSPATH' ) || exit;
 const KEEL_CSP_MAX_HEADER_BYTES = 8192;
 
 /**
- * Option that remembers the last page whose policy was too large to send.
- */
-const KEEL_CSP_OVERFLOW_OPTION = 'keel_csp_overflow';
-
-/**
  * Hook into the page buffer, unless this is a Customizer preview.
  *
  * Runs at `wp_before_include_template`, just before core decides whether to
@@ -48,6 +44,10 @@ function keel_defaults_csp_register() {
 	if ( is_customize_preview() ) {
 		return;
 	}
+
+	// The page's own site, fixed now, so a render that switches blogs doesn't
+	// change what 'self' means or where an overflow is recorded.
+	keel_defaults_csp_page_site( true );
 
 	add_action( 'wp_template_enhancement_output_buffer_started', 'keel_defaults_csp_start' );
 	add_filter( 'wp_template_enhancement_output_buffer', 'keel_defaults_csp_finish', PHP_INT_MAX );
@@ -64,19 +64,62 @@ function keel_defaults_csp_start() {
 }
 
 /**
- * The approvals recorded for this request, in the order they were recorded.
+ * The page's own site: its home URL and blog ID, as they were when the page
+ * started.
  *
- * @param string|null $source A source to add, or null to only read.
- * @return string[]
+ * @param bool $capture Record the current site as the page's site.
+ * @return array{home: string, blog: int}
  */
-function keel_defaults_csp_approved( $source = null ) {
-	static $sources = array();
+function keel_defaults_csp_page_site( $capture = false ) {
+	static $site = null;
 
-	if ( is_string( $source ) && '' !== $source ) {
-		$sources[ $source ] = true;
+	if ( $capture || null === $site ) {
+		$site = array(
+			'home' => home_url( '/' ),
+			'blog' => function_exists( 'get_current_blog_id' ) ? get_current_blog_id() : 1,
+		);
 	}
 
-	return array_keys( $sources );
+	return $site;
+}
+
+/**
+ * The approvals recorded for this request, in the order they were recorded.
+ *
+ * These are candidates. keel_defaults_csp_keep_present() drops each one whose
+ * script isn't in the finished page.
+ *
+ * @param string|null $source A source to add, or null to only read.
+ * @param string|null $import_map For a module URL named in an import map, the
+ *                            import map's hash: the URL is kept only while the
+ *                            import map is.
+ * @return string[]
+ */
+function keel_defaults_csp_approved( $source = null, $import_map = null ) {
+	$store = &keel_defaults_csp_store();
+
+	if ( is_string( $source ) && '' !== $source ) {
+		$store['sources'][ $source ] = true;
+		if ( is_string( $import_map ) ) {
+			$store['children'][ $import_map ][ $source ] = true;
+		}
+	}
+
+	return array_keys( $store['sources'] );
+}
+
+/**
+ * This request's recorded approvals.
+ *
+ * @return array{sources: array<string, bool>, children: array<string, array<string, bool>>}
+ */
+function &keel_defaults_csp_store() {
+	static $store = array(
+		'sources'  => array(),
+		'children' => array(),
+	);
+
+	return $store;
 }
 
 /**
@@ -86,8 +129,19 @@ function keel_defaults_csp_approved( $source = null ) {
  * @return array
  */
 function keel_defaults_csp_record_script( $attributes ) {
-	if ( is_array( $attributes ) && isset( $attributes['src'] ) && is_string( $attributes['src'] ) ) {
-		keel_defaults_csp_approved( keel_defaults_csp_url_source( $attributes['src'] ) );
+	if ( ! is_array( $attributes ) ) {
+		return $attributes;
+	}
+
+	// Core prints the first of several spellings of one attribute name, and a
+	// browser reads the first, so only the first `src` counts.
+	foreach ( $attributes as $name => $value ) {
+		if ( 'src' === strtolower( (string) $name ) ) {
+			if ( is_string( $value ) ) {
+				keel_defaults_csp_approved( keel_defaults_csp_url_source( $value ) );
+			}
+			break;
+		}
 	}
 
 	return $attributes;
@@ -109,7 +163,13 @@ function keel_defaults_csp_record_inline( $attributes, $data = '' ) {
 		return $attributes;
 	}
 
-	$type = isset( $attributes['type'] ) && is_string( $attributes['type'] ) ? strtolower( trim( $attributes['type'] ) ) : '';
+	$type = '';
+	foreach ( $attributes as $name => $value ) {
+		if ( 'type' === strtolower( (string) $name ) ) {
+			$type = is_string( $value ) ? strtolower( trim( $value ) ) : '';
+			break;
+		}
+	}
 	if ( ! keel_defaults_csp_runs( $type ) ) {
 		return $attributes;
 	}
@@ -119,17 +179,76 @@ function keel_defaults_csp_record_inline( $attributes, $data = '' ) {
 		return $attributes;
 	}
 
-	// Browsers hash the text after the HTML parser has normalized line endings.
-	$text = str_replace( array( "\r\n", "\r" ), "\n", $text );
-	keel_defaults_csp_approved( "'sha256-" . base64_encode( hash( 'sha256', $text, true ) ) . "'" ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- The CSP hash format.
+	$hash = keel_defaults_csp_hash( $text );
+	keel_defaults_csp_approved( $hash );
 
 	if ( 'importmap' === $type ) {
 		foreach ( keel_defaults_csp_import_map_urls( $data ) as $url ) {
-			keel_defaults_csp_approved( keel_defaults_csp_url_source( $url ) );
+			keel_defaults_csp_approved( keel_defaults_csp_url_source( $url ), $hash );
 		}
 	}
 
 	return $attributes;
+}
+
+/**
+ * The policy hash of a script's text.
+ *
+ * @param string $text Script text as printed.
+ * @return string
+ */
+function keel_defaults_csp_hash( $text ) {
+	// Browsers hash the text after the HTML parser has normalized line endings.
+	$text = str_replace( array( "\r\n", "\r" ), "\n", $text );
+	return "'sha256-" . base64_encode( hash( 'sha256', $text, true ) ) . "'"; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- The CSP hash format.
+}
+
+/**
+ * Keep only the recorded approvals whose script is in the finished page.
+ *
+ * The page is read only to take approvals away. A source that was never
+ * recorded is never added, whatever the page holds. A module URL from an import
+ * map is kept while that import map is.
+ *
+ * @param string   $html    Finished page.
+ * @param string[] $sources Recorded approvals.
+ * @param array    $children Import map hash => module URL sources it named.
+ * @return string[]
+ */
+function keel_defaults_csp_keep_present( $html, $sources, $children = array() ) {
+	$seen = array();
+	$tags = new WP_HTML_Tag_Processor( $html );
+
+	while ( $tags->next_tag( 'SCRIPT' ) ) {
+		$src = $tags->get_attribute( 'src' );
+		if ( null !== $src ) {
+			if ( is_string( $src ) ) {
+				$seen[ keel_defaults_csp_url_source( $src ) ] = true;
+			}
+			continue;
+		}
+
+		$type = $tags->get_attribute( 'type' );
+		$type = is_string( $type ) ? strtolower( trim( $type ) ) : '';
+		if ( keel_defaults_csp_runs( $type ) ) {
+			$seen[ keel_defaults_csp_hash( (string) $tags->get_modifiable_text() ) ] = true;
+		}
+	}
+
+	foreach ( $children as $import_map => $urls ) {
+		if ( isset( $seen[ $import_map ] ) ) {
+			$seen += (array) $urls;
+		}
+	}
+
+	return array_values(
+		array_filter(
+			$sources,
+			function ( $source ) use ( $seen ) {
+				return isset( $seen[ $source ] );
+			}
+		)
+	);
 }
 
 /**
@@ -281,7 +400,8 @@ function keel_defaults_csp_url_source( $src ) {
  * @return bool
  */
 function keel_defaults_csp_is_home_origin( $scheme, $host, $port ) {
-	$home = wp_parse_url( home_url( '/' ) );
+	$site = keel_defaults_csp_page_site();
+	$home = wp_parse_url( $site['home'] );
 	if ( ! is_array( $home ) || empty( $home['host'] ) || empty( $home['scheme'] ) ) {
 		return false;
 	}
@@ -308,7 +428,7 @@ function keel_defaults_csp_finish( $html ) {
 	$headers = headers_list();
 
 	// Hashes are of UTF-8 text, and only an HTML page runs scripts.
-	if ( 'UTF-8' !== strtoupper( (string) get_option( 'blog_charset' ) ) || ! keel_defaults_csp_is_html( $headers ) ) {
+	if ( ! keel_defaults_csp_is_html( $headers ) || 'UTF-8' !== keel_defaults_csp_charset( $headers ) ) {
 		return $html;
 	}
 
@@ -319,8 +439,10 @@ function keel_defaults_csp_finish( $html ) {
 		return $html;
 	}
 
-	$name   = 'Content-Security-Policy-Report-Only';
-	$policy = keel_defaults_csp_policy( keel_defaults_csp_approved(), 'report' );
+	$name    = 'Content-Security-Policy-Report-Only';
+	$store   = keel_defaults_csp_store();
+	$sources = keel_defaults_csp_keep_present( $html, array_keys( $store['sources'] ), $store['children'] );
+	$policy  = keel_defaults_csp_policy( $sources, 'report' );
 	if ( '' === $policy ) {
 		return $html;
 	}
@@ -405,10 +527,27 @@ function keel_defaults_csp_is_html( $headers ) {
 }
 
 /**
+ * The response's character set, upper case: from the Content-Type header when
+ * it names one, else the site's setting.
+ *
+ * @param string[] $headers Header lines, as from headers_list().
+ * @return string
+ */
+function keel_defaults_csp_charset( $headers ) {
+	foreach ( $headers as $header ) {
+		if ( 0 === stripos( $header, 'content-type:' ) && preg_match( '/;\s*charset\s*=\s*"?([^";\s]+)/i', $header, $m ) ) {
+			return strtoupper( $m[1] );
+		}
+	}
+
+	return strtoupper( (string) get_option( 'blog_charset' ) );
+}
+
+/**
  * Whether a policy already sent governs scripts.
  *
- * A policy with `script-src`, `script-src-elem` or `default-src` (either header)
- * already decides which scripts run. One with only `frame-ancestors`, like the
+ * A policy with `script-src`, `script-src-elem`, `script-src-attr` or
+ * `default-src` (either header) already decides which scripts run. One with only `frame-ancestors`, like the
  * one core sends on the login page, does not.
  *
  * @param string[] $headers Header lines, as from headers_list().
@@ -421,7 +560,7 @@ function keel_defaults_csp_script_policy_present( $headers ) {
 		}
 		foreach ( preg_split( '/[;,]/', $m[1] ) as $directive ) {
 			$directive = strtolower( strtok( trim( $directive ), " \t" ) );
-			if ( in_array( $directive, array( 'script-src', 'script-src-elem', 'default-src' ), true ) ) {
+			if ( in_array( $directive, array( 'script-src', 'script-src-elem', 'script-src-attr', 'default-src' ), true ) ) {
 				return true;
 			}
 		}
@@ -440,19 +579,47 @@ function keel_defaults_csp_script_policy_present( $headers ) {
  * @return void
  */
 function keel_defaults_csp_note_overflow( $bytes ) {
-	$last = get_option( KEEL_CSP_OVERFLOW_OPTION );
-	if ( is_array( $last ) && isset( $last['time'] ) && time() - (int) $last['time'] < HOUR_IN_SECONDS ) {
-		return;
+	$site     = keel_defaults_csp_page_site();
+	$switched = is_multisite() && get_current_blog_id() !== $site['blog'];
+	if ( $switched ) {
+		switch_to_blog( $site['blog'] );
 	}
 
-	update_option(
-		KEEL_CSP_OVERFLOW_OPTION,
-		array(
-			'time'  => time(),
-			'bytes' => (int) $bytes,
-		),
-		false
-	);
+	$last = get_option( 'keel_csp_overflow' );
+	// The cache lock keeps parallel requests from all writing, where there is a
+	// persistent object cache. Without one, two requests can still both write
+	// the same kind of record, which is harmless.
+	if ( ( ! is_array( $last ) || ! isset( $last['time'] ) || time() - (int) $last['time'] >= HOUR_IN_SECONDS )
+		&& wp_cache_add( 'csp_overflow_lock', 1, 'keel', HOUR_IN_SECONDS ) ) {
+		update_option(
+			'keel_csp_overflow',
+			array(
+				'time'  => time(),
+				'bytes' => (int) $bytes,
+			),
+			false
+		);
+	}
+
+	if ( $switched ) {
+		restore_current_blog();
+	}
+}
+
+/**
+ * Forget an old overflow when the setting changes, so turning the policy off
+ * and on again starts clean.
+ *
+ * @param mixed $old_value Settings before the save.
+ * @param mixed $value     Settings after the save.
+ * @return void
+ */
+function keel_defaults_csp_settings_changed( $old_value, $value ) {
+	$before = is_array( $old_value ) && isset( $old_value['script_policy'] ) ? $old_value['script_policy'] : '';
+	$after  = is_array( $value ) && isset( $value['script_policy'] ) ? $value['script_policy'] : '';
+	if ( $before !== $after ) {
+		delete_option( 'keel_csp_overflow' );
+	}
 }
 
 /**
@@ -477,17 +644,17 @@ function keel_defaults_csp_register_test( $tests ) {
  * @return array Site Health result.
  */
 function keel_defaults_csp_health() {
-	$last   = get_option( KEEL_CSP_OVERFLOW_OPTION );
+	$last   = get_option( 'keel_csp_overflow' );
 	$recent = is_array( $last ) && isset( $last['time'] ) && time() - (int) $last['time'] < WEEK_IN_SECONDS;
 
 	$result = array(
-		'label'       => __( 'Script Policy is sent on public pages', 'keel-defaults' ),
+		'label'       => __( 'No recent page’s script policy was too large to send', 'keel-defaults' ),
 		'status'      => 'good',
 		'badge'       => array(
 			'label' => __( 'Security', 'keel-defaults' ),
 			'color' => 'blue',
 		),
-		'description' => '<p>' . __( 'No recent page’s script policy was too large to send.', 'keel-defaults' ) . '</p>',
+		'description' => '<p>' . __( 'Keel checks only the size here. A page cache, or another plugin’s script policy, can still mean a page goes out without Keel’s policy.', 'keel-defaults' ) . '</p>',
 		'actions'     => '',
 		'test'        => 'keel_script_policy',
 	);

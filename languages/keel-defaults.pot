@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-27T21:09:00+00:00\n"
+"POT-Creation-Date: 2026-12-27T21:46:26+00:00\n"
 "Project-Id-Version: Keel Defaults – Security Hardening & Update Control 0.12.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/keel-defaults\n"
 "X-Domain: keel-defaults\n"
@@ -49,7 +49,7 @@ msgstr ""
 
 #: includes/abilities-authorization.php:214
 #: includes/backport-presentation.php:186
-#: includes/csp.php:487
+#: includes/csp.php:654
 #: includes/identity-exposure.php:418
 #: includes/registration-audit.php:207
 #: includes/site-health.php:126
@@ -858,7 +858,7 @@ msgstr ""
 msgid "WordPress.org is offering this site %d releases. It will install at most one of them, and it picks the highest your settings allow rather than the nearest:"
 msgstr ""
 
-#: includes/bootstrap.php:333
+#: includes/bootstrap.php:329
 msgid "AI connectors are disabled on this site."
 msgstr ""
 
@@ -1076,24 +1076,24 @@ msgstr ""
 msgid "Confirm hook ownership and purpose with the component maintainer before changing a schedule. Review the external scheduler and WordPress Updates screen for delivery problems. Collection is nontransactional and cached for up to one hour; clock changes and concurrent scheduling can affect observations. No installation time is promised."
 msgstr ""
 
-#: includes/csp.php:467
+#: includes/csp.php:634
 msgid "Script Policy size"
 msgstr ""
 
-#: includes/csp.php:484
-msgid "Script Policy is sent on public pages"
+#: includes/csp.php:651
+msgid "No recent page’s script policy was too large to send"
 msgstr ""
 
-#: includes/csp.php:490
-msgid "No recent page’s script policy was too large to send."
+#: includes/csp.php:657
+msgid "Keel checks only the size here. A page cache, or another plugin’s script policy, can still mean a page goes out without Keel’s policy."
 msgstr ""
 
-#: includes/csp.php:497
+#: includes/csp.php:664
 msgid "Some pages were sent without a script policy"
 msgstr ""
 
 #. translators: 1: header size in bytes, 2: size limit in bytes, 3: date and time.
-#: includes/csp.php:500
+#: includes/csp.php:667
 #, php-format
 msgid "A page printed so many inline scripts that its policy came to %1$s bytes, over the %2$s-byte limit, so Keel sent no policy for it. Last seen %3$s. Pages with many separate inline scripts, such as several Archives dropdowns, cause this."
 msgstr ""
@@ -2707,7 +2707,7 @@ msgid "Script Policy"
 msgstr ""
 
 #: includes/strings.php:102
-msgid "Reports scripts on public pages that WordPress didn’t print, with a <code>Content-Security-Policy-Report-Only</code> header. Blocks nothing yet."
+msgid "Reports scripts on public pages that the policy doesn’t allow, with a <code>Content-Security-Policy-Report-Only</code> header. Blocks nothing yet. Scripts from this site are always allowed."
 msgstr ""
 
 #: includes/strings.php:104

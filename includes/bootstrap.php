@@ -301,10 +301,6 @@ function keel_defaults_bootstrap() {
 		// it is known whether this is a Customizer preview.
 		add_action( 'wp_before_include_template', 'keel_defaults_csp_register', 999 );
 
-		// Same-site JSONP (`/wp-json/...?_jsonp=alert`) is a script anyone can
-		// point at, and 'self' allows it. Nothing in core uses it.
-		add_filter( 'rest_jsonp_enabled', '__return_false' );
-
 		add_filter( 'site_status_tests', 'keel_defaults_csp_register_test' );
 	}
 
@@ -730,6 +726,7 @@ function keel_defaults_bootstrap() {
 	add_action( 'activated_plugin', 'keel_defaults_forget_policy_divergences' );
 	add_action( 'deactivated_plugin', 'keel_defaults_forget_policy_divergences' );
 	add_action( 'update_option_' . KEEL_DEFAULTS_OPTION, 'keel_defaults_forget_policy_divergences' );
+	add_action( 'update_option_' . KEEL_DEFAULTS_OPTION, 'keel_defaults_csp_settings_changed', 10, 2 );
 
 	add_action( 'admin_notices', 'keel_defaults_render_conflicts_notice' );
 	add_action( 'admin_init', 'keel_defaults_handle_conflicts_dismissal' );
