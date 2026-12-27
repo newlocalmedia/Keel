@@ -55,7 +55,7 @@ for cell in $CELLS; do
 		w plugin activate keel --quiet
 	fi
 	mkdir -p "$d/wp-content/mu-plugins/keel-csp-lab"
-	cp "$HERE/lab-plugin.php" "$HERE/lab-text-template.php" "$HERE/lab-local.js" "$HERE/lab-entry.js" "$d/wp-content/mu-plugins/keel-csp-lab/"
+	cp "$HERE/lab-plugin.php" "$HERE/lab-text-template.php" "$HERE/lab-bare-template.php" "$HERE/lab-local.js" "$HERE/lab-entry.js" "$d/wp-content/mu-plugins/keel-csp-lab/"
 	printf '<?php\nrequire __DIR__ . "/keel-csp-lab/lab-plugin.php";\n' > "$d/wp-content/mu-plugins/keel-csp-lab.php"
 	for i in 1 2 3 4; do
 		w post create --post_title="Post $i" --post_name="post-$i" --post_content="Body $i" --post_status=publish --quiet
