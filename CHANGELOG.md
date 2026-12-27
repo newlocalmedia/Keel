@@ -1,3 +1,8 @@
+## 0.13.0 (2026-12-27)
+
+- Added: Script Policy, an opt-in report-only Content-Security-Policy for public pages. It blocks nothing, and lists in the browser console each script the policy doesn’t allow: anything not from this site, not loaded by WordPress, and not printed through WordPress’s own functions. Scripts on other hosts are allowed by their path, and inline scripts by a hash, each recorded as WordPress builds the tag and kept only if that script reaches the page. Needs WordPress 6.9.
+- Changed: the plugin page opens with links to the live demo, documentation, settings guide, changelog, support forum, bug tracker, and security policy, and adds short sections on Keel’s light footprint, development, translations, and its name.
+
 ## 0.12.1 (2026-12-08)
 
 - Changed: Keel is tested up to WordPress 7.2, and in Site Health → Info, Keel’s update-check disclosure (what WordPress sends to WordPress.org when it checks for updates) now covers stable WordPress 6.4–7.2 instead of marking 7.2 “unverified,” because 7.2 sends the same update requests as 7.1.5. Pre-release versions still show as unverified.

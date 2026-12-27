@@ -5,7 +5,7 @@ Tags: security, updates, xml-rpc, disable comments, hardening
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.12.1
+Stable tag: 0.13.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -83,6 +83,8 @@ Each of Keel’s 48 defaults has a control and an explanation under **Settings �
 * **Password protection** in the editor
 * **The block editor**, in favour of the Classic editor
 * **Frequent background checks** in the admin (the Heartbeat API), which can be slowed
+
+**On only if you choose.** **Script Policy** watches your public pages and lists, in your browser’s developer console, any script that didn’t reach the page through WordPress itself, so stray or injected code is easier to spot. It only reports: every script still runs as before. Needs WordPress 6.9.
 
 = Free, and made in the open =
 
@@ -226,6 +228,10 @@ Keel is free and will stay free. If it saves you an afternoon of securing a new 
 
 == Changelog ==
 
+= 0.13.0 =
+* Added: Script Policy, an opt-in report-only Content-Security-Policy for public pages. It blocks nothing, and lists in the browser console each script the policy doesn’t allow: anything not from this site, not loaded by WordPress, and not printed through WordPress’s own functions. Scripts on other hosts are allowed by their path, and inline scripts by a hash, each recorded as WordPress builds the tag and kept only if that script reaches the page. Needs WordPress 6.9.
+* Changed: the plugin page opens with links to the live demo, documentation, settings guide, changelog, support forum, bug tracker, and security policy, and adds short sections on Keel’s light footprint, development, translations, and its name.
+
 = 0.12.1 =
 * Changed: Keel is tested up to WordPress 7.2, and in Site Health → Info, Keel’s update-check disclosure (what WordPress sends to WordPress.org when it checks for updates) now covers stable WordPress 6.4–7.2 instead of marking 7.2 “unverified,” because 7.2 sends the same update requests as 7.1.5. Pre-release versions still show as unverified.
 
@@ -362,6 +368,9 @@ Keel is free and will stay free. If it saves you an afternoon of securing a new 
 Entries for 0.6.2 and earlier are in `changelog.txt` in the plugin’s repository: [https://github.com/newlocalmedia/Keel/blob/main/changelog.txt](https://github.com/newlocalmedia/Keel/blob/main/changelog.txt). Versions before 0.5.9 were not published to the directory; their entries are the development history that led to the first release.
 
 == Upgrade Notice ==
+
+= 0.13.0 =
+Adds Script Policy, an opt-in setting that reports scripts on your public pages that didn’t come through WordPress. It only reports and changes nothing for visitors. Saved settings carry over.
 
 = 0.12.1 =
 Auto-hide now shows the front-end toolbar at the top of the page and as the pointer nears the top of the window, so it stays reachable in browser full screen. Tested up to WordPress 7.2, and Site Health’s update-check disclosure now covers 7.2. Saved settings carry over.
