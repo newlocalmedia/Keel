@@ -296,6 +296,14 @@ function keel_defaults_bootstrap() {
 		keel_defaults_add_policy_filter( 'wp_headers', 'keel_defaults_set_frame_option_header', 99 );
 	}
 
+	if ( '' !== keel_defaults_get( 'script_policy' ) && keel_defaults_key_supported( 'script_policy' ) ) {
+		// Just before core decides whether to buffer the page (priority 1000), once
+		// it is known whether this is a Customizer preview.
+		add_action( 'wp_before_include_template', 'keel_defaults_csp_register', 999 );
+
+		add_filter( 'site_status_tests', 'keel_defaults_csp_register_test' );
+	}
+
 	if ( keel_defaults_enabled( 'disable_ai_connectors' ) && keel_defaults_key_supported( 'disable_ai_connectors' ) ) {
 		// WordPress 7.0 gates AI provider connectors behind wp_supports_ai
 		// (default true). Returning false stops them registering.
@@ -718,6 +726,7 @@ function keel_defaults_bootstrap() {
 	add_action( 'activated_plugin', 'keel_defaults_forget_policy_divergences' );
 	add_action( 'deactivated_plugin', 'keel_defaults_forget_policy_divergences' );
 	add_action( 'update_option_' . KEEL_DEFAULTS_OPTION, 'keel_defaults_forget_policy_divergences' );
+	add_action( 'update_option_' . KEEL_DEFAULTS_OPTION, 'keel_defaults_csp_settings_changed', 10, 2 );
 
 	add_action( 'admin_notices', 'keel_defaults_render_conflicts_notice' );
 	add_action( 'admin_init', 'keel_defaults_handle_conflicts_dismissal' );

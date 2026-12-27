@@ -1,6 +1,6 @@
 # Hooks reference
 
-Every filter and action Keel offers, in one place. Keel has 33 filters and 2
+Every filter and action Keel offers, in one place. Keel has 34 filters and 2
 actions. Each one is listed with its arguments, its default, the setting that has
 to be on for it to run, and where it lives in the source.
 
@@ -32,6 +32,21 @@ on (`security_headers`, default on). `keel_x_frame_options` also needs
 
 The Customizer preview is always left alone, whatever these return, because core
 sets its own frame header there so the preview can load.
+
+## Script policy
+
+Runs only while **Script Policy** (`script_policy`) is on. Any saved value other than “Leave unchanged”, including an `enforce` saved by an earlier build, means Report only.
+
+| Hook | Type | Arguments and default | Source |
+| --- | --- | --- | --- |
+| `keel_csp_directives` | filter | `array $directives` = directive name => list of sources, for `script-src`, `worker-src`, `object-src`, and `base-uri`; `string $mode` = always `report` in this release. A source containing a space, comma, semicolon, or control character is dropped. This filter can also weaken or remove the policy, so add file paths rather than whole hosts. | `includes/csp.php` |
+
+```php
+add_filter( 'keel_csp_directives', function ( $directives ) {
+	$directives['script-src'][] = 'https://widgets.example.com/embed.js';
+	return $directives;
+} );
+```
 
 ## REST API
 

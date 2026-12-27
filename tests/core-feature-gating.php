@@ -191,7 +191,7 @@ keel_assert(
 );
 
 keel_assert(
-	47 === count( $schema ),
+	48 === count( $schema ),
 	"[{$state}] The schema is the same size on either core (" . count( $schema ) . ')."'
 );
 
@@ -221,7 +221,8 @@ if ( function_exists( 'keel_defaults_key_supported' ) ) {
 
 	// The harness never defines wp_is_random_content_redirect_enabled(), so the
 	// WordPress 7.2 random-redirect setting is gated in both states.
-	$expected = $has_ai ? array( 'disable_random_redirects' ) : array( 'disable_ai_connectors', 'disable_random_redirects' );
+	// It never defines core's page buffer either, so the script policy is too.
+	$expected = $has_ai ? array( 'script_policy', 'disable_random_redirects' ) : array( 'script_policy', 'disable_ai_connectors', 'disable_random_redirects' );
 
 	keel_assert(
 		$expected === $unsupported,

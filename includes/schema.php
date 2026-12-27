@@ -128,6 +128,20 @@ function keel_defaults_schema() {
 				'',
 			),
 		),
+		'script_policy'                   => array(
+			'default'  => '',
+			'type'     => 'select',
+			'group'    => 'security',
+			'choices'  => array(
+				'',
+				'report',
+			),
+			// Enforce waits until the real-WordPress and browser labs pass.
+			// A stored 'enforce' from an earlier build still only reports.
+			// The header goes out when the page is finished, so this needs
+			// core's page buffer (WordPress 6.9 and later).
+			'requires' => 'wp_start_template_enhancement_output_buffer',
+		),
 		'disable_ai_connectors'           => array(
 			'default'  => 'yes',
 			'type'     => 'toggle',

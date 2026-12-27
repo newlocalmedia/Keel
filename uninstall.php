@@ -58,6 +58,8 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
  * - `keel_login_dummy_hash` — a hash of a random password nobody knows, which
  *   Login Answers checks unknown accounts against so they take as long as real
  *   ones. A site option on multisite, a plain option on a single site.
+ * - `keel_csp_overflow` — when a page's script policy was last too large to
+ *   send, and its size in bytes. Nothing else.
  * - `keel_policy_divergence` — which governed settings were last seen not
  *   producing the value they ask for. An observation about this site, and
  *   meaningless once the plugin making it is gone.
@@ -86,6 +88,7 @@ function keel_defaults_uninstall_site() {
 	delete_option( 'keel_settings_data_version' );
 	delete_option( 'keel_environment_override_host' );
 	delete_option( 'keel_random_rules_state' );
+	delete_option( 'keel_csp_overflow' );
 	delete_transient( 'keel_policy_divergence' );
 	delete_transient( 'keel_shortcode_residue' );
 	delete_transient( 'keel_autoload_report' );
