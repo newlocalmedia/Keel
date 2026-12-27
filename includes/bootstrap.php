@@ -297,9 +297,15 @@ function keel_defaults_bootstrap() {
 	}
 
 	if ( '' !== keel_defaults_get( 'script_policy' ) && keel_defaults_key_supported( 'script_policy' ) ) {
-		// Last, so the policy describes the page as it will be sent.
-		add_action( 'wp_template_enhancement_output_buffer_started', 'keel_defaults_csp_start' );
-		add_filter( 'wp_template_enhancement_output_buffer', 'keel_defaults_csp_finish', PHP_INT_MAX );
+		// Just before core decides whether to buffer the page (priority 1000), once
+		// it is known whether this is a Customizer preview.
+		add_action( 'wp_before_include_template', 'keel_defaults_csp_register', 999 );
+
+		// Same-site JSONP (`/wp-json/...?_jsonp=alert`) is a script anyone can
+		// point at, and 'self' allows it. Nothing in core uses it.
+		add_filter( 'rest_jsonp_enabled', '__return_false' );
+
+		add_filter( 'site_status_tests', 'keel_defaults_csp_register_test' );
 	}
 
 	if ( keel_defaults_enabled( 'disable_ai_connectors' ) && keel_defaults_key_supported( 'disable_ai_connectors' ) ) {

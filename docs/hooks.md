@@ -35,15 +35,15 @@ sets its own frame header there so the preview can load.
 
 ## Script policy
 
-Runs only while **Script Policy** (`script_policy`) is set to report or enforce.
+Runs only while **Script Policy** (`script_policy`) is set to Report only.
 
 | Hook | Type | Arguments and default | Source |
 | --- | --- | --- | --- |
-| `keel_csp_directives` | filter | `array $directives` = directive name => list of sources, for `script-src`, `object-src`, and `base-uri`; `string $mode` = `report` or `enforce`. A source containing a space, comma, or semicolon is dropped. | `includes/csp.php` |
+| `keel_csp_directives` | filter | `array $directives` = directive name => list of sources, for `script-src`, `worker-src`, `object-src`, and `base-uri`; `string $mode` = `report`. A source containing a space, comma, semicolon, or control character is dropped. This filter can also weaken or remove the policy, so add exact file addresses rather than whole hosts. | `includes/csp.php` |
 
 ```php
 add_filter( 'keel_csp_directives', function ( $directives ) {
-	$directives['script-src'][] = 'https://widgets.example.com';
+	$directives['script-src'][] = 'https://widgets.example.com/embed.js';
 	return $directives;
 } );
 ```

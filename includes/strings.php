@@ -99,11 +99,10 @@ function keel_defaults_strings() {
 		),
 		'script_policy'                   => array(
 			'label'   => __( 'Script Policy', 'keel-defaults' ),
-			'help'    => __( 'Limits which scripts can run on public pages, with a <code>Content-Security-Policy</code> header. Start with report only.', 'keel-defaults' ),
+			'help'    => __( 'Reports scripts on public pages that WordPress didn’t print, with a <code>Content-Security-Policy-Report-Only</code> header. Blocks nothing yet.', 'keel-defaults' ),
 			'choices' => array(
-				''        => __( 'Leave unchanged (no script policy from Keel)', 'keel-defaults' ),
-				'report'  => __( 'Report only — blocks nothing, and lists problems in the browser console', 'keel-defaults' ),
-				'enforce' => __( 'Enforce — blocks scripts the policy doesn’t allow', 'keel-defaults' ),
+				''       => __( 'Leave unchanged (no script policy from Keel)', 'keel-defaults' ),
+				'report' => __( 'Report only — blocks nothing, and lists problems in the browser console', 'keel-defaults' ),
 			),
 		),
 		'disable_ai_connectors'           => array(

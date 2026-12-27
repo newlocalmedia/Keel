@@ -232,11 +232,24 @@ Controls who may embed this site in an iframe, by sending an `X-Frame-Options` h
 
 Default: Leave unchanged (no script policy from Keel). Needs WordPress 6.9 or later.
 
-Sends a `Content-Security-Policy` header on public pages, so a script that someone injects into a page won’t run. It allows scripts from this site, scripts WordPress loads from other hosts, and inline scripts that a theme or plugin prints through WordPress’s own functions. Each inline script is approved by its fingerprint (a hash), so the policy works with page caching.
+Sends a `Content-Security-Policy-Report-Only` header on public pages. It blocks nothing. It lists, in the browser’s console, each script that WordPress didn’t print, so you can see what a future enforcing policy would stop before it stops anything. An enforcing mode will come once it has been tested on real sites and browsers.
 
-Start with **Report only**. It blocks nothing, and lists each script it would have blocked in the browser’s console. Expect to see scripts that a plugin or theme echoes straight into the page, scripts pasted into content, `onclick`-style attributes, and scripts that another script loads from a new host. Allow the ones you trust with the `keel_csp_directives` filter, described in [the hooks reference](hooks.md). Choose **Enforce** once the console is clean on every kind of page you have.
+What the policy approves:
 
-The policy leaves styles, images, frames, and connections unrestricted. It doesn’t cover the admin area, the login page, or the Customizer preview. If another plugin already sends the same header, Keel leaves it alone. While the policy is on, WordPress holds each page until it’s finished instead of sending it in pieces.
+- Scripts from this site. Any file on this site’s own address is allowed, so the policy trusts this site’s own scripts, including ones WordPress didn’t load.
+- Each script file WordPress loads from another host, by its exact address. Other files on that host are not approved.
+- Each inline script a theme or plugin prints through WordPress’s own functions, by a fingerprint (a hash) of its text, taken as WordPress prints it. Keel never reads approvals back out of the finished page, so markup injected into the page can’t borrow one.
+- Module files named in WordPress’s import map, and WebAssembly and `blob:` workers, which the Interactivity API and the emoji loader need.
+
+Expect reports for scripts a plugin or theme echoes straight into the page, scripts pasted into content, `onclick`-style attributes, `javascript:` links, scripts that another script loads from a new host, and a script changed after WordPress printed it (a minifier, or a CDN plugin that rewrites addresses). Allow the ones you trust with the `keel_csp_directives` filter, described in [the hooks reference](hooks.md).
+
+While the setting is on, WordPress’s REST API stops answering JSONP (`?_jsonp=`) requests, because a same-site JSONP address would let anyone run code that the policy counts as this site’s own.
+
+What it doesn’t cover: the admin area, the login page, the Customizer preview, feeds, REST API responses, and anything that isn’t an HTML page. Styles, images, frames, and connections are left unrestricted. If another plugin already sends a policy for scripts, Keel leaves it alone. A policy for frames only doesn’t count.
+
+Page caching: the hashes match the cached page, so a cache that stores headers with the page keeps a working policy. Many page caches don’t store PHP’s headers, and WP Super Cache stores `Content-Security-Policy` but not the report-only header, so visitors who get a cached page usually get no policy at all. Logged-in visitors, who skip the cache, still get one.
+
+A page with so many separate inline scripts that the header would pass 8 KB is sent without a policy, because many servers refuse a response with headers that large. Site Health says when that has happened in the past week. While the policy is on, WordPress holds each page until it’s finished instead of sending it in pieces, and the site’s character set must be UTF-8.
 
 <a id="disable_ai_connectors"></a>
 
