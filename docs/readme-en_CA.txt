@@ -229,7 +229,7 @@ Keel is free and will stay free. If it saves you an afternoon of securing a new 
 == Changelog ==
 
 = 0.13.0 =
-* Added: Script Policy, an opt-in report-only Content-Security-Policy for public pages. It blocks nothing, and lists in the browser console each script the policy doesn’t allow: anything not from this site, not loaded by WordPress, and not printed through WordPress’s own functions. Scripts on other hosts are allowed by their path, and inline scripts by a hash, each recorded as WordPress builds the tag and kept only if that script reaches the page. Needs WordPress 6.9.
+* Added: Script Policy, an opt-in report-only Content-Security-Policy for public pages. It blocks nothing. It lists in the browser console each script that Keel’s policy would not allow; scripts served from this site are allowed and not reported. Scripts on other hosts are allowed by their path, and inline scripts by a hash, each recorded as WordPress builds the tag and kept only if that script reaches the page. Needs WordPress 6.9.
 * Changed: the plugin page opens with links to the live demo, documentation, settings guide, changelog, support forum, bug tracker, and security policy, and adds short sections on Keel’s light footprint, development, translations, and its name.
 
 = 0.12.1 =
