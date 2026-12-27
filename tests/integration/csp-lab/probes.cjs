@@ -549,7 +549,11 @@ function docsProbe() {
 	const changesets = fs.existsSync( path.join( KEEL_ROOT, '.changeset' ) )
 		? fs.readdirSync( path.join( KEEL_ROOT, '.changeset' ) ).map( ( f ) => read( '.changeset/' + f ) ).join( '\n' )
 		: '';
-	const texts = [ section, read( 'readme.txt' ), changesets ].join( '\n' );
+	// Only the readme's Script Policy lines: older changelog entries say other
+	// things "cannot run" (a breach check, for one) and are not about this setting.
+	const readmeLines = read( 'readme.txt' ).split( '\n' ).filter( ( l ) => /script polic|content-security/i.test( l ) ).join( '\n' );
+	const policyChangesets = changesets.split( /^---$/m ).filter( ( c ) => /script polic|content-security/i.test( c ) ).join( '\n' );
+	const texts = [ section, readmeLines, policyChangesets ].join( '\n' );
 	const promise = /won[’']t run|will not run|cannot run|can[’']t run/i.test( texts );
 	const names = {
 		ownScripts: /this site/i.test( section ),
