@@ -296,6 +296,12 @@ function keel_defaults_bootstrap() {
 		keel_defaults_add_policy_filter( 'wp_headers', 'keel_defaults_set_frame_option_header', 99 );
 	}
 
+	if ( '' !== keel_defaults_get( 'script_policy' ) && keel_defaults_key_supported( 'script_policy' ) ) {
+		// Last, so the policy describes the page as it will be sent.
+		add_action( 'wp_template_enhancement_output_buffer_started', 'keel_defaults_csp_start' );
+		add_filter( 'wp_template_enhancement_output_buffer', 'keel_defaults_csp_finish', PHP_INT_MAX );
+	}
+
 	if ( keel_defaults_enabled( 'disable_ai_connectors' ) && keel_defaults_key_supported( 'disable_ai_connectors' ) ) {
 		// WordPress 7.0 gates AI provider connectors behind wp_supports_ai
 		// (default true). Returning false stops them registering.

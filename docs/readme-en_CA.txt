@@ -21,7 +21,7 @@ A new WordPress site leaves you with decisions that matter: who decides when Wor
 
 WordPress has default behaviours for all of these, but you can’t review or change most of them in an admin screen. Keel lets you do that, and it uniquely verifies that each chosen setting is actually taking effect. Keel is opinionated: it makes these decisions for you, then surfaces each one as a well-explained option you can change.
 
-For example, out of the box, Keel turns off comments, trackbacks, and pingbacks, and stops other sites from showing yours inside a frame. You can turn each of them back on with one click. The rest of Keel’s 47 defaults work the same way.
+For example, out of the box, Keel turns off comments, trackbacks, and pingbacks, and stops other sites from showing yours inside a frame. You can turn each of them back on with one click. The rest of Keel’s 48 defaults work the same way.
 
 **[Try Keel live in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/newlocalmedia/Keel/main/playground/blueprint-stable.json)** — a temporary WordPress site opens in your browser with the current release of Keel already switched on. No hosting, installation, or account required.
 
@@ -51,7 +51,7 @@ Keel is especially useful if you build or look after many sites, as a freelancer
 
 = Safe to use, easy to undo =
 
-Each of Keel’s 47 defaults has a control and an explanation under **Settings → Site Defaults**. Some settings depend on others or are managed by configuration or network policy. The [settings guide](https://github.com/newlocalmedia/Keel/blob/main/docs/settings.md) explains each one in detail.
+Each of Keel’s 48 defaults has a control and an explanation under **Settings → Site Defaults**. Some settings depend on others or are managed by configuration or network policy. The [settings guide](https://github.com/newlocalmedia/Keel/blob/main/docs/settings.md) explains each one in detail.
 
 = What Keel disables by default vs. what it allows you to disable =
 

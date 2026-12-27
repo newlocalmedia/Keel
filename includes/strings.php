@@ -97,6 +97,15 @@ function keel_defaults_strings() {
 				''           => __( 'Leave unchanged (host/CDN sets it, or the site is embedded elsewhere)', 'keel-defaults' ),
 			),
 		),
+		'script_policy'                   => array(
+			'label'   => __( 'Script Policy', 'keel-defaults' ),
+			'help'    => __( 'Limits which scripts can run on public pages, with a <code>Content-Security-Policy</code> header. Start with report only.', 'keel-defaults' ),
+			'choices' => array(
+				''        => __( 'Leave unchanged (no script policy from Keel)', 'keel-defaults' ),
+				'report'  => __( 'Report only — blocks nothing, and lists problems in the browser console', 'keel-defaults' ),
+				'enforce' => __( 'Enforce — blocks scripts the policy doesn’t allow', 'keel-defaults' ),
+			),
+		),
 		'disable_ai_connectors'           => array(
 			'label'     => __( 'AI Connectors', 'keel-defaults' ),
 			'statement' => __( 'Disable AI provider connectors', 'keel-defaults' ),

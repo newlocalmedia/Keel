@@ -226,6 +226,18 @@ Default: SAMEORIGIN — only this site may frame it.
 
 Controls who may embed this site in an iframe, by sending an `X-Frame-Options` header. `DENY` stops every site, this one included, from framing it. `SAMEORIGIN` permits framing only by this site, which is what the Customizer and other same-site previews need. Either one can block previews embedded on WordPress.com, partner sites, or other preview tools. Choose Leave unchanged if cross-origin previews or embeds are needed. This stops Keel adding the header; it does not remove a restriction set by your host, CDN, or another plugin. Test the preview after changing this setting.
 
+<a id="script_policy"></a>
+
+### Script Policy
+
+Default: Leave unchanged (no script policy from Keel). Needs WordPress 6.9 or later.
+
+Sends a `Content-Security-Policy` header on public pages, so a script that someone injects into a page won’t run. It allows scripts from this site, scripts WordPress loads from other hosts, and inline scripts that a theme or plugin prints through WordPress’s own functions. Each inline script is approved by its fingerprint (a hash), so the policy works with page caching.
+
+Start with **Report only**. It blocks nothing, and lists each script it would have blocked in the browser’s console. Expect to see scripts that a plugin or theme echoes straight into the page, scripts pasted into content, `onclick`-style attributes, and scripts that another script loads from a new host. Allow the ones you trust with the `keel_csp_directives` filter, described in [the hooks reference](hooks.md). Choose **Enforce** once the console is clean on every kind of page you have.
+
+The policy leaves styles, images, frames, and connections unrestricted. It doesn’t cover the admin area, the login page, or the Customizer preview. If another plugin already sends the same header, Keel leaves it alone. While the policy is on, WordPress holds each page until it’s finished instead of sending it in pieces.
+
 <a id="disable_ai_connectors"></a>
 
 ### AI Connectors

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Keel Defaults – Security Hardening & Update Control
  * Plugin URI:        https://github.com/newlocalmedia/Keel
- * Description:       47 sane WordPress defaults, a warning when your core version is vulnerable, and the option to install the same-branch secure fix.
+ * Description:       48 sane WordPress defaults, a warning when your core version is vulnerable, and the option to install the same-branch secure fix.
  * Version:           0.12.1
  * Requires at least: 6.4
  * Requires PHP:      8.1
@@ -89,6 +89,7 @@ require_once __DIR__ . '/includes/update-disclosure.php';
 require_once __DIR__ . '/includes/update-policy-notice.php';
 require_once __DIR__ . '/includes/updates-screen.php';
 require_once __DIR__ . '/includes/security.php';
+require_once __DIR__ . '/includes/csp.php';
 require_once __DIR__ . '/includes/login-answers.php';
 require_once __DIR__ . '/includes/content.php';
 require_once __DIR__ . '/includes/shortcodes.php';
