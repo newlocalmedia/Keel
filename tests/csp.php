@@ -53,8 +53,9 @@ function keel_hash( $text ) {
 keel_assert( array() === keel_defaults_csp_approved(), 'Nothing is approved at the start of a request.' );
 
 // The filters hand back the attributes untouched: nothing is added to the page.
-$attrs = array( 'id' => 'a-js' );
-keel_assert( $attrs === keel_defaults_csp_record_inline( $attrs, "\nok()\r\n" ), 'Recording an inline script leaves its attributes alone.' );
+$attrs    = array( 'id' => 'a-js' );
+$returned = keel_defaults_csp_record_inline( $attrs, "\nok()\r\n" );
+keel_assert( $attrs === $returned, 'Recording an inline script leaves its attributes alone.' );
 keel_assert( array( 'src' => 'https://cdn.example.com/a.js' ) === keel_defaults_csp_record_script( array( 'src' => 'https://cdn.example.com/a.js' ) ), 'Recording a script file leaves its attributes alone.' );
 
 $approved = keel_defaults_csp_approved();
@@ -84,19 +85,19 @@ keel_assert( in_array( 'https://mods.example.com/x.js', $approved, true ) && in_
 
 // How a URL becomes a source.
 $cases = array(
-	'https://Stats.Example.com/a.js?x=1'          => 'https://stats.example.com/a.js',
-	'//cdn.example.com:8443/b.js'                 => 'cdn.example.com:8443/b.js',
-	'https://cdn.example.com/a b;c,d\'e.js'       => 'https://cdn.example.com/a%20b%3Bc%2Cd%27e.js',
-	'https://cdn.example.com/dir/'                => '',
-	'https://cdn.example.com'                     => '',
-	'/local.js'                                   => '',
-	'https://site.example/wp-includes/x.js'       => '',
-	'https://site.example:443/x.js'               => '',
-	'http://site.example/x.js'                    => 'http://site.example/x.js',
-	'javascript:alert(1)'                         => '',
-	'data:text/javascript,alert(1)'               => '',
-	'https://cdn.example.com/a.js&amp;b'          => 'https://cdn.example.com/a.js&b',
-	"https://evil.example.com\n; script-src *"    => '',
+	'https://Stats.Example.com/a.js?x=1'       => 'https://stats.example.com/a.js',
+	'//cdn.example.com:8443/b.js'              => 'cdn.example.com:8443/b.js',
+	'https://cdn.example.com/a b;c,d\'e.js'    => 'https://cdn.example.com/a%20b%3Bc%2Cd%27e.js',
+	'https://cdn.example.com/dir/'             => '',
+	'https://cdn.example.com'                  => '',
+	'/local.js'                                => '',
+	'https://site.example/wp-includes/x.js'    => '',
+	'https://site.example:443/x.js'            => '',
+	'http://site.example/x.js'                 => 'http://site.example/x.js',
+	'javascript:alert(1)'                      => '',
+	'data:text/javascript,alert(1)'            => '',
+	'https://cdn.example.com/a.js&amp;b'       => 'https://cdn.example.com/a.js&b',
+	"https://evil.example.com\n; script-src *" => '',
 );
 foreach ( $cases as $src => $want ) {
 	$got = keel_defaults_csp_url_source( $src );
@@ -110,14 +111,14 @@ keel_assert( false !== strpos( $policy, "object-src 'none'" ) && false !== strpo
 keel_assert( false === strpos( $policy, 'unsafe-inline' ) && false === strpos( $policy, "'unsafe-eval'" ), 'Inline scripts and eval are never allowed wholesale.' );
 
 $GLOBALS['keel_directives'] = function ( $d ) {
-	$d['script-src'][]    = 'https://ok.example.com/w.js';
-	$d['script-src'][]    = "https://a.example.com; script-src 'unsafe-inline'";
-	$d['script-src'][]    = "https://b.example.com\n";
-	$d['script-src'][]    = "https://c.example.com\0";
-	$d['script-src'][]    = 'https://d.example.com,https://e.example.com';
-	$d['bad directive']   = array( 'x' );
-	$d["img-src\n"]       = array( 'x' );
-	$d[7]                 = array( 'x' );
+	$d['script-src'][]  = 'https://ok.example.com/w.js';
+	$d['script-src'][]  = "https://a.example.com; script-src 'unsafe-inline'";
+	$d['script-src'][]  = "https://b.example.com\n";
+	$d['script-src'][]  = "https://c.example.com\0";
+	$d['script-src'][]  = 'https://d.example.com,https://e.example.com';
+	$d['bad directive'] = array( 'x' );
+	$d["img-src\n"]     = array( 'x' );
+	$d[7]               = array( 'x' );
 	return $d;
 };
 $policy                     = keel_defaults_csp_policy( array(), 'report' );
