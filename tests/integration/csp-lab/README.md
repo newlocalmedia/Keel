@@ -1,7 +1,7 @@
 # Script Policy lab
 
 Runs the tester probes in [`docs/review/probes/437-script-policy.md`](../../../docs/review/probes/437-script-policy.md)
-on throwaway WordPress 6.8, 6.9 and 7.2 sites (SQLite, `php -S`) and in Chromium.
+and the round 2 probes in [`round-2-probes.md`](round-2-probes.md) on throwaway WordPress 6.8, 6.9, 7.2 and 7.2 multisite sites (SQLite, `php -S`) and in Chromium.
 
 ```sh
 LAB=/tmp/keel-csp-lab WP=wp bash tests/integration/csp-lab/setup.sh   # build the cells
