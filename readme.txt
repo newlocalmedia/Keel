@@ -84,7 +84,7 @@ Each of Keel’s 48 defaults has a control and an explanation under **Settings �
 * **The block editor**, in favor of the Classic editor
 * **Frequent background checks** in the admin (the Heartbeat API), which can be slowed
 
-**On only if you choose.** **Script Policy** lists, in your browser’s developer console, each script on your public pages that Keel’s policy would not allow, so unexpected code is easier to spot. Scripts served from your own site are allowed. It only reports: every script still runs as before. Needs WordPress 6.9.
+**On only if you choose.** **Script Policy** lists, in your browser’s developer console, each script on your public pages that Keel’s policy would not allow, so unexpected code is easier to spot. Scripts served from your own site are allowed and not reported. It only reports: every script still runs as before. Needs WordPress 6.9.
 
 = Free, and made in the open =
 
