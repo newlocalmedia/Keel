@@ -688,10 +688,10 @@ function keel_defaults_csp_settings_changed( $old_value, $value ) {
  *
  * @param string $option    Option name.
  * @param mixed  $value     Network policy after the save.
- * @param mixed  $old_value Network policy before the save.
+ * @param mixed  $old_value Network policy before the save (none when it is first added).
  * @return void
  */
-function keel_defaults_csp_network_changed( $option, $value, $old_value ) {
+function keel_defaults_csp_network_changed( $option, $value, $old_value = null ) {
 	$before = is_array( $old_value ) && array_key_exists( 'script_policy', $old_value ) ? $old_value['script_policy'] : null;
 	$after  = is_array( $value ) && array_key_exists( 'script_policy', $value ) ? $value['script_policy'] : null;
 	if ( $before !== $after ) {
