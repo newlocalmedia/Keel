@@ -11,10 +11,11 @@
  * script text and `src` that WordPress itself hands to the
  * `wp_inline_script_attributes` and `wp_script_attributes` filters. Nothing is
  * added to the page. When the page is finished, each recorded approval is kept
- * only if a script with that address or text is really in it. The finished page
- * can only take approvals away, never add one, so injected markup has nothing
- * to borrow: a tag that merges with one of WordPress's own tags keeps the
- * injected `src` or text, which was never recorded. A tag WordPress built but
+ * only if a script with that address or text is in it. The finished page can
+ * only take approvals away, never add one, so injected markup can't approve a
+ * new address or text: a tag that merges with one of WordPress's own tags keeps
+ * the injected `src` or text, which was never recorded. Markup that repeats a
+ * recorded script's exact address or text can keep that one approval. A tag WordPress built but
  * didn't print, or that a `script_loader_tag` filter or a minifier replaced
  * afterwards, loses its approval, and the report shows the replacement.
  *
@@ -30,6 +31,12 @@ defined( 'ABSPATH' ) || exit;
  * refuse a response whose headers pass 8 KB, so a bigger policy is not sent.
  */
 const KEEL_CSP_MAX_HEADER_BYTES = 8192;
+
+/**
+ * Largest page Keel reads to check its approvals. Reading takes about 0.1 s per
+ * megabyte, so a bigger page is sent without a policy instead.
+ */
+const KEEL_CSP_MAX_SCAN_BYTES = 1048576;
 
 /**
  * Hook into the page buffer, unless this is a Customizer preview.
@@ -68,15 +75,16 @@ function keel_defaults_csp_start() {
  * started.
  *
  * @param bool $capture Record the current site as the page's site.
- * @return array{home: string, blog: int}
+ * @return array{home: string, blog: int, charset: string}
  */
 function keel_defaults_csp_page_site( $capture = false ) {
 	static $site = null;
 
 	if ( $capture || null === $site ) {
 		$site = array(
-			'home' => home_url( '/' ),
-			'blog' => function_exists( 'get_current_blog_id' ) ? get_current_blog_id() : 1,
+			'home'    => home_url( '/' ),
+			'blog'    => function_exists( 'get_current_blog_id' ) ? get_current_blog_id() : 1,
+			'charset' => function_exists( 'get_option' ) ? (string) get_option( 'blog_charset' ) : 'UTF-8',
 		);
 	}
 
@@ -103,6 +111,7 @@ function keel_defaults_csp_approved( $source = null, $import_map = null ) {
 		if ( is_string( $import_map ) ) {
 			$store['children'][ $import_map ][ $source ] = true;
 		}
+		return array(); // Recording; nobody reads the list here.
 	}
 
 	return array_keys( $store['sources'] );
@@ -207,8 +216,13 @@ function keel_defaults_csp_hash( $text ) {
  * Keep only the recorded approvals whose script is in the finished page.
  *
  * The page is read only to take approvals away. A source that was never
- * recorded is never added, whatever the page holds. A module URL from an import
- * map is kept while that import map is.
+ * recorded is never added, whatever the page holds. The check is of values,
+ * not of where a tag came from: a tag in the page with a recorded script's
+ * address or text keeps that approval, even if someone else printed it. It is
+ * also a lexical scan, not the browser's document tree, so a malformed page can
+ * be read differently by a browser. Scripts in <template> and <noscript> don't
+ * count. A module URL from an import map is kept while an import map with that
+ * text is in the page.
  *
  * @param string   $html    Finished page.
  * @param string[] $sources Recorded approvals.
@@ -216,10 +230,28 @@ function keel_defaults_csp_hash( $text ) {
  * @return string[]
  */
 function keel_defaults_csp_keep_present( $html, $sources, $children = array() ) {
-	$seen = array();
-	$tags = new WP_HTML_Tag_Processor( $html );
+	if ( empty( $sources ) ) {
+		return array();
+	}
 
-	while ( $tags->next_tag( 'SCRIPT' ) ) {
+	$seen        = array();
+	$import_maps = array();
+	$inert       = 0;
+	$tags        = new WP_HTML_Tag_Processor( $html );
+
+	while ( $tags->next_tag( array( 'tag_closers' => 'visit' ) ) ) {
+		$name = $tags->get_tag();
+
+		// A script inside <template> never runs, and with scripting on a
+		// browser reads <noscript> as plain text.
+		if ( 'TEMPLATE' === $name || 'NOSCRIPT' === $name ) {
+			$inert = max( 0, $inert + ( $tags->is_tag_closer() ? -1 : 1 ) );
+			continue;
+		}
+		if ( 'SCRIPT' !== $name || $tags->is_tag_closer() || $inert > 0 ) {
+			continue;
+		}
+
 		$src = $tags->get_attribute( 'src' );
 		if ( null !== $src ) {
 			if ( is_string( $src ) ) {
@@ -231,12 +263,17 @@ function keel_defaults_csp_keep_present( $html, $sources, $children = array() ) 
 		$type = $tags->get_attribute( 'type' );
 		$type = is_string( $type ) ? strtolower( trim( $type ) ) : '';
 		if ( keel_defaults_csp_runs( $type ) ) {
-			$seen[ keel_defaults_csp_hash( (string) $tags->get_modifiable_text() ) ] = true;
+			$hash          = keel_defaults_csp_hash( (string) $tags->get_modifiable_text() );
+			$seen[ $hash ] = true;
+			if ( 'importmap' === $type ) {
+				$import_maps[ $hash ] = true;
+			}
 		}
 	}
 
+	// A module URL stays only while a real import map with that text does.
 	foreach ( $children as $import_map => $urls ) {
-		if ( isset( $seen[ $import_map ] ) ) {
+		if ( isset( $import_maps[ $import_map ] ) ) {
 			$seen += (array) $urls;
 		}
 	}
@@ -379,6 +416,11 @@ function keel_defaults_csp_url_source( $src ) {
 		return '';
 	}
 
+	// A browser treats an explicit default port as the same address.
+	if ( ( 'https' === $scheme && 443 === $port ) || ( 'http' === $scheme && 80 === $port ) ) {
+		$port = 0;
+	}
+
 	// Commas, semicolons, spaces and quotes would end the source early.
 	$path = preg_replace_callback(
 		'~[^A-Za-z0-9\-._\~!$&+=:@/%]~',
@@ -436,6 +478,13 @@ function keel_defaults_csp_finish( $html ) {
 	// only break what the first allows. A policy about frames or other things
 	// is no reason to stand back.
 	if ( keel_defaults_csp_script_policy_present( $headers ) ) {
+		return $html;
+	}
+
+	// Reading a very large page to check approvals costs too much time. Send no
+	// policy, as for a policy too large to send, and say so in Site Health.
+	if ( strlen( $html ) > KEEL_CSP_MAX_SCAN_BYTES ) {
+		keel_defaults_csp_note_overflow( strlen( $html ), 'page' );
 		return $html;
 	}
 
@@ -535,12 +584,21 @@ function keel_defaults_csp_is_html( $headers ) {
  */
 function keel_defaults_csp_charset( $headers ) {
 	foreach ( $headers as $header ) {
-		if ( 0 === stripos( $header, 'content-type:' ) && preg_match( '/;\s*charset\s*=\s*"?([^";\s]+)/i', $header, $m ) ) {
-			return strtoupper( $m[1] );
+		if ( 0 !== stripos( $header, 'content-type:' ) ) {
+			continue;
 		}
+		// Parameters one at a time, so a quoted value can't hide a charset.
+		preg_match_all( '/;\s*([^=;\s]+)\s*=\s*("(?:[^"\\\\]|\\\\.)*"|[^;\s]*)/', substr( $header, 13 ), $params, PREG_SET_ORDER );
+		foreach ( $params as $param ) {
+			if ( 'charset' === strtolower( $param[1] ) ) {
+				return strtoupper( trim( $param[2], '"' ) );
+			}
+		}
+		break;
 	}
 
-	return strtoupper( (string) get_option( 'blog_charset' ) );
+	$site = keel_defaults_csp_page_site();
+	return strtoupper( $site['charset'] );
 }
 
 /**
@@ -575,10 +633,11 @@ function keel_defaults_csp_script_policy_present( $headers ) {
  * Written at most once an hour, so a busy site doesn't write on every view.
  * Only the size and the time are kept, never the address.
  *
- * @param int $bytes Header line size.
+ * @param int    $bytes Header line size, or page size.
+ * @param string $kind  `header` (policy too large) or `page` (page too large to read).
  * @return void
  */
-function keel_defaults_csp_note_overflow( $bytes ) {
+function keel_defaults_csp_note_overflow( $bytes, $kind = 'header' ) {
 	$site     = keel_defaults_csp_page_site();
 	$switched = is_multisite() && get_current_blog_id() !== $site['blog'];
 	if ( $switched ) {
@@ -596,6 +655,7 @@ function keel_defaults_csp_note_overflow( $bytes ) {
 			array(
 				'time'  => time(),
 				'bytes' => (int) $bytes,
+				'kind'  => 'page' === $kind ? 'page' : 'header',
 			),
 			false
 		);
@@ -618,8 +678,36 @@ function keel_defaults_csp_settings_changed( $old_value, $value ) {
 	$before = is_array( $old_value ) && isset( $old_value['script_policy'] ) ? $old_value['script_policy'] : '';
 	$after  = is_array( $value ) && isset( $value['script_policy'] ) ? $value['script_policy'] : '';
 	if ( $before !== $after ) {
-		delete_option( 'keel_csp_overflow' );
+		keel_defaults_csp_forget_overflow();
 	}
+}
+
+/**
+ * Network policy decides for every site, so a change to it clears each site's
+ * record the next time that site's Site Health runs (see keel_defaults_csp_health()).
+ *
+ * @param string $option    Option name.
+ * @param mixed  $value     Network policy after the save.
+ * @param mixed  $old_value Network policy before the save.
+ * @return void
+ */
+function keel_defaults_csp_network_changed( $option, $value, $old_value ) {
+	$before = is_array( $old_value ) && array_key_exists( 'script_policy', $old_value ) ? $old_value['script_policy'] : null;
+	$after  = is_array( $value ) && array_key_exists( 'script_policy', $value ) ? $value['script_policy'] : null;
+	if ( $before !== $after ) {
+		update_site_option( 'keel_csp_network_changed', time() );
+		keel_defaults_csp_forget_overflow();
+	}
+}
+
+/**
+ * Forget this site's overflow record, and the lock that holds back a new one.
+ *
+ * @return void
+ */
+function keel_defaults_csp_forget_overflow() {
+	delete_option( 'keel_csp_overflow' );
+	wp_cache_delete( 'csp_overflow_lock', 'keel' );
 }
 
 /**
@@ -644,8 +732,9 @@ function keel_defaults_csp_register_test( $tests ) {
  * @return array Site Health result.
  */
 function keel_defaults_csp_health() {
-	$last   = get_option( 'keel_csp_overflow' );
-	$recent = is_array( $last ) && isset( $last['time'] ) && time() - (int) $last['time'] < WEEK_IN_SECONDS;
+	$last    = get_option( 'keel_csp_overflow' );
+	$network = is_multisite() ? (int) get_site_option( 'keel_csp_network_changed', 0 ) : 0;
+	$recent  = is_array( $last ) && isset( $last['time'] ) && time() - (int) $last['time'] < WEEK_IN_SECONDS && (int) $last['time'] >= $network;
 
 	$result = array(
 		'label'       => __( 'No recent page’s script policy was too large to send', 'keel-defaults' ),
@@ -654,21 +743,32 @@ function keel_defaults_csp_health() {
 			'label' => __( 'Security', 'keel-defaults' ),
 			'color' => 'blue',
 		),
-		'description' => '<p>' . __( 'Keel checks only the size here. A page cache, or another plugin’s script policy, can still mean a page goes out without Keel’s policy.', 'keel-defaults' ) . '</p>',
+		'description' => '<p>' . __( 'Keel checks only the size of the policy and the page here. A page cache, or another plugin’s script policy, can still mean a page goes out without Keel’s policy.', 'keel-defaults' ) . '</p>',
 		'actions'     => '',
 		'test'        => 'keel_script_policy',
 	);
 
 	if ( $recent ) {
-		$result['status']      = 'recommended';
-		$result['label']       = __( 'Some pages were sent without a script policy', 'keel-defaults' );
-		$result['description'] = '<p>' . sprintf(
-			/* translators: 1: header size in bytes, 2: size limit in bytes, 3: date and time. */
-			esc_html__( 'A page printed so many inline scripts that its policy came to %1$s bytes, over the %2$s-byte limit, so Keel sent no policy for it. Last seen %3$s. Pages with many separate inline scripts, such as several Archives dropdowns, cause this.', 'keel-defaults' ),
-			esc_html( number_format_i18n( (int) $last['bytes'] ) ),
-			esc_html( number_format_i18n( KEEL_CSP_MAX_HEADER_BYTES ) ),
-			esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $last['time'] ) )
-		) . '</p>';
+		$result['status'] = 'recommended';
+		$result['label']  = __( 'Some pages were sent without a script policy', 'keel-defaults' );
+		$when             = wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $last['time'] );
+		if ( isset( $last['kind'] ) && 'page' === $last['kind'] ) {
+			$result['description'] = '<p>' . sprintf(
+				/* translators: 1: page size in bytes, 2: size limit in bytes, 3: date and time. */
+				esc_html__( 'A page came to %1$s bytes, over the %2$s-byte limit Keel reads to check its script approvals, so Keel sent no policy for it. Last seen %3$s.', 'keel-defaults' ),
+				esc_html( number_format_i18n( (int) $last['bytes'] ) ),
+				esc_html( number_format_i18n( KEEL_CSP_MAX_SCAN_BYTES ) ),
+				esc_html( $when )
+			) . '</p>';
+		} else {
+			$result['description'] = '<p>' . sprintf(
+				/* translators: 1: header size in bytes, 2: size limit in bytes, 3: date and time. */
+				esc_html__( 'A page printed so many inline scripts that its policy came to %1$s bytes, over the %2$s-byte limit, so Keel sent no policy for it. Last seen %3$s. Pages with many separate inline scripts, such as several Archives dropdowns, cause this.', 'keel-defaults' ),
+				esc_html( number_format_i18n( (int) $last['bytes'] ) ),
+				esc_html( number_format_i18n( KEEL_CSP_MAX_HEADER_BYTES ) ),
+				esc_html( $when )
+			) . '</p>';
+		}
 	}
 
 	return $result;
