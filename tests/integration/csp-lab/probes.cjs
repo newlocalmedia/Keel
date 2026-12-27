@@ -180,6 +180,9 @@ async function browserVisit( ctx, url, { click = null, wait = 800 } = {} ) {
 			LAB_ENTRY: window.LAB_ENTRY || null,
 			LAB_MANY: window.LAB_MANY || null,
 			LAB_SWITCHED: window.LAB_SWITCHED || null,
+			LAB_PORT: window.LAB_PORT || null,
+			LAB_LATIN: window.LAB_LATIN || null,
+			charset: document.characterSet,
 			json: parse( 'lab-json' ),
 			ld: parse( 'lab-ld' ),
 		};
@@ -452,6 +455,7 @@ async function runCell( browser, cell ) {
 	}
 
 	await roundTwo( browser, cell, ctx );
+	await roundThree( browser, cell );
 
 	// P16
 	{
@@ -733,6 +737,7 @@ async function runMultisite( browser, cell ) {
 	const ok = 'yes' === ms && policySent && 1 === v.flags.LAB_SWITCHED && 0 === reported.length && 0 === discardHit.length;
 	record( 'R10', n, ok ? 'PASS' : 'FAIL', { multisite: ms, policySent, switchedRan: v.flags.LAB_SWITCHED, reported: reported.slice( 0, 2 ), discardHit } );
 	setMode( cell, '' );
+	await roundThreeMultisite( browser, cell );
 }
 
 function docsProbe() {
@@ -766,6 +771,254 @@ function docsProbe() {
 	record( 'R15', '—', ! everyScript && ( ! exactClaim || queryQualified ) ? 'PASS' : 'FAIL', { everyScript, exactClaim, queryQualified } );
 }
 
+// ---- Round 3 (docs/review/probes/0130-script-policy-release.md) ------------
+
+async function timed( url ) {
+	const t0 = process.hrtime.bigint();
+	const r = await get( url );
+	return { ms: Number( process.hrtime.bigint() - t0 ) / 1e6, r };
+}
+
+function median( a ) {
+	const b = [ ...a ].sort( ( x, y ) => x - y );
+	return b[ Math.floor( b.length / 2 ) ];
+}
+
+// Keel's added time: median with Report only minus median with it off, from 7
+// alternating requests each after one warm-up each. Leaves the setting in Report only.
+async function keelAdded( cell, pathname ) {
+	const on = [];
+	const off = [];
+	let last = null;
+	for ( let i = 0; i < 8; i++ ) {
+		setMode( cell, '' );
+		const a = await timed( cell.base + pathname );
+		setMode( cell, 'report' );
+		const b = await timed( cell.base + pathname );
+		if ( i > 0 ) {
+			off.push( a.ms );
+			on.push( b.ms );
+		}
+		last = b.r;
+	}
+	return { addedMs: Math.round( median( on ) - median( off ) ), onMs: Math.round( median( on ) ), offMs: Math.round( median( off ) ), res: last };
+}
+
+function setsEqual( a, b ) {
+	return a.size === b.size && [ ...a ].every( ( x ) => b.has( x ) );
+}
+
+const CDN_TEST_JS = 'window.LAB_PORT = 1;\n';
+
+async function roundThree( browser, cell ) {
+	const n = cell.name;
+	wp( cell, [ 'eval', UNINSTALL_PHP ] );
+	setMode( cell, 'report' );
+	const base = await get( cell.base + '/' );
+	const baseSrc = allSources( base );
+	const inlineText = ( base.body.match( /<script id="lab-local-js-after"[^>]*>([\s\S]*?)<\/script>/ ) || [ null, null ] )[ 1 ];
+	const inlineHash = null === inlineText ? null : sha( inlineText );
+
+	// P25
+	{
+		const baseDep = hasSourceLike( baseSrc, '/lab/dep.js' ).length > 0;
+		const bad = {};
+		for ( const swap of [ 'classic', 'module', 'template' ] ) {
+			const r = await get( cell.base + '/?mapswap=' + swap );
+			const changed = ! /type="importmap"/.test( r.body ) || 'template' === swap;
+			const hits = hasSourceLike( allSources( r ), '/lab/dep.js' );
+			if ( hits.length || ! changed ) {
+				bad[ swap ] = { hits, fixtureApplied: changed };
+			}
+		}
+		record( 'P25', n, baseDep && 0 === Object.keys( bad ).length ? 'PASS' : 'FAIL', { baselineApprovesDep: baseDep, bad } );
+	}
+	// P26
+	{
+		const bad = {};
+		for ( const inert of [ 'template', 'noscript', 'comment' ] ) {
+			const r = await get( cell.base + '/?inert=' + inert );
+			const src = allSources( r );
+			const aHits = hasSourceLike( src, '/lab/a.js' );
+			const inl = inlineHash && src.has( inlineHash );
+			if ( aHits.length || inl ) {
+				bad[ inert ] = { aHits, inlineHashKept: !! inl };
+			}
+		}
+		record( 'P26', n, inlineHash && 0 === Object.keys( bad ).length ? 'PASS' : 'FAIL', { baselineInlineFound: !! inlineHash, bad } );
+	}
+	// P27
+	{
+		const ctx = await browser.newContext();
+		await ctx.route( /^https?:\/\/cdn\.example\.test(:\d+)?\//, ( route ) => route.fulfill( { status: 200, contentType: 'text/javascript', body: CDN_TEST_JS } ) );
+		const bad = {};
+		for ( const port of [ '443', '443rev', '80' ] ) {
+			const v = await browserVisit( ctx, cell.base + '/?port=' + port, { wait: 2500 } );
+			const rep = v.reports.filter( ( t ) => t.includes( '/lab/p.js' ) );
+			if ( 1 !== v.flags.LAB_PORT || rep.length ) {
+				bad[ port ] = { LAB_PORT: v.flags.LAB_PORT, reports: rep.slice( 0, 1 ) };
+			}
+		}
+		await ctx.close();
+		const r = await get( cell.base + '/?port=8443' );
+		const h8443 = hasSourceLike( allSources( r ), ':8443' );
+		if ( h8443.length ) {
+			bad[ '8443' ] = { hits: h8443 };
+		}
+		record( 'P27', n, 0 === Object.keys( bad ).length ? 'PASS' : 'FAIL', { bad } );
+	}
+	// P28
+	{
+		const t = await keelAdded( cell, '/?lab=bare&big=5000' );
+		record( 'P28', n, t.addedMs <= 25 ? 'PASS' : 'FAIL', { addedMs: t.addedMs, onMs: t.onMs, offMs: t.offMs, bytes: t.res.body.length } );
+	}
+	// P29
+	{
+		const detail = {};
+		let ok = true;
+		for ( const kb of [ 5000, 20000 ] ) {
+			const t = await keelAdded( cell, '/?big=' + kb );
+			const sent = anyKeelPolicy( t.res ).length > 0;
+			const src = allSources( t.res );
+			const whole = ! sent || setsEqual( src, baseSrc );
+			detail[ kb ] = { addedMs: t.addedMs, onMs: t.onMs, offMs: t.offMs, policySent: sent, whole, missing: sent ? difference( baseSrc, src ).slice( 0, 3 ) : [] };
+			ok = ok && t.addedMs <= 100 && whole;
+		}
+		record( 'P29', n, ok ? 'PASS' : 'FAIL', detail );
+	}
+	// P30
+	{
+		const t = await keelAdded( cell, '/?many=10000' );
+		record( 'P30', n, t.addedMs <= 250 ? 'PASS' : 'FAIL', { addedMs: t.addedMs, onMs: t.onMs, offMs: t.offMs } );
+	}
+	// P33
+	{
+		setMode( cell, 'report' );
+		const ctx = await browser.newContext();
+		const v = await browserVisit( ctx, cell.base + '/?ctype=quoted&latin=1', { wait: 1500 } );
+		await ctx.close();
+		const r = await get( cell.base + '/?ctype=quoted&latin=1', { wait: 1500 } );
+		const latin = v.reports.filter( ( t ) => /LAB_LATIN|inline script/i.test( t ) );
+		record( 'P33', n, latin.length ? 'FAIL' : 'PASS', { browserCharset: v.flags.charset, contentType: headerValues( r, 'content-type' ), policySent: anyKeelPolicy( r ).length > 0, reports: latin.slice( 0, 1 ) } );
+	}
+	// P32 (7.2 only: it needs the drop-in, which matches that core's cache.php)
+	if ( '7.2' === cell.version ) {
+		await persistentCacheProbe( cell );
+	}
+	// The first-round rows after this one expect Report only, as round 2 left it.
+	wp( cell, [ 'eval', UNINSTALL_PHP ] );
+	setMode( cell, 'report' );
+}
+
+async function persistentCacheProbe( cell ) {
+	const n = cell.name;
+	const drop = path.join( cell.dir, 'wp-content/object-cache.php' );
+	const store = path.join( cell.dir, 'wp-content/lab-cache.json' );
+	const klass = fs.readFileSync( path.join( __dirname, 'lab-object-cache.php' ), 'utf8' );
+	const core = fs.readFileSync( path.join( cell.dir, 'wp-includes/cache.php' ), 'utf8' ).replace( /^<\?php/, '' ).replace( /new WP_Object_Cache\(\)/g, 'new Keel_Lab_Object_Cache()' );
+	fs.writeFileSync( drop, klass + '\n' + core );
+	if ( fs.existsSync( store ) ) {
+		fs.unlinkSync( store );
+	}
+	try {
+		const ext = wp( cell, [ 'eval', "echo wp_using_ext_object_cache() && $GLOBALS['wp_object_cache'] instanceof Keel_Lab_Object_Cache ? 'yes' : 'no';" ] );
+		wp( cell, [ 'eval', UNINSTALL_PHP ] );
+		setMode( cell, 'report' );
+		const r1 = await get( cell.base + '/?many=300&labreq=p32a' );
+		const warnA = siteHealthWarns( cell );
+		setMode( cell, '' );
+		setMode( cell, 'report' );
+		const warnB = siteHealthWarns( cell );
+		await new Promise( ( resolve ) => setTimeout( resolve, 2100 ) );
+		await get( cell.base + '/?many=300&labreq=p32b' );
+		const warnC = siteHealthWarns( cell );
+		await new Promise( ( resolve ) => setTimeout( resolve, 2100 ) );
+		await get( cell.base + '/?many=300&labreq=p32c' );
+		const wB = writesFor( cell, 'p32b' );
+		const wC = writesFor( cell, 'p32c' );
+		const ok = 'yes' === ext && 0 === anyKeelPolicy( r1 ).length && warnA.length > 0 && 0 === warnB.length && warnC.length > 0 && 0 === wC.length;
+		record( 'P32', n, ok ? 'PASS' : 'FAIL', { persistentCache: ext, warnAfterFirst: warnA.length, warnAfterOffOn: warnB.length, warnAfterSecond: warnC.length, secondWrites: wB.length, thirdWrites: wC } );
+	} finally {
+		fs.unlinkSync( drop );
+		if ( fs.existsSync( store ) ) {
+			fs.unlinkSync( store );
+		}
+	}
+}
+
+function setNetworkPolicy( cell, value ) {
+	const v = null === value ? 'unset( $s[\'script_policy\'] );' : `$s['script_policy'] = '${ value }';`;
+	return wp( cell, [ 'eval', `$s = get_site_option( KEEL_DEFAULTS_NETWORK_OPTION, array() ); $s = is_array( $s ) ? $s : array(); ${ v } update_site_option( KEEL_DEFAULTS_NETWORK_OPTION, $s ); echo keel_defaults_get( 'script_policy' );` ] );
+}
+
+async function roundThreeMultisite( browser, cell ) {
+	const n = cell.name;
+	// P31
+	{
+		wp( cell, [ 'eval', UNINSTALL_PHP ] );
+		setMode( cell, '' );
+		const on = setNetworkPolicy( cell, 'report' );
+		const r = await get( cell.base + '/?many=300&labreq=p31' );
+		const warnA = siteHealthWarns( cell );
+		const off = setNetworkPolicy( cell, '' );
+		setNetworkPolicy( cell, 'report' );
+		const warnB = siteHealthWarns( cell );
+		setNetworkPolicy( cell, null );
+		const ok = 'report' === on && '' === off && 0 === anyKeelPolicy( r ).length && warnA.length > 0 && 0 === warnB.length;
+		record( 'P31', n, ok ? 'PASS' : 'FAIL', { effectiveOn: on, effectiveOff: off, warnAfterOverflow: warnA.length, warnAfterOffOn: warnB.map( ( w ) => w.label ) } );
+	}
+	// P34
+	{
+		wp( cell, [ 'eval', UNINSTALL_PHP ] );
+		const old = wp( cell, [ 'option', 'get', 'blog_charset' ] );
+		wp( cell, [ 'option', 'update', 'blog_charset', 'ISO-8859-1' ] );
+		setMode( cell, 'report' );
+		const ctx = await browser.newContext();
+		const v = await browserVisit( ctx, cell.base + '/?ctype=bare&latin=1&leaveswitched=1', { wait: 1500 } );
+		await ctx.close();
+		const r = await get( cell.base + '/?ctype=bare&latin=1&leaveswitched=1', { wait: 1500 } );
+		wp( cell, [ 'option', 'update', 'blog_charset', old || 'UTF-8' ] );
+		const latin = v.reports.filter( ( t ) => /LAB_LATIN|inline script/i.test( t ) );
+		record( 'P34', n, latin.length ? 'FAIL' : 'PASS', { browserCharset: v.flags.charset, contentType: headerValues( r, 'content-type' ), policySent: anyKeelPolicy( r ).length > 0, reports: latin.slice( 0, 1 ) } );
+		setMode( cell, '' );
+		wp( cell, [ 'eval', UNINSTALL_PHP ] );
+	}
+}
+
+function docsProbeRoundThree() {
+	const read = ( f ) => ( fs.existsSync( path.join( KEEL_ROOT, f ) ) ? fs.readFileSync( path.join( KEEL_ROOT, f ), 'utf8' ) : '' );
+	const section = docsSection();
+	const pick = ( text ) => {
+		const lines = text.split( '\n' );
+		const feature = lines.filter( ( l ) => /\*\*Script Policy\*\*/.test( l ) ).join( '\n' );
+		const cl = ( text.match( /== Changelog ==\s*\n+= [^=\n]+ =\n([\s\S]*?)\n= / ) || [ '', '' ] )[ 1 ].split( '\n' ).filter( ( l ) => /script polic/i.test( l ) ).join( '\n' );
+		const un = ( text.match( /== Upgrade Notice ==\s*\n+= [^=\n]+ =\n([^\n]*)/ ) || [ '', '' ] )[ 1 ];
+		return { feature, changelog: cl, upgrade: un };
+	};
+	const readme = pick( read( 'readme.txt' ) );
+	const enCa = pick( read( 'docs/readme-en_CA.txt' ) );
+	const texts = { readmeFeature: readme.feature, readmeChangelog: readme.changelog, readmeUpgrade: readme.upgrade, enCaFeature: enCa.feature, enCaChangelog: enCa.changelog, enCaUpgrade: enCa.upgrade, settings: section };
+	const OVER = /(didn[’']t|did not|doesn[’']t|does not|never|not)\s+(come|came|reach(ed)?|go|went|arrive[ds]?)(\s+(on|onto|to|into))?(\s+the\s+page)?\s+(through|via|from|by)\s+WordPress|not\s+(loaded|printed|added)\s+(by|through)\s+WordPress|WordPress\s+(didn[’']t|did not|doesn[’']t|does not)\s+(load|print|add)/i;
+	// A claim about what gets reported: a sentence that says report, list, catch
+	// or spot and describes the scripts by what WordPress didn't do. "Trusts this
+	// site's scripts, including ones WordPress didn't load" is not one.
+	const over = [];
+	for ( const [ k, t ] of Object.entries( texts ) ) {
+		for ( const sentence of t.split( /(?<=[.!?])\s+/ ) ) {
+			if ( /\b(report(s|ed)?|list(s|ed)?|catch(es)?|spot)\b/i.test( sentence ) && OVER.test( sentence ) ) {
+				over.push( `${ k }: ${ sentence.match( OVER )[ 0 ] }` );
+			}
+		}
+	}
+	const SELF = /(own site|this site|same site|your site)[^.]*\b(allowed|aren[’']t reported|not reported|trusted)|\ballow(s|ed)?\b[^.]*(own site|this site|'self')/i;
+	const selfMissing = [ [ 'readmeFeature', readme.feature ], [ 'enCaFeature', enCa.feature ], [ 'settings', section ] ].filter( ( [ , t ] ) => ! SELF.test( t ) ).map( ( [ k ] ) => k );
+	const borrow = section.split( /(?<=[.!?])\s+/ ).some( ( t ) => /inject/i.test( t ) && /approv/i.test( t ) && /(can[’']t|cannot|can not|never)\s+(borrow|keep|preserve|reuse|steal)\b/i.test( t ) );
+	const future = /future enforc[^.]*would (stop|block)|what (a|an) (future )?enforc\w* (mode|policy) would (stop|block)/i.test( section );
+	const found = Object.entries( texts ).filter( ( [ , t ] ) => ! t ).map( ( [ k ] ) => k );
+	const ok = 0 === over.length && 0 === selfMissing.length && ! borrow && ! future && 0 === found.length;
+	record( 'P35', '—', ok ? 'PASS' : 'FAIL', { overpromise: over, selfNotMentioned: selfMissing, injectedCantBorrow: borrow, futureEnforcement: future, notFound: found } );
+}
+
 ( async () => {
 	fs.mkdirSync( OUT, { recursive: true } );
 	const browser = await chromium.launch();
@@ -783,6 +1036,7 @@ function docsProbe() {
 		}
 	}
 	docsProbe();
+	docsProbeRoundThree();
 	await browser.close();
 	const graded = results.filter( ( r ) => 'PASS' === r.grade || 'FAIL' === r.grade );
 	const failed = graded.filter( ( r ) => 'FAIL' === r.grade );

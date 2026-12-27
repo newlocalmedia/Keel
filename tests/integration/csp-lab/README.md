@@ -20,3 +20,5 @@ script fails only for CSP.
 
 Builders don't edit anything in this folder or the probe file; the tester does.
 See [`docs/review/probes/README.md`](../../../docs/review/probes/README.md).
+
+Round 3 (docs/review/probes/0130-script-policy-release.md, P25 to P35) runs in the same pass. P32 installs `lab-object-cache.php` plus core's `cache.php` as a temporary `wp-content/object-cache.php` in the 7.2 cell and removes it afterwards. Fixture changes in `lab-plugin.php` only reach a cell through `setup.sh`, so rebuild the cells after editing it.
