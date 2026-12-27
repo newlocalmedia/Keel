@@ -2,40 +2,40 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-27T18:15:49+00:00\n"
 "Project-Id-Version: Keel Defaults – Security Hardening & Update Control 0.12.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/keel-defaults\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T02:21:26+00:00\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: keel-defaults\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: keel.php
+#: keel.php:3
 msgid "Keel Defaults – Security Hardening & Update Control"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: keel.php
+#: keel.php:4
 msgid "https://github.com/newlocalmedia/Keel"
 msgstr ""
 
 #. Description of the plugin
-#: keel.php
-msgid "47 sane WordPress defaults, a warning when your core version is vulnerable, and the option to install the same-branch secure fix."
+#: keel.php:5
+msgid "48 sane WordPress defaults, a warning when your core version is vulnerable, and the option to install the same-branch secure fix."
 msgstr ""
 
 #. Author of the plugin
-#: keel.php
+#: keel.php:9
 msgid "New Local Media"
 msgstr ""
 
 #. Author URI of the plugin
-#: keel.php
+#: keel.php:10
 msgid "https://newlocalmedia.com/"
 msgstr ""
 
@@ -198,22 +198,22 @@ msgid "Unknown"
 msgstr ""
 
 #: includes/admin-ux.php:581
-#: includes/strings.php:262
+#: includes/strings.php:271
 msgid "Production"
 msgstr ""
 
 #: includes/admin-ux.php:587
-#: includes/strings.php:263
+#: includes/strings.php:272
 msgid "Staging"
 msgstr ""
 
 #: includes/admin-ux.php:593
-#: includes/strings.php:264
+#: includes/strings.php:273
 msgid "Development"
 msgstr ""
 
 #: includes/admin-ux.php:599
-#: includes/strings.php:265
+#: includes/strings.php:274
 msgid "Local"
 msgstr ""
 
@@ -237,7 +237,7 @@ msgstr ""
 
 #: includes/admin-ux.php:1139
 #: includes/site-health.php:152
-#: includes/strings.php:258
+#: includes/strings.php:267
 msgid "Environment"
 msgstr ""
 
@@ -306,7 +306,7 @@ msgid "%3$s is set to %1$s for every site in the network, but the main site is s
 msgstr ""
 
 #. translators: %s: URL of the current user's profile screen.
-#: includes/admin-ux.php:1594
+#: includes/admin-ux.php:1640
 #, php-format
 msgid "Your profile has “Show Toolbar when viewing site” turned off, so WordPress shows you no toolbar on the site for Keel to auto-hide. To try Auto-hide yourself, turn it on in <a href=\"%s\">your profile</a>."
 msgstr ""
@@ -361,7 +361,7 @@ msgstr ""
 
 #: includes/autoload-diagnostics.php:342
 #: includes/cron-presentation.php:48
-#: includes/strings.php:319
+#: includes/strings.php:328
 msgid "Performance"
 msgstr ""
 
@@ -857,7 +857,7 @@ msgstr ""
 msgid "WordPress.org is offering this site %d releases. It will install at most one of them, and it picks the highest your settings allow rather than the nearest:"
 msgstr ""
 
-#: includes/bootstrap.php:321
+#: includes/bootstrap.php:327
 msgid "AI connectors are disabled on this site."
 msgstr ""
 
@@ -1109,7 +1109,7 @@ msgid "Turn off %s to send from here anyway."
 msgstr ""
 
 #: includes/email.php:166
-#: includes/strings.php:219
+#: includes/strings.php:228
 msgid "Non-Production Email"
 msgstr ""
 
@@ -1695,7 +1695,6 @@ msgstr ""
 msgid "Cleanup finished. Accounts checked: %1$s. Accounts changed: %2$s. Comments updated: %3$s."
 msgstr ""
 
-#. translators: 1: number of accounts checked, 2: number of accounts changed, 3: number of comments updated.
 #: includes/public-names.php:600
 #, php-format
 msgid "Cleanup paused. Accounts checked so far: %1$s. Accounts changed: %2$s. Comments updated: %3$s."
@@ -1864,7 +1863,7 @@ msgid "The <a href=\"%s\" target=\"_blank\" rel=\"noopener noreferrer\">settings
 msgstr ""
 
 #: includes/settings-page.php:159
-#: includes/strings.php:331
+#: includes/strings.php:340
 msgid "XML-RPC"
 msgstr ""
 
@@ -1913,7 +1912,7 @@ msgid "Mail held back on a live site? Keel shows a warning when a public site sa
 msgstr ""
 
 #: includes/settings-page.php:209
-#: includes/strings.php:311
+#: includes/strings.php:320
 msgid "Updates"
 msgstr ""
 
@@ -2054,7 +2053,6 @@ msgstr ""
 msgid "Keel shortcode cleanup is disabled"
 msgstr ""
 
-#. translators: %d: affected post ID.
 #: includes/shortcodes.php:247
 #, php-format
 msgid "Post #%d"
@@ -2683,495 +2681,515 @@ msgid "Leave unchanged (host/CDN sets it, or the site is embedded elsewhere)"
 msgstr ""
 
 #: includes/strings.php:101
-msgid "AI Connectors"
+msgid "Script Policy"
 msgstr ""
 
 #: includes/strings.php:102
-msgid "Disable AI provider connectors"
+msgid "Limits which scripts can run on public pages, with a <code>Content-Security-Policy</code> header. Start with report only."
 msgstr ""
 
-#: includes/strings.php:103
-msgid "Turns off WordPress’s AI provider connectors and the Connectors screen."
+#: includes/strings.php:104
+msgid "Leave unchanged (no script policy from Keel)"
+msgstr ""
+
+#: includes/strings.php:105
+msgid "Report only — blocks nothing, and lists problems in the browser console"
 msgstr ""
 
 #: includes/strings.php:106
+msgid "Enforce — blocks scripts the policy doesn’t allow"
+msgstr ""
+
+#: includes/strings.php:110
+msgid "AI Connectors"
+msgstr ""
+
+#: includes/strings.php:111
+msgid "Disable AI provider connectors"
+msgstr ""
+
+#: includes/strings.php:112
+msgid "Turns off WordPress’s AI provider connectors and the Connectors screen."
+msgstr ""
+
+#: includes/strings.php:115
 #: includes/update-blocking.php:382
 msgid "Core Auto-Updates"
 msgstr ""
 
-#: includes/strings.php:107
+#: includes/strings.php:116
 msgid "Chooses which WordPress releases install automatically."
 msgstr ""
 
-#: includes/strings.php:109
+#: includes/strings.php:118
 msgid "Maintenance/security releases only — recommended"
 msgstr ""
 
-#: includes/strings.php:110
+#: includes/strings.php:119
 msgid "All stable releases"
 msgstr ""
 
-#: includes/strings.php:111
+#: includes/strings.php:120
 msgid "No automatic core releases"
 msgstr ""
 
-#: includes/strings.php:112
+#: includes/strings.php:121
 msgid "Leave unchanged (WordPress, host, or another plugin decides)"
 msgstr ""
 
-#: includes/strings.php:116
+#: includes/strings.php:125
 msgid "Plugin Auto-Updates"
 msgstr ""
 
-#: includes/strings.php:117
+#: includes/strings.php:126
 msgid "Turns automatic plugin updates on or off for every plugin, or leaves each plugin’s own choice."
 msgstr ""
 
-#: includes/strings.php:119
 #: includes/strings.php:128
+#: includes/strings.php:137
 msgid "Enabled"
 msgstr ""
 
-#: includes/strings.php:120
 #: includes/strings.php:129
-#: includes/strings.php:194
+#: includes/strings.php:138
+#: includes/strings.php:203
 msgid "Disabled"
 msgstr ""
 
-#: includes/strings.php:121
 #: includes/strings.php:130
+#: includes/strings.php:139
 msgid "Leave unchanged (WordPress per-item choices and other filters decide)"
 msgstr ""
 
-#: includes/strings.php:125
+#: includes/strings.php:134
 msgid "Theme Auto-Updates"
 msgstr ""
 
-#: includes/strings.php:126
+#: includes/strings.php:135
 msgid "Turns automatic theme updates on or off for every theme, or leaves each theme’s own choice."
 msgstr ""
 
-#: includes/strings.php:134
+#: includes/strings.php:143
 #: includes/update-policy-notice.php:123
 msgid "Translations"
 msgstr ""
 
-#: includes/strings.php:135
+#: includes/strings.php:144
 msgid "Automatically update translation files"
 msgstr ""
 
-#: includes/strings.php:136
+#: includes/strings.php:145
 msgid "Installs language updates for WordPress, plugins, and themes automatically."
 msgstr ""
 
-#: includes/strings.php:139
+#: includes/strings.php:148
 msgid "Comments"
 msgstr ""
 
-#: includes/strings.php:140
+#: includes/strings.php:149
 msgid "Disable comments, trackbacks, and pingbacks"
 msgstr ""
 
-#: includes/strings.php:141
+#: includes/strings.php:150
 msgid "Closes and hides comments everywhere, without deleting any."
 msgstr ""
 
-#: includes/strings.php:144
+#: includes/strings.php:153
 msgid "Pingbacks On New Posts"
 msgstr ""
 
-#: includes/strings.php:145
+#: includes/strings.php:154
 msgid "Close pingbacks and trackbacks on new posts by default"
 msgstr ""
 
-#: includes/strings.php:146
+#: includes/strings.php:155
 msgid "New posts start with pingbacks and trackbacks closed."
 msgstr ""
 
-#: includes/strings.php:149
+#: includes/strings.php:158
 msgid "Self-Pingbacks"
 msgstr ""
 
-#: includes/strings.php:150
+#: includes/strings.php:159
 msgid "Disable self-pingbacks"
 msgstr ""
 
-#: includes/strings.php:151
+#: includes/strings.php:160
 msgid "Stops links between your own posts from sending pingbacks."
 msgstr ""
 
-#: includes/strings.php:154
+#: includes/strings.php:163
 msgid "Author Archives"
 msgstr ""
 
-#: includes/strings.php:155
+#: includes/strings.php:164
 msgid "Disable public author archives"
 msgstr ""
 
-#: includes/strings.php:156
+#: includes/strings.php:165
 msgid "Answers author archive pages with a 404, so they cannot reveal usernames."
 msgstr ""
 
-#: includes/strings.php:159
+#: includes/strings.php:168
 msgid "Attachment Pages"
 msgstr ""
 
-#: includes/strings.php:160
+#: includes/strings.php:169
 msgid "Redirect attachment pages to the parent post"
 msgstr ""
 
-#: includes/strings.php:161
+#: includes/strings.php:170
 msgid "Sends attachment pages to the post they belong to, or to the file."
 msgstr ""
 
-#: includes/strings.php:164
+#: includes/strings.php:173
 msgid "Random Post Redirects"
 msgstr ""
 
-#: includes/strings.php:165
+#: includes/strings.php:174
 msgid "Disable random post redirects"
 msgstr ""
 
-#: includes/strings.php:166
+#: includes/strings.php:175
 msgid "Turns off the /random/ links WordPress 7.2 adds, which send visitors to a random post."
 msgstr ""
 
-#: includes/strings.php:169
+#: includes/strings.php:178
 msgid "Emoji Script"
 msgstr ""
 
-#: includes/strings.php:170
+#: includes/strings.php:179
 msgid "Disable the emoji detection script"
 msgstr ""
 
-#: includes/strings.php:171
+#: includes/strings.php:180
 msgid "Removes the emoji detection script and its styles from every page."
 msgstr ""
 
-#: includes/strings.php:174
+#: includes/strings.php:183
 msgid "Post Passwords"
 msgstr ""
 
-#: includes/strings.php:175
+#: includes/strings.php:184
 msgid "Hide post password protection in the editor"
 msgstr ""
 
-#: includes/strings.php:176
+#: includes/strings.php:185
 msgid "Hides the Password protected option in the editor."
 msgstr ""
 
-#: includes/strings.php:179
+#: includes/strings.php:188
 msgid "Protected Search Results"
 msgstr ""
 
-#: includes/strings.php:180
+#: includes/strings.php:189
 msgid "Hide password-protected posts from searches without access"
 msgstr ""
 
-#: includes/strings.php:181
+#: includes/strings.php:190
 msgid "Keeps password-protected posts out of search results for visitors who cannot read them."
 msgstr ""
 
-#: includes/strings.php:184
+#: includes/strings.php:193
 msgid "Broken Shortcodes"
 msgstr ""
 
-#: includes/strings.php:185
+#: includes/strings.php:194
 msgid "Hide recognizable missing-shortcode markup from readers"
 msgstr ""
 
-#: includes/strings.php:186
+#: includes/strings.php:195
 msgid "Hides leftover [shortcode] tags from readers when the plugin that handled them is gone."
 msgstr ""
 
-#: includes/strings.php:189
+#: includes/strings.php:198
 msgid "Post Revision Retention"
 msgstr ""
 
-#: includes/strings.php:190
+#: includes/strings.php:199
 msgid "revisions"
 msgstr ""
 
-#: includes/strings.php:191
+#: includes/strings.php:200
 msgid "revision"
 msgstr ""
 
-#: includes/strings.php:193
+#: includes/strings.php:202
 msgid "Unlimited"
 msgstr ""
 
-#: includes/strings.php:196
+#: includes/strings.php:205
 msgid "How many revisions to keep for each post. Enter -1 for unlimited or 0 for none."
 msgstr ""
 
-#: includes/strings.php:199
+#: includes/strings.php:208
 msgid "Classic Editor"
 msgstr ""
 
-#: includes/strings.php:200
+#: includes/strings.php:209
 msgid "Use the Classic editor instead of the block editor"
 msgstr ""
 
-#: includes/strings.php:201
+#: includes/strings.php:210
 msgid "Uses the Classic editor and the classic Widgets screen instead of the block editor."
 msgstr ""
 
-#: includes/strings.php:204
+#: includes/strings.php:213
 msgid "Upload Filenames"
 msgstr ""
 
-#: includes/strings.php:205
+#: includes/strings.php:214
 msgid "Lowercase new upload filenames"
 msgstr ""
 
-#: includes/strings.php:206
+#: includes/strings.php:215
 msgid "Lowercases the names of new uploads."
 msgstr ""
 
-#: includes/strings.php:209
+#: includes/strings.php:218
 msgid "Image Sizes"
 msgstr ""
 
-#: includes/strings.php:210
+#: includes/strings.php:219
 msgid "Show generated image sizes on attachments"
 msgstr ""
 
-#: includes/strings.php:211
+#: includes/strings.php:220
 msgid "Lists each generated image size on the attachment edit screen."
 msgstr ""
 
-#: includes/strings.php:214
+#: includes/strings.php:223
 msgid "Email Deliverability"
 msgstr ""
 
-#: includes/strings.php:215
+#: includes/strings.php:224
 msgid "Warn when site email looks broken"
 msgstr ""
 
-#: includes/strings.php:216
+#: includes/strings.php:225
 msgid "Warns administrators when site email looks broken."
 msgstr ""
 
-#: includes/strings.php:220
+#: includes/strings.php:229
 msgid "Stop outgoing email unless this is the production site"
 msgstr ""
 
-#: includes/strings.php:221
+#: includes/strings.php:230
 msgid "Holds back outgoing email on staging, development, and local copies of the site."
 msgstr ""
 
-#: includes/strings.php:224
+#: includes/strings.php:233
 msgid "Admin Search"
 msgstr ""
 
-#: includes/strings.php:225
+#: includes/strings.php:234
 msgid "Search titles only in admin list tables"
 msgstr ""
 
-#: includes/strings.php:226
+#: includes/strings.php:235
 msgid "Admin list-table searches match titles only, which is faster on big sites."
 msgstr ""
 
-#: includes/strings.php:229
+#: includes/strings.php:238
 msgid "Front-End Admin Bar"
 msgstr ""
 
-#: includes/strings.php:230
+#: includes/strings.php:239
 msgid "Shows, hides, or auto-hides the site toolbar for logged-in users, except those whose profile has “Show Toolbar when viewing site” turned off."
 msgstr ""
 
-#: includes/strings.php:232
+#: includes/strings.php:241
 msgid "Leave unchanged (WordPress default)"
 msgstr ""
 
-#: includes/strings.php:233
+#: includes/strings.php:242
 msgid "Hide for non-admins"
 msgstr ""
 
-#: includes/strings.php:234
+#: includes/strings.php:243
 msgid "Hide for everyone"
 msgstr ""
 
-#: includes/strings.php:235
+#: includes/strings.php:244
 msgid "Auto-hide, reveal on hover or keyboard focus (desktop)"
 msgstr ""
 
-#: includes/strings.php:239
+#: includes/strings.php:248
 msgid "Admin Menu Width"
 msgstr ""
 
-#: includes/strings.php:240
+#: includes/strings.php:249
 msgid "Sets the width of the left admin menu."
 msgstr ""
 
-#: includes/strings.php:241
-#: includes/strings.php:247
+#: includes/strings.php:250
+#: includes/strings.php:256
 msgid "Leave unchanged"
 msgstr ""
 
-#: includes/strings.php:241
+#: includes/strings.php:250
 msgid "160px (WordPress default)"
 msgstr ""
 
-#: includes/strings.php:241
+#: includes/strings.php:250
 msgid "200px"
 msgstr ""
 
-#: includes/strings.php:241
+#: includes/strings.php:250
 msgid "240px"
 msgstr ""
 
-#: includes/strings.php:241
+#: includes/strings.php:250
 msgid "280px"
 msgstr ""
 
-#: includes/strings.php:241
+#: includes/strings.php:250
 msgid "300px"
 msgstr ""
 
-#: includes/strings.php:244
+#: includes/strings.php:253
 msgid "Admin List Tables"
 msgstr ""
 
-#: includes/strings.php:245
+#: includes/strings.php:254
 msgid "Tidies admin list tables, and can add helper columns such as ID and Modified."
 msgstr ""
 
-#: includes/strings.php:248
+#: includes/strings.php:257
 msgid "Tidy existing tables"
 msgstr ""
 
-#: includes/strings.php:249
+#: includes/strings.php:258
 msgid "Tidy + helper columns"
 msgstr ""
 
-#: includes/strings.php:253
+#: includes/strings.php:262
 msgid "Environment Indicator"
 msgstr ""
 
-#: includes/strings.php:254
+#: includes/strings.php:263
 msgid "Show the current environment in the admin bar"
 msgstr ""
 
-#: includes/strings.php:255
+#: includes/strings.php:264
 msgid "Shows a label in the admin bar naming this site’s environment."
 msgstr ""
 
-#: includes/strings.php:259
+#: includes/strings.php:268
 msgid "What Keel treats this site as, when <code>WP_ENVIRONMENT_TYPE</code> is wrong."
 msgstr ""
 
-#: includes/strings.php:261
+#: includes/strings.php:270
 msgid "Automatic (WordPress environment type)"
 msgstr ""
 
-#: includes/strings.php:269
+#: includes/strings.php:278
 msgid "Remember Me"
 msgstr ""
 
-#: includes/strings.php:270
+#: includes/strings.php:279
 msgid "Disable Remember Me and remove the login checkbox"
 msgstr ""
 
-#: includes/strings.php:271
+#: includes/strings.php:280
 msgid "Removes the Remember Me checkbox from the login form."
 msgstr ""
 
-#: includes/strings.php:274
+#: includes/strings.php:283
 msgid "Regular Session Length"
 msgstr ""
 
-#: includes/strings.php:275
-#: includes/strings.php:281
+#: includes/strings.php:284
+#: includes/strings.php:290
 msgid "days"
 msgstr ""
 
-#: includes/strings.php:276
-#: includes/strings.php:282
+#: includes/strings.php:285
+#: includes/strings.php:291
 msgid "day"
 msgstr ""
 
-#: includes/strings.php:277
+#: includes/strings.php:286
 msgid "How long a login stays signed in. WordPress’s default is 2 days."
 msgstr ""
 
-#: includes/strings.php:280
+#: includes/strings.php:289
 msgid "Remember Me Length"
 msgstr ""
 
-#: includes/strings.php:283
+#: includes/strings.php:292
 msgid "How long a remembered login stays signed in. WordPress’s default is 14 days."
 msgstr ""
 
-#: includes/strings.php:286
+#: includes/strings.php:295
 msgid "Login Logo"
 msgstr ""
 
-#: includes/strings.php:287
+#: includes/strings.php:296
 msgid "Keeps, removes, unlinks, or replaces the WordPress logo on the login screen."
 msgstr ""
 
-#: includes/strings.php:289
+#: includes/strings.php:298
 msgid "Keep the WordPress logo and wordpress.org link (WordPress default)"
 msgstr ""
 
-#: includes/strings.php:290
+#: includes/strings.php:299
 msgid "Remove the logo and the wordpress.org link"
 msgstr ""
 
-#: includes/strings.php:291
+#: includes/strings.php:300
 msgid "Keep the logo, drop the wordpress.org link"
 msgstr ""
 
-#: includes/strings.php:292
+#: includes/strings.php:301
 msgid "Replace the logo with your site logo"
 msgstr ""
 
-#: includes/strings.php:296
+#: includes/strings.php:305
 msgid "Heartbeat API"
 msgstr ""
 
-#: includes/strings.php:297
+#: includes/strings.php:306
 msgid "Slow background admin polling"
 msgstr ""
 
-#: includes/strings.php:298
+#: includes/strings.php:307
 msgid "Slows background admin polling, which also slows autosave and post-lock warnings."
 msgstr ""
 
-#: includes/strings.php:310
+#: includes/strings.php:319
 msgid "Security and Attack Surface"
 msgstr ""
 
-#: includes/strings.php:312
+#: includes/strings.php:321
 msgid "Content and Public Surfaces"
 msgstr ""
 
-#: includes/strings.php:313
+#: includes/strings.php:322
 msgid "Editor"
 msgstr ""
 
-#: includes/strings.php:314
+#: includes/strings.php:323
 msgid "Media"
 msgstr ""
 
-#: includes/strings.php:315
+#: includes/strings.php:324
 msgid "Email"
 msgstr ""
 
-#: includes/strings.php:316
+#: includes/strings.php:325
 msgid "Admin and Front-End UX"
 msgstr ""
 
-#: includes/strings.php:317
+#: includes/strings.php:326
 msgid "Login and Sessions"
 msgstr ""
 
-#: includes/strings.php:318
+#: includes/strings.php:327
 msgid "Branding"
 msgstr ""
 
-#: includes/strings.php:330
+#: includes/strings.php:339
 msgid "REST API"
 msgstr ""
 

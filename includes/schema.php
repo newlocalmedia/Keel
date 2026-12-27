@@ -128,6 +128,19 @@ function keel_defaults_schema() {
 				'',
 			),
 		),
+		'script_policy'                   => array(
+			'default'  => '',
+			'type'     => 'select',
+			'group'    => 'security',
+			'choices'  => array(
+				'',
+				'report',
+				'enforce',
+			),
+			// The policy is built from the finished page, so it needs core's
+			// page buffer (WordPress 6.9 and later).
+			'requires' => 'wp_start_template_enhancement_output_buffer',
+		),
 		'disable_ai_connectors'           => array(
 			'default'  => 'yes',
 			'type'     => 'toggle',

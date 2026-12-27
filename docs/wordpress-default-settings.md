@@ -1619,6 +1619,7 @@ covering only some, which reads as a full inventory when it is not.
 | Version Fingerprint | `remove_version` | `no` | Security |
 | Security Headers | `security_headers` | `yes` | Security |
 | Frame Options | `frame_options` | `SAMEORIGIN` | Security |
+| Script Policy | `script_policy` | `''` (leave unchanged) | Security |
 | AI Connectors | `disable_ai_connectors` | `yes` | Security |
 | Core Auto-Updates | `core_update_policy` | `minor` | Updates |
 | Plugin Auto-Updates | `plugin_auto_update_policy` | `unset` | Updates |
