@@ -379,6 +379,58 @@ sweep all passed by 2026-10-27; tagging and publication remain. See the [release
   [#315](https://github.com/newlocalmedia/Keel/issues/315) is closed.
   #313 and #314 remain merged and unreleased. No version bump or release.
 
+## Next — Script Policy: reports first, then a decision on Enforce
+
+Script Policy ships Report only (#439, 0.13.0). Dan, 2026-12-28: collect the
+reports inside WordPress first, then decide whether to offer Enforce. Do them in
+this order. Enforce is a decision that may end in "no", not a promise.
+
+- [ ] **Collect Script Policy reports in WordPress** — today a report shows only in
+  the console of a browser that opens the page, so a site owner sees problems only
+  on pages they visit themselves. Collected reports would show what Enforce would
+  break on real sites, which is the evidence the next item needs. The policy has
+  no `report-uri` or `report-to` today (`keel_defaults_csp_policy()` in
+  `includes/csp.php`). Before it is built, settle:
+  - **The endpoint is public and anonymous.** Any visitor's browser posts to it,
+    and so can anyone else. Cap the request body, accept only the CSP report
+    content types (`application/csp-report`, `application/reports+json`), and
+    rate-limit it so a flood can't fill the database or slow the site.
+  - **Bounded storage.** Keep a small, de-duplicated summary (directive, blocked
+    address without its query string, page path, count, first and last seen), not
+    raw reports, with a hard row cap and a short retention, cleared on
+    uninstall.
+  - **Privacy.** Reports can carry page addresses with query strings, referrers,
+    and, because the policy sends `'report-sample'`, the first 40 characters of a
+    blocked inline script. Drop query strings and samples or truncate them, store
+    no IP address or user agent, and document what is kept.
+  - **Where it shows.** A Site Health result or a short list on the Keel screen,
+    capability-checked, with a way to clear it.
+  - **Header size.** The reporting directive counts toward the 8 KB header cap.
+  - **Counterpart.** AX has no Script Policy, so none unless AX gains one.
+
+- [ ] **Decide whether to offer Enforce** — only after collected reports exist from
+  real sites. Leave Enforce out for good if it keeps breaking ordinary plugins:
+  Keel's promise is defaults that verify they're working, and a lock that breaks
+  sites costs more than no lock. Conditions before it can ship:
+  - **Browsers.** Firefox and Safari tested, not only Chromium.
+  - **Page caches.** Tested with page-cache plugins. Many don't store PHP's
+    headers at all; WP Super Cache stores `Content-Security-Policy` but not the
+    report-only header, so a site can behave differently under Enforce than it did
+    under Report only.
+  - **Close the same-site side door.** `'self'` trusts every script this site's
+    address serves, and Report only leaves REST JSONP (`?_jsonp=`) working, so
+    injected markup can run code from `/?rest_route=/&_jsonp=…` under the policy
+    (lab, 2026-12-27). Enforce has to turn JSONP off while it is on, and weigh
+    what else `'self'` trusts, such as executable files in uploads.
+  - **An independent review** of the approval step that keeps an approval only if
+    its script is in the finished page, which was added after the last Codex
+    review of #439.
+  - **A real-WordPress lab and a browser lab** with Enforce rows, like the
+    `tests/integration/csp-lab/` rows Report only passes today.
+  - **Saved values.** An `enforce` value saved by an earlier build means Report
+    only today (docs/hooks.md); offering Enforce must not silently turn on blocking
+    for those sites.
+
 ## Waiting — core Feature Notifications declared intent
 
 - [ ] **Move every Keel notice through one helper**
