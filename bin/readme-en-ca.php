@@ -9,6 +9,11 @@
  * code spans or link targets stay as written, and so does the header block,
  * whose field names WordPress.org parses.
  *
+ * Spelling follows the Government of Canada Translation Bureau's Writing Tips
+ * Plus, which recommends the Canadian Oxford Dictionary (first-listed spelling):
+ * https://our-languages.canada.ca/en/writing-tips-plus/spelling-international-variations
+ * The same rules apply to languages/keel-defaults-en_CA.po.
+ *
  * Run after every readme.txt change:
  *
  *     php bin/readme-en-ca.php          # rewrite docs/readme-en_CA.txt
