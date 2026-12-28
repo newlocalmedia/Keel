@@ -91,18 +91,47 @@ function keel_defaults_hidden_comment_types() {
 }
 
 /**
+ * A comment type as the database compares it, or null when Keel can't tell.
+ *
+ * The comment_type column compares through the table's collation, and MySQL's
+ * usual ones ignore case and trailing spaces, so `type => 'Comment '` finds the
+ * same rows as `comment`. Most also ignore accents and treat some characters
+ * as invisible, which PHP can't reproduce. So a type is lowercased and
+ * trimmed, and one that still holds anything but ASCII letters, digits, `_`
+ * and `-` (every core and plugin type in practice) answers null, and the
+ * callers treat it as hidden: failing closed, as Keel did for every type up
+ * to 0.12.1.
+ *
+ * @param mixed $type A stored comment type or a query type value.
+ * @return string|null
+ */
+function keel_defaults_normalize_comment_type( $type ) {
+	$type = strtolower( trim( (string) $type ) );
+
+	return preg_match( '/^[a-z0-9_-]*$/', $type ) ? $type : null;
+}
+
+/**
  * Whether a comment type is one that "comments off" hides.
  *
  * Takes the values a WP_Comment_Query accepts as well as stored types: `all`
  * and `comments` include comments, and `pings` is pingbacks and trackbacks.
+ * Compared after keel_defaults_normalize_comment_type(), so `Comment`,
+ * `comment ` and `cömment` are all hidden.
  *
  * @param string $type A stored comment type or a query type value.
  * @return bool
  */
 function keel_defaults_is_hidden_comment_type( $type ) {
-	$type = (string) $type;
+	$type = keel_defaults_normalize_comment_type( $type );
 
-	if ( in_array( $type, keel_defaults_allowed_comment_types(), true ) ) {
+	if ( null === $type ) {
+		return true;
+	}
+
+	$allowed = array_map( 'keel_defaults_normalize_comment_type', keel_defaults_allowed_comment_types() );
+
+	if ( in_array( $type, $allowed, true ) ) {
 		return false;
 	}
 
@@ -110,7 +139,7 @@ function keel_defaults_is_hidden_comment_type( $type ) {
 		return true;
 	}
 
-	return in_array( $type, keel_defaults_hidden_comment_types(), true );
+	return in_array( $type, array_map( 'keel_defaults_normalize_comment_type', keel_defaults_hidden_comment_types() ), true );
 }
 
 /**
@@ -185,7 +214,7 @@ function keel_defaults_empty_comment_queries( $comment_data, $query ) {
 	 * returns Notes and reactions for it as it would without Keel. Mixed with
 	 * other types, `all` adds nothing in core's SQL and is stripped below.
 	 */
-	if ( array() === array_diff( $requested, array( 'all' ) ) ) {
+	if ( array() === array_diff( array_map( 'keel_defaults_normalize_comment_type', $requested ), array( 'all' ) ) ) {
 		$not_in = isset( $query->query_vars['type__not_in'] ) ? array_map( 'strval', (array) $query->query_vars['type__not_in'] ) : array();
 		$hidden = array_filter( keel_defaults_hidden_comment_types(), 'keel_defaults_is_hidden_comment_type' );
 
@@ -363,7 +392,9 @@ function keel_defaults_hide_rest_comment( $comment ) {
 	 * readable to the plugin's own routes (/wc/v3/orders/N/notes/ID reads the
 	 * note through get_comment() during REST too).
 	 */
-	if ( keel_defaults_in_core_comments_route() && ! in_array( $type, array_merge( array( 'note', 'reaction' ), keel_defaults_allowed_comment_types() ), true ) ) {
+	$core_types = array_map( 'keel_defaults_normalize_comment_type', array_merge( array( 'note', 'reaction' ), keel_defaults_allowed_comment_types() ) );
+
+	if ( keel_defaults_in_core_comments_route() && ! in_array( keel_defaults_normalize_comment_type( $type ), $core_types, true ) ) {
 		return null;
 	}
 
