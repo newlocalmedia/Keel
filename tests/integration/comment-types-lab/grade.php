@@ -2,7 +2,7 @@
 /**
  * Grade the comment-types probes from the observations run.sh collected.
  *
- *   php grade.php <results-dir> <keel-sha> <cell> [<cell> ...]
+ * Usage: php grade.php <results-dir> <keel-sha> <cell> [<cell> ...]
  *
  * Each cell has <cell>-base.json (WordPress + WooCommerce) and <cell>-keel.json
  * (the same site with Keel). A probe passes when the Keel site gives the answer
