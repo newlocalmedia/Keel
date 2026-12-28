@@ -229,8 +229,8 @@ Keel is free and will stay free. If it saves you an afternoon of securing a new 
 == Changelog ==
 
 = 0.13.0 =
-* Added: Script Policy, an opt-in report-only Content-Security-Policy for public pages. It blocks nothing. The browser console lists each script Keel’s policy would not allow; scripts served from this site are allowed and not reported. Off-site scripts are allowed by path and inline scripts by hash, each kept only if that script reaches the page. Pages over 1 MB, or whose policy would pass 8 KB, get no policy, and Site Health says so. Needs WordPress 6.9.
-* Fixed: with comments off, Keel hides only comments, pingbacks, trackbacks and product reviews. WordPress 7.2 Note reactions work again (adding one caused a PHP fatal error), WooCommerce order notes show again, and Export and Erase Personal Data include stored comments.
+* Added: Script Policy, an opt-in report-only Content-Security-Policy for public pages. It blocks nothing. The browser console lists each script Keel’s policy would not allow; scripts served from this site are allowed and not reported. Off-site scripts are allowed by path and inline scripts by hash, each kept only if that script reaches the page. Pages over 1 MB, or whose policy header would pass 8 KB, get no policy, and Site Health says so. Needs WordPress 6.9.
+* Fixed: with comments off, Keel hides only comments, pingbacks, trackbacks and product reviews. WordPress 7.2 Note reactions work again (adding one caused a PHP fatal error), WooCommerce order notes show again, and Export and Erase Personal Data include stored comments. Developers can change the hidden types with the `keel_hidden_comment_types` filter.
 * Changed: the plugin page opens with links to the live demo, documentation, settings guide, changelog, support forum, bug tracker, and security policy, and adds short sections on Keel’s light footprint, development, translations, and its name.
 
 = 0.12.1 =
@@ -363,7 +363,7 @@ Entries for 0.6.3 and earlier are in `changelog.txt` in the plugin’s repositor
 == Upgrade Notice ==
 
 = 0.13.0 =
-Adds Script Policy, an opt-in setting that lists in your browser’s console the scripts on your public pages that Keel’s policy would not allow. It only reports and changes nothing for visitors. Saved settings carry over.
+With comments off, WordPress 7.2 Note reactions and WooCommerce order notes work again. New opt-in Script Policy lists in your browser’s console the scripts Keel’s policy would not allow, and blocks nothing. Saved settings carry over.
 
 = 0.12.1 =
 Auto-hide now shows the front-end toolbar at the top of the page and as the pointer nears the top of the window, so it stays reachable in browser full screen. Tested up to WordPress 7.2, and Site Health’s update-check disclosure now covers 7.2. Saved settings carry over.
