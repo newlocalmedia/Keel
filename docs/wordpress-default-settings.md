@@ -1687,11 +1687,6 @@ registration on a compositional hook does not establish which policy wins. `user
 unconfirmed for the same reason: callbacks can govern independent capabilities.
 `rest_authentication_errors` is compositional and is not accused from registration alone.
 
-One kind of callback is left out: one whose source Keel has reviewed and which can only pass
-Keel's answer through. Today that is Jetpack's `jetpack_random_redirect_core_compat` on
-`wp_enable_random_content_redirect`. Keel compares the function's code, not only its name, so
-a changed version is reported again, as is any other Jetpack callback on the hook.
-
 Two rules keep the report worth reading.
 
 **Both sides, or it is not a contest.** A hook is only reported when Keel is itself
