@@ -421,6 +421,8 @@ function keel_defaults_bootstrap() {
 		// route reads the row directly through get_comment(), so it needs its own
 		// guard or /wp/v2/comments/123 answers on a site with comments off.
 		keel_defaults_add_policy_filter( 'get_comment', 'keel_defaults_hide_rest_comment', 10, 1 );
+		add_filter( 'rest_request_before_callbacks', 'keel_defaults_push_rest_route', 10, 3 );
+		add_filter( 'rest_request_after_callbacks', 'keel_defaults_pop_rest_route', 10, 1 );
 
 		// Take the comment blocks out of the inserter, so the editor stops
 		// offering blocks that can only render nothing.

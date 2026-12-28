@@ -177,6 +177,23 @@ function keel_defaults_empty_comment_queries( $comment_data, $query ) {
 		$visible[ $var ] = array_values( array_filter( $types, 'keel_defaults_is_visible_comment_type' ) );
 	}
 
+	/*
+	 * No type, or only `all`: the query asks for every type core would return.
+	 * Run it with the visitor types excluded, so it returns what it would
+	 * without Keel, less comments. WooCommerce reads a customer's order notes
+	 * this way ('type' => '' on the order). `all` stays in place, so core
+	 * returns Notes and reactions for it as it would without Keel. Mixed with
+	 * other types, `all` adds nothing in core's SQL and is stripped below.
+	 */
+	if ( array() === array_diff( $requested, array( 'all' ) ) ) {
+		$not_in = isset( $query->query_vars['type__not_in'] ) ? array_map( 'strval', (array) $query->query_vars['type__not_in'] ) : array();
+		$hidden = array_filter( keel_defaults_hidden_comment_types(), 'keel_defaults_is_hidden_comment_type' );
+
+		$query->query_vars['type__not_in'] = array_values( array_unique( array_merge( $not_in, array_filter( $hidden, 'strlen' ) ) ) );
+
+		return $comment_data;
+	}
+
 	$visible_count = 0;
 	foreach ( $visible as $types ) {
 		$visible_count += count( $types );
@@ -332,13 +349,70 @@ function keel_defaults_hide_rest_comment( $comment ) {
 
 	$type = '' === (string) $comment->comment_type ? 'comment' : (string) $comment->comment_type;
 
-	if ( ! keel_defaults_is_hidden_comment_type( $type ) ) {
-		return $comment;
+	if ( keel_defaults_is_hidden_comment_type( $type ) ) {
+		// The controller turns an empty comment into its own 404, which is the
+		// honest answer: on this site that route has nothing to return.
+		return null;
 	}
 
-	// The controller turns an empty comment into its own 404, which is the
-	// honest answer: on this site that route has nothing to return.
-	return null;
+	/*
+	 * Core's own comments route serves comments, Notes and reactions. Another
+	 * plugin's private type (a WooCommerce order note) is not its to serve:
+	 * that plugin answers it on its own routes, behind its own checks, and up
+	 * to 0.12.1 this route refused it. Keep it refused here, and leave it
+	 * readable to the plugin's own routes (/wc/v3/orders/N/notes/ID reads the
+	 * note through get_comment() during REST too).
+	 */
+	if ( keel_defaults_in_core_comments_route() && ! in_array( $type, array_merge( array( 'note', 'reaction' ), keel_defaults_allowed_comment_types() ), true ) ) {
+		return null;
+	}
+
+	return $comment;
+}
+
+/**
+ * Note which REST route is running, so get_comment can tell core's comments route.
+ *
+ * Hooked to rest_request_before_callbacks, which fires before both the
+ * permission check and the callback, so both read the comment the same way.
+ * A stack, because one request can dispatch another with rest_do_request().
+ *
+ * @param mixed            $response Response so far, passed through.
+ * @param array            $handler  Route handler.
+ * @param \WP_REST_Request $request  The request.
+ * @return mixed
+ */
+function keel_defaults_push_rest_route( $response, $handler, $request ) {
+	$GLOBALS['keel_defaults_rest_routes'][] = is_object( $request ) && method_exists( $request, 'get_route' ) ? (string) $request->get_route() : '';
+	return $response;
+}
+
+/**
+ * Forget the route keel_defaults_push_rest_route() noted, once its callbacks are done.
+ *
+ * @param mixed $response Response, passed through.
+ * @return mixed
+ */
+function keel_defaults_pop_rest_route( $response ) {
+	if ( ! empty( $GLOBALS['keel_defaults_rest_routes'] ) ) {
+		array_pop( $GLOBALS['keel_defaults_rest_routes'] );
+	}
+	return $response;
+}
+
+/**
+ * Whether the innermost running REST route is core's /wp/v2/comments.
+ *
+ * @return bool
+ */
+function keel_defaults_in_core_comments_route() {
+	if ( empty( $GLOBALS['keel_defaults_rest_routes'] ) ) {
+		return false;
+	}
+
+	$route = (string) end( $GLOBALS['keel_defaults_rest_routes'] );
+
+	return '/wp/v2/comments' === $route || 0 === strpos( $route, '/wp/v2/comments/' );
 }
 
 /**
