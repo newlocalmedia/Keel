@@ -193,11 +193,13 @@ the tagged sources. See the
   - The installer has run on real `en_US` and `fr_FR` sites, but only by people who
     already knew how it worked. First outside use is still the untested case.
 
-- [ ] **Try core Feature Notifications 0.3.0** — around 2026-12-01, when the
-      feature plugin lands. On a disposable lab or Playground site, try the
-      backport, conflicts and password-reset failure notices against it: emit,
-      resolve in code, capability targeting, network admin, and `pre_wp_mail`
-      suppression of its email channel. See ROADMAP.md and dknauss/Keel#387.
+- [ ] **Move every Keel notice through one helper** (#387) — roadmapped
+      2026-12-28 to wait for the Feature Notifications feature-plugin release
+      that ships declared intent Step 1 (`register_channel()`, intents and
+      screens on `wp_admin_notice()`, aimed at WordPress 7.3). Newest release
+      on 2026-12-28 is the 0.2.0 pre-release; 0.3.0 never shipped. Don't build
+      the helper until that release is out. See ROADMAP.md and
+      newlocalmedia/Keel#387.
 
 ## Multicall repair — shipped; field confirmation remains
 
