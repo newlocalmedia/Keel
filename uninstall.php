@@ -237,15 +237,19 @@ function keel_defaults_uninstall_hibp_budget( $scope ) {
 	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name IN ($placeholders)", $keys ) );
 }
 
-if ( is_multisite() ) {
-	/*
-	 * Network policy and the other network options. They belong to no subsite, so
-	 * the per-site loop below never reaches them, and delete_site_option() would
-	 * reach only the current network. The site transients are listed by their
-	 * stored names for the same reason: delete_site_transient() has no network
-	 * argument.
-	 */
-	$keel_network_keys = array(
+/**
+ * Remove Keel's network options and site transients from every network.
+ *
+ * They belong to no subsite, so the per-site loop never reaches them, and
+ * delete_site_option() and delete_site_transient() reach only the current
+ * network. One delete by fixed name covers every row in the shared table,
+ * including a network that get_networks() is filtered to leave out.
+ *
+ * @return void
+ */
+function keel_defaults_uninstall_network_options() {
+	global $wpdb;
+	$keys = array(
 		'keel_network_settings',
 		'keel_identity_exposure_gen',
 		'keel_public_names_run',
@@ -256,6 +260,21 @@ if ( is_multisite() ) {
 		'_site_transient_keel_stable_check_failed',
 		'_site_transient_timeout_keel_stable_check_failed',
 	);
+
+	$placeholders = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Core's network options table; fixed known names prepared, no prefix scan.
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT site_id, meta_key FROM {$wpdb->sitemeta} WHERE meta_key IN ($placeholders)", $keys ) );
+	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->sitemeta} WHERE meta_key IN ($placeholders)", $keys ) );
+	// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+
+	// The delete goes around the Options API, so drop its cached copies too.
+	foreach ( (array) $rows as $row ) {
+		wp_cache_delete( $row->site_id . ':' . $row->meta_key, 'site-options' );
+	}
+}
+
+if ( is_multisite() ) {
+	keel_defaults_uninstall_network_options();
 
 	// Shared stores belong to networks, including networks where Keel was only
 	// site-active. Never substitute the current subsite for a missing main site.
@@ -271,11 +290,6 @@ if ( is_multisite() ) {
 			)
 		);
 		foreach ( $keel_networks as $keel_network_id ) {
-			// Before the main-site check: a network without one still has options.
-			foreach ( $keel_network_keys as $keel_network_key ) {
-				delete_network_option( (int) $keel_network_id, $keel_network_key );
-			}
-
 			$keel_main_id   = get_main_site_id( (int) $keel_network_id );
 			$keel_main_site = $keel_main_id ? get_site( $keel_main_id ) : null;
 			if ( ! $keel_main_site || (int) $keel_main_site->site_id !== (int) $keel_network_id ) {
@@ -347,8 +361,8 @@ if ( is_multisite() ) {
 /*
  * Site transients, on both paths. These are stored as options on single site and
  * in sitemeta on multisite, so a delete inside the multisite branch alone leaves
- * every single-site install carrying them. On multisite, the loop above already
- * removed the stored rows; this also clears a copy held in an object cache.
+ * every single-site install carrying them. On multisite, the stored rows are
+ * already gone; this also clears a copy held in an object cache.
  */
 delete_site_transient( 'keel_stable_check' );
 delete_site_transient( 'keel_stable_check_failed' );
