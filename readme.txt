@@ -25,6 +25,8 @@ For example, out of the box, Keel turns off comments, trackbacks, and pingbacks,
 
 **[Try Keel live in WordPress Playground](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/newlocalmedia/Keel/main/playground/blueprint-stable.json)** — a temporary WordPress site opens in your browser with the current release of Keel already switched on. No hosting, installation, or account required.
 
+Keel Defaults is not affiliated with Keel Speed & Security or KeelLayer.
+
 = What Keel does for you =
 
 **Makes WordPress harder to abuse**
