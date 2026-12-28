@@ -100,37 +100,13 @@ when nothing is in the way.
 
 | | stock | TCO 2.0.2 | TCO trunk | **Keel 0.12.1** |
 |---|---|---|---|---|
-| Anonymous `GET /wp-json/wp/v2/COMMENTS/1` (and `?rest_route=/wp/v2/Comments/1`) | 200, the comment | ❌ 200, the comment | ❌ **200, the comment** | ✅ 404 |
-| `get_comments( array( 'type' => 'Comment' ) )` | 1 | ✅ 0 | ❌ **1** | ✅ 0 |
-| `admin-ajax.php?action=replyto-comment` as an administrator | lands | ❌ **lands** | ❌ **lands** | ✅ refused, "Comments are closed on this site." |
 | XML-RPC `wp.getComment` with an administrator's password | the comment | the comment | the comment | the comment with remote publishing allowed; method removed in Keel's default XML-RPC lockdown |
 | A later `comments_open` filter reopens comments (`probe-conflict.sh`, both reopener fixtures) | — | form 0, **comment lands** | form 0, **comment lands** | form 0, **comment lands** (measured 2026-10-24, finding D) |
 
-**The upper-case REST route.** WordPress matches REST routes without regard to
-case (`WP_REST_Server::match_request_to_handler()` uses the `i` flag), so
-`/wp/v2/COMMENTS/1` is served by the comments controller. Trunk decides whether
-to block a request with a case-sensitive `#^/wp/v2/comments(/|$)#` test on the
-route as typed, and lets the upper-case spelling through. The single-comment
-read never runs a `WP_Comment_Query`, so nothing else stops it. What leaks is
-any approved comment on a public post, by ID: author name, author URL, avatar
-and content. Writes through the same spelling are still refused, with
-`rest_comment_closed`, because core checks `comments_open()`. The list route in
-upper case answers 200 with an empty array, because the query filter still
-applies there.
-
-**Case folding in the type filter.** Trunk lets a query through when every type
-it names is outside `comment`, `pings`, `pingback`, `trackback`. `Comment` is
-outside that list, but the database compares types case-insensitively, so the
-query returns ordinary comments. This needs PHP code on the site, not a
-visitor: the REST controller lower-cases its `type` parameter first, so
-`?type=COMMENT` is blocked.
-
-**`replyto-comment`.** The admin Reply link, and any request that copies it,
-stores the comment because `wp_ajax_replyto_comment()` doesn't ask
-`comments_open()`. Only a user who can edit the post gets this far, and the
-stored comment is hidden from every query afterwards, so the harm is a row in
-the database that the site's owner believes cannot exist. Keel refuses it in
-`pre_comment_approved`.
+**Held back: a few remaining gaps in trunk.** This pass found three more ways
+past Turn Comments Off trunk, which 2.0.2 shares, that Keel 0.12.1 closes. One
+of them lets an anonymous visitor read stored comments. Their details are held
+until Happy Prime has been told, and this section will be updated then.
 
 **The reopener.** Neither version guards the write path once another plugin's
 `comments_open` filter answers true later. Keel loses the same fight (finding D),
@@ -165,9 +141,9 @@ Mostly, yes. Their trunk fixes everything 2.0.2 leaves open in the first two
 tables: comment feeds, the single-comment REST route, the leftover Comments
 block markup, Notes, reactions, order notes and the privacy tools. Their
 commits found and fixed the reaction, order-note and privacy bugs before Keel
-did. What trunk doesn't cover is in "The side doors": the upper-case REST route,
-case folding in the type filter, and the admin-ajax reply. None of those fixes
-is on wordpress.org yet. A site running the released plugin today has every
+did. Trunk still has a few remaining gaps (see "The side doors"), with details
+held until Happy Prime has been told. None of trunk's fixes is on wordpress.org
+yet. A site running the released plugin today has every
 ❌ in the 2.0.2 column.
 
 ### What this pass found in Keel
@@ -185,9 +161,7 @@ fix ships:
 - **The Comments and Edit Comment screens** are still reachable by URL and show
   stored comments. Keel removes the menu item only.
 
-Keel holds on the three side doors that Turn Comments Off trunk leaves open:
-the upper-case route answers 404, a `Comment`-typed query returns nothing, and
-the admin-ajax reply is refused.
+Keel holds on the remaining trunk gaps held back above.
 
 ---
 
