@@ -41,7 +41,8 @@ moved a long way past its last release:
 |---|---|---|
 | **TCO 2.0.2** | the wordpress.org zip (identical to GitHub tag `2.0.2`) | Yes, 2026-05-27. 1,000+ active installs on the day of the run. |
 | **TCO trunk** | GitHub `trunk` at `279ad73` (2026-12-04), which includes [pull request 62](https://github.com/happyprime/turn-comments-off/pull/62) and the rest of the 49 commits after `2.0.2` | **No.** The header and `Stable tag` still say 2.0.2, there is no tag after `2.0.2`, and wordpress.org still serves 2.0.2. |
-| **Keel 0.12.1** | the current release, tag `v0.12.1` (`4bd3c20`) | Yes |
+| **Keel 0.13.0** | the current release, tag `v0.13.0` (`77b5c86`), retested 2026-12-28 after it shipped | Yes |
+| Keel 0.12.1 | the previous release, tag `v0.12.1` (`4bd3c20`), measured first | Yes |
 
 ### Method
 
@@ -73,7 +74,7 @@ moved a long way past its last release:
 
 ### What it closes
 
-| | stock | TCO 2.0.2 | TCO trunk | **Keel 0.12.1** |
+| | stock | TCO 2.0.2 | TCO trunk | **Keel 0.13.0** |
 |---|---|---|---|---|
 | `comments_open()` / `pings_open()` false | ❌ | ✅ | ✅ | ✅ |
 | `wp-comments-post.php` | 302, lands | ✅ 403 | ✅ 403 | ✅ 403 |
@@ -98,13 +99,13 @@ These are the rows where a request still reached a stored comment. Each was
 repeated on the stock install first, to show that the probe reaches the comment
 when nothing is in the way.
 
-| | stock | TCO 2.0.2 | TCO trunk | **Keel 0.12.1** |
+| | stock | TCO 2.0.2 | TCO trunk | **Keel 0.13.0** |
 |---|---|---|---|---|
 | XML-RPC `wp.getComment` with an administrator's password | the comment | the comment | the comment | the comment with remote publishing allowed; method removed in Keel's default XML-RPC lockdown |
 | A later `comments_open` filter reopens comments (`probe-conflict.sh`, both reopener fixtures) | — | form 0, **comment lands** | form 0, **comment lands** | form 0, **comment lands** (measured 2026-10-24, finding D) |
 
 **Held back: a few remaining gaps in trunk.** This pass found three more ways
-past Turn Comments Off trunk, which 2.0.2 shares, that Keel 0.12.1 closes. One
+past Turn Comments Off trunk, which 2.0.2 shares, that Keel 0.12.1 and 0.13.0 close. One
 of them lets an anonymous visitor read stored comments. Their details are held
 until Happy Prime has been told, and this section will be updated then.
 
@@ -118,22 +119,23 @@ diagnostics, so nothing tells the administrator.
 Driven through the same REST calls the block editor makes, with WooCommerce
 active:
 
-| | stock | TCO 2.0.2 | TCO trunk | **Keel 0.12.1** |
+| | stock | TCO 2.0.2 | TCO trunk | **Keel 0.13.0** |
 |---|---|---|---|---|
 | Create a Note | 201 | 201 | 201 | 201 |
 | Editor's Notes list | 1 note | ❌ **0 notes** | ✅ 1 note | ✅ 1 note |
-| Add a reaction (WordPress 7.2) | 201 | 201 | 201 | ❌ **PHP fatal**, row still saved |
-| List who reacted | 2 | ❌ 0 | ✅ 2 | ❌ 0 |
-| Remove your own reaction | 200 | 200 | 200 | ❌ 404 |
-| Reactions left after a Note is deleted | 0 | ❌ 1, orphaned | ✅ 0 | ❌ 2, orphaned |
-| WooCommerce order notes, `wc_get_order_notes()` and `/wc/v3/orders/N/notes` | 2 / 2 | ❌ 0 / 0 | ✅ 2 / 2 | ❌ **0 / 0** |
-| Tools → Export Personal Data, stored comments | 1 | ❌ 0 | ✅ 1 | ❌ **0** |
-| Tools → Erase Personal Data | anonymised | ❌ reports done, row unchanged | ✅ anonymised | ❌ **reports done, row unchanged** |
+| Add a reaction (WordPress 7.2) | 201 | 201 | 201 | ✅ 201 |
+| List who reacted | 2 | ❌ 0 | ✅ 2 | ✅ 2 |
+| Remove your own reaction | 200 | 200 | 200 | ✅ 200 |
+| Reactions left after a Note is deleted | 0 | ❌ 1, orphaned | ✅ 0 | ✅ 0 |
+| WooCommerce order notes, `wc_get_order_notes()` and `/wc/v3/orders/N/notes` | 2 / 2 | ❌ 0 / 0 | ✅ 2 / 2 | ✅ 2 / 2 |
+| Tools → Export Personal Data, stored comments | 1 | ❌ 0 | ✅ 1 | ✅ 1 |
+| Tools → Erase Personal Data | anonymised | ❌ reports done, row unchanged | ✅ anonymised | ✅ anonymised |
 
 2.0.2 hides Notes outright, because it empties every comment query whatever
 the type. Trunk scopes its filters to real comment types and wraps the core
 privacy exporter and eraser so they can read stored comments, and every row in
-this table passes for it.
+this table passes for it. So does Keel 0.13.0. Keel 0.12.1 failed every row from
+"Add a reaction" down; see "What this pass found in Keel".
 
 ### Did Happy Prime know about the side doors?
 
@@ -148,16 +150,21 @@ yet. A site running the released plugin today has every
 
 ### What this pass found in Keel
 
-Keel 0.12.1, the current release, fails these rows, and they stay open until a
-fix ships:
+The first run was against Keel 0.12.1, then the current release. It failed
+these rows:
 
-- **Note reactions:** adding one is a PHP fatal (the row is still saved), who
-  reacted can't be listed, removing your own reaction answers 404, and deleting
-  a Note leaves its reactions orphaned.
-- **WooCommerce order notes** are empty in `wc_get_order_notes()` and the REST
+- **Note reactions:** adding one was a PHP fatal (the row was still saved), who
+  reacted couldn't be listed, removing your own reaction answered 404, and
+  deleting a Note left its reactions orphaned.
+- **WooCommerce order notes** were empty in `wc_get_order_notes()` and the REST
   API.
-- **Privacy tools:** Export Personal Data leaves out stored comments, and Erase
-  Personal Data reports success without anonymising them.
+- **Privacy tools:** Export Personal Data left out stored comments, and Erase
+  Personal Data reported success without anonymising them.
+
+Keel 0.13.0 fixes all three. Retested on a fresh install with the same probes
+after it shipped, every Notes, reaction, order-note and privacy row passes, and
+every other row matches 0.12.1. One row still fails in 0.13.0:
+
 - **The Comments and Edit Comment screens** are still reachable by URL and show
   stored comments. Keel removes the menu item only.
 
