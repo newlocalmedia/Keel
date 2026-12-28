@@ -99,7 +99,7 @@ function keel_defaults_strings() {
 		),
 		'script_policy'                   => array(
 			'label'   => __( 'Script Policy', 'keel-defaults' ),
-			'help'    => __( 'Reports scripts on public pages that the policy doesn’t allow, with a <code>Content-Security-Policy-Report-Only</code> header. Blocks nothing yet. Scripts from this site are always allowed.', 'keel-defaults' ),
+			'help'    => __( 'Reports scripts on public pages that the policy doesn’t allow, with a <code>Content-Security-Policy-Report-Only</code> header. Blocks nothing. Scripts from this site are always allowed.', 'keel-defaults' ),
 			'choices' => array(
 				''       => __( 'Leave unchanged (no script policy from Keel)', 'keel-defaults' ),
 				'report' => __( 'Report only — blocks nothing, and lists problems in the browser console', 'keel-defaults' ),

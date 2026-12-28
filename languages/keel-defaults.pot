@@ -2713,7 +2713,7 @@ msgid "Script Policy"
 msgstr ""
 
 #: includes/strings.php:102
-msgid "Reports scripts on public pages that the policy doesn’t allow, with a <code>Content-Security-Policy-Report-Only</code> header. Blocks nothing yet. Scripts from this site are always allowed."
+msgid "Reports scripts on public pages that the policy doesn’t allow, with a <code>Content-Security-Policy-Report-Only</code> header. Blocks nothing. Scripts from this site are always allowed."
 msgstr ""
 
 #: includes/strings.php:104

@@ -201,6 +201,17 @@ the tagged sources. See the
       the helper until that release is out. See ROADMAP.md and
       newlocalmedia/Keel#387.
 
+- [ ] **Collect Script Policy reports in WordPress** — roadmapped 2026-12-28
+      (Dan) as the next Script Policy step: a bounded, rate-limited, private
+      report endpoint and a summary in Site Health or on the Keel screen, so
+      site owners see what Enforce would break on pages they don't open. See
+      ROADMAP.md.
+
+- [ ] **Decide whether to offer Enforce** — only after collected reports exist.
+      May end in "no". Needs Firefox, Safari and page-cache testing, REST JSONP
+      off under Enforce, an independent review of the kept-only-if-in-page
+      step, and Enforce rows in the labs. See ROADMAP.md.
+
 ## Multicall repair — shipped; field confirmation remains
 
 Found 2026-10-05 on a live WordPress.com Atomic site (Jetpack 16.3-a.7, Keel with the

@@ -232,7 +232,7 @@ Controls who may embed this site in an iframe, by sending an `X-Frame-Options` h
 
 Default: Leave unchanged (no script policy from Keel). Needs WordPress 6.9 or later.
 
-Sends a `Content-Security-Policy-Report-Only` header on public pages. It blocks nothing. It lists, in the browser’s console, each script that Keel’s policy would disallow. Scripts the policy allows, such as anything from this site’s own address, aren’t listed, so a clean console doesn’t mean every script came through WordPress. An enforcing mode will come once it has been tested on real sites and browsers.
+Sends a `Content-Security-Policy-Report-Only` header on public pages. It blocks nothing. It lists, in the browser’s console, each script that Keel’s policy would disallow. Scripts the policy allows, such as anything from this site’s own address, aren’t listed, so a clean console doesn’t mean every script came through WordPress. An enforcing mode that blocks scripts may come later, but only if testing on real sites and browsers shows it doesn’t break them.
 
 What the policy allows:
 
