@@ -15,6 +15,22 @@
 	<arg name="extensions" value="php" />
 	<arg name="parallel" value="8" />
 	<rule ref="WordPress" />
+	<!--
+		Unused and undefined variables, the check Happy Prime's coding standard
+		adds on top of WordPress (sirbrillig/phpcs-variable-analysis). Unused
+		function parameters are left to Generic.CodeAnalysis.UnusedFunctionParameter,
+		which WordPress already runs: hook callbacks have to accept arguments
+		they don't use, and two sniffs flagging the same line is noise.
+		tests/ is left out for now. Its scripts run inside `wp eval-file` or
+		stub globals such as $wpdb and $args, which this sniff reads as
+		undefined; cleaning them up belongs to whoever owns the tests.
+	-->
+	<rule ref="VariableAnalysis">
+		<exclude-pattern>tests/*</exclude-pattern>
+		<properties>
+			<property name="allowUnusedFunctionParameters" value="true" />
+		</properties>
+	</rule>
 	<!-- These standalone scripts run in separate PHP processes and each needs
 	     its own stubs (core upgrader skin, WP_Hook). Cross-file duplicate detection depends
 	     on PHPCS worker assignment and does not apply between these fixtures. -->
