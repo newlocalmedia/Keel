@@ -43,11 +43,15 @@ function keel_defaults_mask_feed_author( $author ) {
 }
 
 /**
- * Comment types that keep working while comments are disabled.
+ * Comment types that always keep working while comments are disabled.
  *
  * WordPress 6.9's Notes feature stores editorial notes as comments of type
  * `note`. They are not public commentary and have nothing to do with the
  * comment form, so switching comments off must not take them with it.
+ *
+ * Since 0.13.0 this list is an override, not the gate: Keel hides only the
+ * visitor types in keel_defaults_hidden_comment_types(), and every other type
+ * already passes. A type named here passes even if it is also on that list.
  *
  * Deliberately does NOT include `comment`: see keel_defaults_empty_comment_queries().
  *
@@ -55,6 +59,58 @@ function keel_defaults_mask_feed_author( $author ) {
  */
 function keel_defaults_allowed_comment_types() {
 	return array_map( 'strval', (array) apply_filters( 'keel_allowed_comment_types', array( 'note' ) ) );
+}
+
+/**
+ * Comment types that "comments off" hides: the ones visitors write.
+ *
+ * Up to 0.12.1 Keel let only `note` through and hid every other type. That
+ * took more than comments with it. WordPress 7.2 stores Note reactions as type
+ * `reaction`, and with them hidden, adding a reaction over REST ended in a PHP
+ * fatal (the controller links the new row through get_comment(), which Keel
+ * answered with null), removing one answered 404, and deleting a Note left its
+ * reactions orphaned, because core finds them with a typed comment query.
+ * WooCommerce stores order notes as type `order_note`, and they vanished from
+ * the order screen and /wc/v3/orders/N/notes. Measured 2026-12-28 on 7.2 with
+ * WooCommerce 11.4.1.
+ *
+ * Those types are records other code keeps for itself, each behind its own
+ * permission checks, not public commentary. So Keel now names what the
+ * setting is about and leaves the rest alone: comments (`''` is how older rows
+ * store a comment), pingbacks, trackbacks, and WooCommerce product reviews,
+ * which visitors write and which stayed hidden before, so this change exposes
+ * nothing new.
+ *
+ * @return string[]
+ */
+function keel_defaults_hidden_comment_types() {
+	return array_map(
+		'strval',
+		(array) apply_filters( 'keel_hidden_comment_types', array( '', 'comment', 'pingback', 'trackback', 'review' ) )
+	);
+}
+
+/**
+ * Whether a comment type is one that "comments off" hides.
+ *
+ * Takes the values a WP_Comment_Query accepts as well as stored types: `all`
+ * and `comments` include comments, and `pings` is pingbacks and trackbacks.
+ *
+ * @param string $type A stored comment type or a query type value.
+ * @return bool
+ */
+function keel_defaults_is_hidden_comment_type( $type ) {
+	$type = (string) $type;
+
+	if ( in_array( $type, keel_defaults_allowed_comment_types(), true ) ) {
+		return false;
+	}
+
+	if ( in_array( $type, array( 'all', 'comments', 'pings' ), true ) ) {
+		return true;
+	}
+
+	return in_array( $type, keel_defaults_hidden_comment_types(), true );
 }
 
 /**
@@ -73,8 +129,17 @@ function keel_defaults_allowed_comment_types() {
  * get them. But core's REST controller declares `'type' => array( 'default' =>
  * 'comment' )`, so *every* `GET /wp/v2/comments` arrives asking for exactly that
  * type — the carve-out covers the main exposure it was meant to leave closed.
- * Keel allows only genuinely different comment types (Notes), and lets
- * `comment` be answered as empty, because that is what the toggle says.
+ * Keel answers visitor types as empty, because that is what the toggle says.
+ *
+ * - A query that names no type would return comments, so it is answered empty.
+ * - A query that names only other types (`note`, `reaction`, `order_note`)
+ *   runs untouched, under that type's own checks.
+ * - A query that names both has the visitor types taken out of `type` and
+ *   `type__in`, and runs for the rest. Before 0.13.0 such a query ran whole,
+ *   comments included.
+ *
+ * The query vars can be narrowed here because WP_Comment_Query builds its
+ * cache key and its SQL from them after this filter.
  *
  * Nothing is deleted. Turn the default off and every comment is queryable again.
  *
@@ -89,10 +154,9 @@ function keel_defaults_empty_comment_queries( $comment_data, $query ) {
 		return array();
 	}
 
-	$allowed = keel_defaults_allowed_comment_types();
-
 	// Both query vars accept a string or an array.
 	$requested = array();
+	$visible   = array();
 	foreach ( array( 'type', 'type__in' ) as $var ) {
 		$value = isset( $query->query_vars[ $var ] ) ? $query->query_vars[ $var ] : '';
 
@@ -100,10 +164,24 @@ function keel_defaults_empty_comment_queries( $comment_data, $query ) {
 			continue;
 		}
 
-		$requested = array_merge( $requested, array_map( 'strval', (array) $value ) );
+		$types           = array_map( 'strval', (array) $value );
+		$requested       = array_merge( $requested, $types );
+		$visible[ $var ] = array_values( array_filter( $types, 'keel_defaults_is_visible_comment_type' ) );
 	}
 
-	if ( ! empty( $requested ) && ! empty( array_intersect( $requested, $allowed ) ) ) {
+	$visible_count = 0;
+	foreach ( $visible as $types ) {
+		$visible_count += count( $types );
+	}
+
+	if ( 0 < $visible_count ) {
+		if ( $visible_count < count( $requested ) ) {
+			// Mixed: keep only the types this setting does not hide.
+			foreach ( $visible as $var => $types ) {
+				$query->query_vars[ $var ] = $types;
+			}
+		}
+
 		return $comment_data;
 	}
 
@@ -113,6 +191,16 @@ function keel_defaults_empty_comment_queries( $comment_data, $query ) {
 	}
 
 	return array();
+}
+
+/**
+ * Whether a comment type is one "comments off" leaves alone (an array_filter callback).
+ *
+ * @param string $type A comment type.
+ * @return bool
+ */
+function keel_defaults_is_visible_comment_type( $type ) {
+	return ! keel_defaults_is_hidden_comment_type( $type );
 }
 
 /**
@@ -132,8 +220,9 @@ function keel_defaults_empty_comment_queries( $comment_data, $query ) {
  * Scoped to REST rather than filtering get_comment() globally. The admin,
  * wp_notify_postauthor(), and every other caller still get real comments; only
  * the public API is answered according to the policy. Type-aware for the same
- * reason the query filter is: a site may disable comments while still accepting
- * pingbacks, and those must keep working.
+ * reason the query filter is: only visitor types are hidden. A Note reaction or
+ * an order note is left to the controller's own permission checks; before
+ * 0.13.0 hiding a new reaction here made the create request end in a fatal.
  *
  * @param WP_Comment|null $comment The comment, or null.
  * @return WP_Comment|null
@@ -161,7 +250,7 @@ function keel_defaults_hide_rest_comment( $comment ) {
 
 	$type = '' === (string) $comment->comment_type ? 'comment' : (string) $comment->comment_type;
 
-	if ( in_array( $type, keel_defaults_allowed_comment_types(), true ) ) {
+	if ( ! keel_defaults_is_hidden_comment_type( $type ) ) {
 		return $comment;
 	}
 
@@ -185,7 +274,8 @@ function keel_defaults_hide_rest_comment( $comment ) {
  * comment through core: the form handler, the REST controller, XML-RPC and
  * pingbacks all pass through wp_allow_comment(). Returning a WP_Error there
  * makes each refuse it in its own way (a 403 page, a REST error, a pingback
- * fault). Allowed types such as Notes are let through, as everywhere else.
+ * fault). Types this setting does not hide, such as Notes, their reactions
+ * and order notes, are let through, as everywhere else.
  *
  * Code that calls wp_insert_comment() directly is not covered and is not meant
  * to be: that is a plugin storing a row on purpose, not a visitor commenting.
@@ -198,7 +288,7 @@ function keel_defaults_refuse_closed_comment( $approved, $commentdata ) {
 	$type = is_array( $commentdata ) && isset( $commentdata['comment_type'] ) ? (string) $commentdata['comment_type'] : '';
 	$type = '' === $type ? 'comment' : $type;
 
-	if ( in_array( $type, keel_defaults_allowed_comment_types(), true ) ) {
+	if ( ! keel_defaults_is_hidden_comment_type( $type ) ) {
 		return $approved;
 	}
 
