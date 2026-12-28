@@ -1738,7 +1738,7 @@ msgstr ""
 #: includes/site-health.php:228
 #, php-format
 msgid "Keel refuses batched XML-RPC requests (system.multicall), which is how WordPress.com manages this site through Jetpack. This version of Jetpack does not offer the check Keel uses to recognize requests signed by WordPress.com, so Keel cannot let them through. Update Jetpack, or allow multicall under %s."
-msgstr "Keel refuses batched XML-RPC requests (system.multicall), which is how WordPress.com manages this site through Jetpack. This version of Jetpack does not offer the check Keel uses to recognise requests signed by WordPress.com, so Keel cannot let them through. Update Jetpack, or allow multicall under %s."
+msgstr ""
 
 #. translators: 1: current version, 2: patched version.
 #: includes/backport-presentation.php:602
@@ -2258,7 +2258,7 @@ msgstr ""
 
 #: includes/shortcodes.php:253
 msgid "Keel hides recognizable residue from readers while keeping enclosed text. People who can edit a post still see its residue. Restore the missing plugin or update the content; hiding markup does not restore the missing output. These are observations, not proof that a plugin supplied each tag."
-msgstr "Keel hides recognisable residue from readers while keeping enclosed text. People who can edit a post still see its residue. Restore the missing plugin or update the content; hiding markup does not restore the missing output. These are observations, not proof that a plugin supplied each tag."
+msgstr ""
 
 #: includes/site-health.php:47
 msgid "Broken shortcodes"
@@ -2296,7 +2296,7 @@ msgstr ""
 
 #: includes/strings.php:170
 msgid "Hide recognizable missing-shortcode markup from readers"
-msgstr "Hide recognisable missing-shortcode markup from readers"
+msgstr ""
 
 #: includes/strings.php:229
 msgid "Admin List Tables"
@@ -2836,7 +2836,7 @@ msgstr ""
 
 #: includes/settings-page.php:184
 msgid "Keel treats each site as production, staging, development, or local. It reads <code>WP_ENVIRONMENT_TYPE</code> (production when unset) and recognizes common local hostnames. The Environment setting can override both. That override changes Keel only, and a copy of the database on another site ignores it."
-msgstr "Keel treats each site as production, staging, development, or local. It reads <code>WP_ENVIRONMENT_TYPE</code> (production when unset) and recognises common local hostnames. The Environment setting can override both. That override changes Keel only, and a copy of the database on another site ignores it."
+msgstr ""
 
 #: includes/settings-page.php:195
 msgid "<strong>Environment indicator:</strong> a color-coded label in the admin bar, shown as an icon on narrow screens. It is off by default; turn it on wherever a live site and its copies could be mistaken for each other. The Environment setting changes what the label says, not whether it appears."
