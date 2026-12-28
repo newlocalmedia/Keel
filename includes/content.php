@@ -441,7 +441,9 @@ function keel_defaults_in_core_comments_route() {
 		return false;
 	}
 
-	$route = (string) end( $GLOBALS['keel_defaults_rest_routes'] );
+	// The REST server matches routes case-insensitively, so /wp/v2/COMMENTS
+	// reaches the same controller.
+	$route = strtolower( (string) end( $GLOBALS['keel_defaults_rest_routes'] ) );
 
 	return '/wp/v2/comments' === $route || 0 === strpos( $route, '/wp/v2/comments/' );
 }
