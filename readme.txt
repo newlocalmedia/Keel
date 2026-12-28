@@ -5,7 +5,7 @@ Tags: security, updates, xml-rpc, disable comments, hardening
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.12.1
+Stable tag: 0.13.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -83,6 +83,8 @@ Each of Keel’s 48 defaults has a control and an explanation under **Settings �
 * **Password protection** in the editor
 * **The block editor**, in favor of the Classic editor
 * **Frequent background checks** in the admin (the Heartbeat API), which can be slowed
+
+**On only if you choose.** **Script Policy** lists, in your browser’s developer console, each script on your public pages that Keel’s policy would not allow, so unexpected code is easier to spot. Scripts served from your own site are allowed and not reported. It only reports: every script still runs as before. Needs WordPress 6.9.
 
 = Free, and made in the open =
 
@@ -226,6 +228,11 @@ Keel is free and will stay free. If it saves you an afternoon of securing a new 
 
 == Changelog ==
 
+= 0.13.0 =
+* Added: Script Policy, an opt-in report-only Content-Security-Policy for public pages. It blocks nothing. The browser console lists each script Keel’s policy would not allow; scripts served from this site are allowed and not reported. Off-site scripts are allowed by path and inline scripts by hash, each kept only if that script reaches the page. Pages over 1 MB, or whose policy header would pass 8 KB, get no policy, and Site Health says so. Needs WordPress 6.9.
+* Fixed: with comments off, Keel hides only comments, pingbacks, trackbacks and product reviews. WordPress 7.2 Note reactions work again (adding one caused a PHP fatal error), WooCommerce order notes show again, and Export and Erase Personal Data include stored comments. Developers can change the hidden types with the `keel_hidden_comment_types` filter.
+* Changed: the plugin page opens with links to the live demo, documentation, settings guide, changelog, support forum, bug tracker, and security policy, and adds short sections on Keel’s light footprint, development, translations, and its name.
+
 = 0.12.1 =
 * Changed: Keel is tested up to WordPress 7.2, and in Site Health → Info, Keel’s update-check disclosure (what WordPress sends to WordPress.org when it checks for updates) now covers stable WordPress 6.4–7.2 instead of marking 7.2 “unverified,” because 7.2 sends the same update requests as 7.1.5. Pre-release versions still show as unverified.
 
@@ -351,17 +358,12 @@ Keel is free and will stay free. If it saves you an afternoon of securing a new 
 * Fixed: the conflict notice reported settings shared with callbacks it could not trace and sent you to Site Health, where there were no open issues. The finding was there, but filed under a passing test - green, collapsed, and headed “No attributable policy overlap was found.” Untraceable overlaps are now reported as a recommendation, so the notice and Site Health describe the same site.
 * Changed: the conflict notice names Keel, drops a sentence the link beneath it already made, and says settings “may be contested” rather than asserting a contest the Site Health test itself declines to assert.
 
-= 0.6.3 =
-* Added: the security release on your own version line is now offered on the Updates screen, where WordPress sends you to update. WordPress builds that screen with `get_core_updates()`, which discards every offer flagged for automatic installation — and a same-line security patch is only ever offered that way. So the screen has always listed the newest release and never mentioned the patch. Keel adds it back, directly below the automatic-update settings that decide which release the site would take.
-* Fixed: an install started from the Updates screen finished, then sent you to Site Health to find out whether it had worked. Worse, it usually said nothing when you got there: a successful install leaves the site secure, so the panel carrying the result correctly stops rendering. The result now appears on the screen the button was pressed on, once.
-* Fixed: the Updates screen offer named the newest release from the WordPress.org stable check, and called it “the update offered above.” That check and the update list WordPress renders refresh on their own schedules, so the two could disagree — or the screen could be offering nothing at all. It now reads the same list the screen does, and says nothing rather than inventing an update above.
-* Fixed: the Site Health panel told you the Updates screen would not offer the patch, on sites where Keel had just added it there.
-* Changed: the ladder markers are one symbol and one label per rung rather than several, and the plainer wording drops an explanation of release numbering nobody reading two version numbers needs.
-* Screenshots retaken against the current wording.
-
-Entries for 0.6.2 and earlier are in `changelog.txt` in the plugin’s repository: [https://github.com/newlocalmedia/Keel/blob/main/changelog.txt](https://github.com/newlocalmedia/Keel/blob/main/changelog.txt). Versions before 0.5.9 were not published to the directory; their entries are the development history that led to the first release.
+Entries for 0.6.3 and earlier are in `changelog.txt` in the plugin’s repository: [https://github.com/newlocalmedia/Keel/blob/main/changelog.txt](https://github.com/newlocalmedia/Keel/blob/main/changelog.txt). Versions before 0.5.9 were not published to the directory; their entries are the development history that led to the first release.
 
 == Upgrade Notice ==
+
+= 0.13.0 =
+With comments off, WordPress 7.2 Note reactions and WooCommerce order notes work again. New opt-in Script Policy lists in your browser’s console the scripts Keel’s policy would not allow, and blocks nothing. Saved settings carry over.
 
 = 0.12.1 =
 Auto-hide now shows the front-end toolbar at the top of the page and as the pointer nears the top of the window, so it stays reachable in browser full screen. Tested up to WordPress 7.2, and Site Health’s update-check disclosure now covers 7.2. Saved settings carry over.
