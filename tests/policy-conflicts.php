@@ -104,13 +104,19 @@ file_put_contents(
 	$fixture . '/passthrough-plugin/plugin.php',
 	"<?php\nfunction keel_test_passthrough_session( \$value ) { \$GLOBALS['keel_foreign_calls'][] = 'passthrough'; return \$value; }\n"
 );
-// Jetpack's own function name and body: it can pass a "no" through, never undo it.
+// Jetpack 16.5's own function: it can pass a "no" through, never undo it. A child
+// process swaps in a changed body, because a function can be declared only once.
 file_put_contents(
 	$fixture . '/jetpack/plugin.php',
 	"<?php\n"
-	. "function jetpack_random_redirect_core_compat( \$enabled ) { \$GLOBALS['keel_foreign_calls'][] = 'jetpack'; return \$enabled && true; }\n"
+	. "function jetpack_random_redirect_core_compat( \$enabled ) {\n"
+	. "\t/** This filter is documented in modules/theme-tools/random-redirect.php */\n"
+	. "\treturn \$enabled && apply_filters( 'jetpack_random_redirect_enabled', true );\n}\n"
 	. "function jetpack_test_other_callback( \$enabled ) { return true; }\n"
 );
+if ( in_array( '--changed-jetpack', $argv, true ) ) {
+	file_put_contents( $fixture . '/jetpack/plugin.php', "<?php\nfunction jetpack_random_redirect_core_compat( \$enabled ) {\n\treturn true;\n}\nfunction jetpack_test_other_callback( \$enabled ) { return true; }\n" );
+}
 require $fixture . '/jetpack/plugin.php';
 require $fixture . '/rival-plugin/plugin.php';
 require $fixture . '/passthrough-plugin/plugin.php';
@@ -370,6 +376,17 @@ $random_overlap = static function ( $hook, array $callbacks ) {
 	);
 };
 $random_hook    = 'wp_enable_random_content_redirect';
+
+if ( in_array( '--changed-jetpack', $argv, true ) ) {
+	keel_assert(
+		array( array( 'jetpack' ), array() ) === $random_overlap( $random_hook, array( 'keel_defaults_return_false', 'jetpack_random_redirect_core_compat' ) ),
+		'A Jetpack callback whose code changed is reported, whatever its name.'
+	);
+	exit( 0 );
+}
+// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_passthru
+passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __FILE__ ) . ' --changed-jetpack', $changed_status );
+keel_assert( 0 === $changed_status, 'The changed-Jetpack run passes.' );
 
 keel_assert(
 	array( array(), array() ) === $random_overlap( $random_hook, array( 'keel_defaults_return_false', 'jetpack_random_redirect_core_compat' ) ),

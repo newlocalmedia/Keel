@@ -177,23 +177,46 @@ function keel_defaults_hook_setting_names( array $hooks ) {
 }
 
 /**
- * Other plugins' callbacks that can only agree with Keel.
+ * Whether another plugin's callback can only agree with Keel.
  *
- * Each one narrows the value it is handed and can never undo Keel's answer,
- * whatever order the callbacks run in, so reporting it would send somebody to
- * investigate a plugin that works alongside this one. Named by hook and exact
- * function, not by plugin: anything else the plugin registers is still reported.
+ * Such a callback narrows the value it is handed and can never undo Keel's
+ * answer, whatever order the callbacks run in, so reporting it would send
+ * somebody to investigate a plugin that works alongside this one.
  *
- * Add an entry only after reading the callback's source.
+ * A name proves nothing about what a function does, so its source has to match
+ * the reviewed code, apart from comments and spacing. If the plugin changes it,
+ * or somebody else declares the name, the callback is reported again. The
+ * callback is read, never called.
  *
- * @return array<string, list<string>> Hook => function names.
+ * @param string $hook     Policy hook.
+ * @param mixed  $callback Registered callback.
+ * @return bool
  */
-function keel_defaults_agreeing_callbacks() {
-	return array(
-		// Jetpack 16.5: `return $enabled && apply_filters( … )`. Keel answers
-		// this hook only with false, and false stays false.
-		'wp_enable_random_content_redirect' => array( 'jetpack_random_redirect_core_compat' ),
+function keel_defaults_callback_only_agrees( $hook, $callback ) {
+	$reviewed = array(
+		// Jetpack 16.5. Keel answers this hook only with false, which stays false.
+		'wp_enable_random_content_redirect' => array(
+			'jetpack_random_redirect_core_compat' => "function jetpack_random_redirect_core_compat( \$enabled ) { return \$enabled && apply_filters( 'jetpack_random_redirect_enabled', true ); }",
+		),
 	);
+
+	if ( ! is_string( $callback ) || ! isset( $reviewed[ $hook ][ $callback ] ) || ! function_exists( $callback ) ) {
+		return false;
+	}
+
+	$function = new ReflectionFunction( $callback );
+	$file     = (string) $function->getFileName();
+	$lines    = '' !== $file && is_readable( $file ) ? file( $file ) : false;
+
+	if ( ! is_array( $lines ) ) {
+		return false;
+	}
+
+	$first  = (int) $function->getStartLine();
+	$source = implode( '', array_slice( $lines, $first - 1, (int) $function->getEndLine() - $first + 1 ) );
+	$source = preg_replace( '#/\*.*?\*/#s', '', $source );
+
+	return preg_replace( '/\s+/', '', (string) $source ) === preg_replace( '/\s+/', '', $reviewed[ $hook ][ $callback ] );
 }
 
 /**
@@ -239,7 +262,6 @@ function keel_defaults_policy_overlap_report( $refresh = false ) {
 	$mine   = keel_defaults_registered_policy_hooks();
 	$hooks  = keel_defaults_policy_hooks();
 	$own    = keel_defaults_own_plugin_dir();
-	$agrees = keel_defaults_agreeing_callbacks();
 
 	// A post-type-specific revision filter runs after the general filter and can
 	// override it. Discover every live one rather than naming only posts/pages.
@@ -276,7 +298,7 @@ function keel_defaults_policy_overlap_report( $refresh = false ) {
 				if ( empty( $registered['function'] ) ) {
 					continue;
 				}
-				if ( isset( $agrees[ $hook ] ) && in_array( $registered['function'], $agrees[ $hook ], true ) ) {
+				if ( keel_defaults_callback_only_agrees( $hook, $registered['function'] ) ) {
 					continue;
 				}
 				$id        = keel_defaults_callable_id( $registered['function'] );
