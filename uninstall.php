@@ -238,6 +238,25 @@ function keel_defaults_uninstall_hibp_budget( $scope ) {
 }
 
 if ( is_multisite() ) {
+	/*
+	 * Network policy and the other network options. They belong to no subsite, so
+	 * the per-site loop below never reaches them, and delete_site_option() would
+	 * reach only the current network. The site transients are listed by their
+	 * stored names for the same reason: delete_site_transient() has no network
+	 * argument.
+	 */
+	$keel_network_keys = array(
+		'keel_network_settings',
+		'keel_identity_exposure_gen',
+		'keel_public_names_run',
+		'keel_login_dummy_hash',
+		'keel_csp_network_changed',
+		'_site_transient_keel_stable_check',
+		'_site_transient_timeout_keel_stable_check',
+		'_site_transient_keel_stable_check_failed',
+		'_site_transient_timeout_keel_stable_check_failed',
+	);
+
 	// Shared stores belong to networks, including networks where Keel was only
 	// site-active. Never substitute the current subsite for a missing main site.
 	$keel_network_offset = 0;
@@ -252,6 +271,11 @@ if ( is_multisite() ) {
 			)
 		);
 		foreach ( $keel_networks as $keel_network_id ) {
+			// Before the main-site check: a network without one still has options.
+			foreach ( $keel_network_keys as $keel_network_key ) {
+				delete_network_option( (int) $keel_network_id, $keel_network_key );
+			}
+
 			$keel_main_id   = get_main_site_id( (int) $keel_network_id );
 			$keel_main_site = $keel_main_id ? get_site( $keel_main_id ) : null;
 			if ( ! $keel_main_site || (int) $keel_main_site->site_id !== (int) $keel_network_id ) {
@@ -269,17 +293,6 @@ if ( is_multisite() ) {
 		$keel_network_found   = count( $keel_networks );
 		$keel_network_offset += 200;
 	} while ( 200 === $keel_network_found );
-
-	/*
-	 * Network policy first, and unconditionally: it is a single site option that
-	 * belongs to no subsite, so the per-site loop below would never reach it and
-	 * it would outlive the plugin as an orphan.
-	 */
-	delete_site_option( 'keel_network_settings' );
-	delete_site_option( 'keel_identity_exposure_gen' );
-	delete_site_option( 'keel_public_names_run' );
-	delete_site_option( 'keel_login_dummy_hash' );
-	delete_site_option( 'keel_csp_network_changed' );
 
 	/*
 	 * Options are per site, so every site needs clearing — including ones this
@@ -334,7 +347,8 @@ if ( is_multisite() ) {
 /*
  * Site transients, on both paths. These are stored as options on single site and
  * in sitemeta on multisite, so a delete inside the multisite branch alone leaves
- * every single-site install carrying them.
+ * every single-site install carrying them. On multisite, the loop above already
+ * removed the stored rows; this also clears a copy held in an object cache.
  */
 delete_site_transient( 'keel_stable_check' );
 delete_site_transient( 'keel_stable_check_failed' );
