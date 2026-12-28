@@ -237,7 +237,55 @@ function keel_defaults_uninstall_hibp_budget( $scope ) {
 	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name IN ($placeholders)", $keys ) );
 }
 
+/**
+ * Remove Keel's network options and site transients from every network.
+ *
+ * They belong to no subsite, so the per-site loop never reaches them, and
+ * delete_site_option() and delete_site_transient() reach only the current
+ * network. Reading the shared table by fixed name finds every network's rows,
+ * including a network that get_networks() is filtered to leave out.
+ *
+ * @return void
+ */
+function keel_defaults_uninstall_network_options() {
+	global $wpdb;
+	$keys = array(
+		'keel_network_settings',
+		'keel_identity_exposure_gen',
+		'keel_public_names_run',
+		'keel_login_dummy_hash',
+		'keel_csp_network_changed',
+		'_site_transient_keel_stable_check',
+		'_site_transient_timeout_keel_stable_check',
+		'_site_transient_keel_stable_check_failed',
+		'_site_transient_timeout_keel_stable_check_failed',
+	);
+
+	$names = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
+
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Core's network options table; fixed known names prepared, then integer row IDs.
+	do {
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT meta_id, site_id, meta_key FROM {$wpdb->sitemeta} WHERE meta_key IN ($names) LIMIT 1000", $keys ) );
+		if ( ! $rows ) {
+			break;
+		}
+
+		$ids     = implode( ',', array_map( 'intval', wp_list_pluck( $rows, 'meta_id' ) ) );
+		$deleted = $wpdb->query( "DELETE FROM {$wpdb->sitemeta} WHERE meta_id IN ($ids)" );
+
+		// The delete goes around the Options API, so drop its cached copies too.
+		foreach ( $rows as $row ) {
+			wp_cache_delete( $row->site_id . ':' . $row->meta_key, 'site-options' );
+		}
+
+		// Nothing deleted means the next read would return the same rows.
+	} while ( $deleted );
+	// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+}
+
 if ( is_multisite() ) {
+	keel_defaults_uninstall_network_options();
+
 	// Shared stores belong to networks, including networks where Keel was only
 	// site-active. Never substitute the current subsite for a missing main site.
 	$keel_network_offset = 0;
@@ -269,17 +317,6 @@ if ( is_multisite() ) {
 		$keel_network_found   = count( $keel_networks );
 		$keel_network_offset += 200;
 	} while ( 200 === $keel_network_found );
-
-	/*
-	 * Network policy first, and unconditionally: it is a single site option that
-	 * belongs to no subsite, so the per-site loop below would never reach it and
-	 * it would outlive the plugin as an orphan.
-	 */
-	delete_site_option( 'keel_network_settings' );
-	delete_site_option( 'keel_identity_exposure_gen' );
-	delete_site_option( 'keel_public_names_run' );
-	delete_site_option( 'keel_login_dummy_hash' );
-	delete_site_option( 'keel_csp_network_changed' );
 
 	/*
 	 * Options are per site, so every site needs clearing — including ones this
@@ -334,7 +371,8 @@ if ( is_multisite() ) {
 /*
  * Site transients, on both paths. These are stored as options on single site and
  * in sitemeta on multisite, so a delete inside the multisite branch alone leaves
- * every single-site install carrying them.
+ * every single-site install carrying them. On multisite, the stored rows are
+ * already gone; this also clears a copy held in an object cache.
  */
 delete_site_transient( 'keel_stable_check' );
 delete_site_transient( 'keel_stable_check_failed' );

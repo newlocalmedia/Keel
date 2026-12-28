@@ -402,9 +402,11 @@ the WordPress.com settings-save confirmation below passed on 2026-10-27.
 
 ## 0.13.2 — release prepared 2026-12-28
 
-- [ ] **Release 0.13.2** — the readme says Keel Defaults is not affiliated with Keel
-  Speed & Security or KeelLayer (#453), and the Script Policy wording no longer hints at
-  a blocking mode (#452). No setting changes. Still to do: merge, and tag with
+- [ ] **Release 0.13.2** — deleting Keel removes its network options from every network
+  (#455), Site Health no longer lists Jetpack for a random-redirect callback that can only
+  agree with Keel (#456), the readme says Keel Defaults is not affiliated with Keel Speed
+  & Security or KeelLayer (#453), and the Script Policy wording no longer hints at a
+  blocking mode (#452). No setting changes. Still to do: merge, and tag with
   `bin/changeset tag --push`.
 
 ## 0.13.1 — release prepared 2026-12-28

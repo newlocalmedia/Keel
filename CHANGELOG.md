@@ -2,6 +2,8 @@
 
 - Changed: the Script Policy setting no longer says it “blocks nothing yet.” It reports only, and whether Keel will ever offer a blocking mode is still to be decided.
 - Added: the readme says Keel Defaults is not affiliated with Keel Speed & Security or KeelLayer.
+- Fixed: on an installation with more than one network, deleting Keel now removes its network options from every network, not only the current one.
+- Fixed: with random post redirects off, Site Health no longer lists Jetpack for a callback that can only agree with Keel. If Jetpack changes that callback, or adds another one there, it is listed again.
 
 ## 0.13.1 (2026-12-28)
 
