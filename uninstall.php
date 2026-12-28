@@ -242,7 +242,7 @@ function keel_defaults_uninstall_hibp_budget( $scope ) {
  *
  * They belong to no subsite, so the per-site loop never reaches them, and
  * delete_site_option() and delete_site_transient() reach only the current
- * network. One delete by fixed name covers every row in the shared table,
+ * network. Reading the shared table by fixed name finds every network's rows,
  * including a network that get_networks() is filtered to leave out.
  *
  * @return void
@@ -261,16 +261,26 @@ function keel_defaults_uninstall_network_options() {
 		'_site_transient_timeout_keel_stable_check_failed',
 	);
 
-	$placeholders = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
-	// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Core's network options table; fixed known names prepared, no prefix scan.
-	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT site_id, meta_key FROM {$wpdb->sitemeta} WHERE meta_key IN ($placeholders)", $keys ) );
-	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->sitemeta} WHERE meta_key IN ($placeholders)", $keys ) );
-	// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+	$names = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
 
-	// The delete goes around the Options API, so drop its cached copies too.
-	foreach ( (array) $rows as $row ) {
-		wp_cache_delete( $row->site_id . ':' . $row->meta_key, 'site-options' );
-	}
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Core's network options table; fixed known names prepared, then integer row IDs.
+	do {
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( "SELECT meta_id, site_id, meta_key FROM {$wpdb->sitemeta} WHERE meta_key IN ($names) LIMIT 1000", $keys ) );
+		if ( ! $rows ) {
+			break;
+		}
+
+		$ids     = implode( ',', array_map( 'intval', wp_list_pluck( $rows, 'meta_id' ) ) );
+		$deleted = $wpdb->query( "DELETE FROM {$wpdb->sitemeta} WHERE meta_id IN ($ids)" );
+
+		// The delete goes around the Options API, so drop its cached copies too.
+		foreach ( $rows as $row ) {
+			wp_cache_delete( $row->site_id . ':' . $row->meta_key, 'site-options' );
+		}
+
+		// Nothing deleted means the next read would return the same rows.
+	} while ( $deleted );
+	// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
 }
 
 if ( is_multisite() ) {

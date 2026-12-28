@@ -57,7 +57,8 @@ $sources = array_merge(
 	glob( $root . '/includes/*.php' )
 );
 
-$written = array();
+$written  = array();
+$all_code = implode( "\n", array_map( 'file_get_contents', $sources ) );
 
 foreach ( $sources as $file ) {
 	$code = file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
@@ -66,6 +67,22 @@ foreach ( $sources as $file ) {
 	if ( preg_match_all( "/(?:add_option|update_option|set_transient)\(\s*'([a-z0-9_]+)'/i", $code, $m ) ) {
 		foreach ( $m[1] as $key ) {
 			$written[ $key ] = basename( $file );
+		}
+	}
+
+	// Network options and site transients, by literal key or by constant. Only
+	// Keel's own names: it also sets a WordPress update setting when asked to.
+	if ( preg_match_all( "/(?:add_site_option|update_site_option|set_site_transient)\(\s*(?:'(keel_[a-z0-9_]+)'|(KEEL_[A-Z0-9_]+))/", $code, $m, PREG_SET_ORDER ) ) {
+		foreach ( $m as $match ) {
+			$key = $match[1];
+			if ( isset( $match[2] ) ) {
+				$found = preg_match( "/const {$match[2]}\s*=\s*'([a-z0-9_]+)'/", $all_code, $constant );
+				keel_uninstall_assert( 1 === $found, "The scan can read the storage key in {$match[2]}." );
+				$key = $found ? $constant[1] : '';
+			}
+			if ( '' !== $key ) {
+				$written[ $key ] = basename( $file );
+			}
 		}
 	}
 

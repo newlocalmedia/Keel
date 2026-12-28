@@ -452,7 +452,8 @@ try {
 						hibp_lab_assert( 0 === (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->sitemeta} WHERE site_id = %d AND meta_key = %s", (int) $network->id, $key ) ), 'network option survived uninstall' );
 						hibp_lab_assert( false === wp_cache_get( (int) $network->id . ':' . $key, 'site-options' ), 'cached network option survived uninstall' );
 					}
-					hibp_lab_assert( 'lab' === get_network_option( (int) $network->id, 'lab_other_plugin' ), 'uninstall removed another plugin\'s network option' );
+					// Read from the table: the cached copy would outlive a wrong delete.
+					hibp_lab_assert( 'lab' === $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->sitemeta} WHERE site_id = %d AND meta_key = %s", (int) $network->id, 'lab_other_plugin' ) ), 'uninstall removed another plugin\'s network option' );
 					delete_network_option( (int) $network->id, 'lab_other_plugin' );
 				}
 			}
