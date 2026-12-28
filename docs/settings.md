@@ -226,6 +226,31 @@ Default: SAMEORIGIN — only this site may frame it.
 
 Controls who may embed this site in an iframe, by sending an `X-Frame-Options` header. `DENY` stops every site, this one included, from framing it. `SAMEORIGIN` permits framing only by this site, which is what the Customizer and other same-site previews need. Either one can block previews embedded on WordPress.com, partner sites, or other preview tools. Choose Leave unchanged if cross-origin previews or embeds are needed. This stops Keel adding the header; it does not remove a restriction set by your host, CDN, or another plugin. Test the preview after changing this setting.
 
+<a id="script_policy"></a>
+
+### Script Policy
+
+Default: Leave unchanged (no script policy from Keel). Needs WordPress 6.9 or later.
+
+Sends a `Content-Security-Policy-Report-Only` header on public pages. It blocks nothing. It lists, in the browser’s console, each script that Keel’s policy would disallow. Scripts the policy allows, such as anything from this site’s own address, aren’t listed, so a clean console doesn’t mean every script came through WordPress. An enforcing mode will come once it has been tested on real sites and browsers.
+
+What the policy allows:
+
+- Anything from this site’s own address (`'self'`). That trusts this site’s own scripts, including ones WordPress didn’t load, any executable file in uploads, and any same-site JSONP address. The REST API answers JSONP (`?_jsonp=`) requests as usual, and those aren’t reported.
+- Each script file WordPress loads from another host, by its path. Keel treats `:443` on `https` and `:80` on `http` as the same address. A path source matches that file with any query string, so a host that serves different code at one path depending on the query isn’t told apart. After a redirect, browsers check only the scheme, host, and port. Other files on that host aren’t allowed.
+- Each inline script a theme or plugin prints through WordPress’s own functions, by a fingerprint (a hash) of its text.
+- Module files named in WordPress’s import map, and WebAssembly and `blob:` workers, which the Interactivity API and the emoji loader need. Those two allowances apply to any script already running on the page.
+
+Keel records each approval when WordPress builds a script tag, then keeps it only if a script with that address or text is in the finished page. The finished page can take an approval away but never add one, so markup injected into the page can’t approve a new address or inline script. The check compares values, not where a tag came from: injected markup that repeats the exact address or text of a script WordPress built can keep that one approval. It reads the page as text, not as the browser’s finished document, so a badly broken page can be read differently. Scripts inside `<template>` and `<noscript>` don’t count.
+
+Expect reports for scripts a plugin or theme echoes straight into the page, scripts pasted into content, `onclick`-style attributes, `javascript:` links, scripts that another script loads from a new host, and a script changed after WordPress built it (a minifier, or a CDN plugin that rewrites addresses). Allow the ones you trust with the `keel_csp_directives` filter, described in [the hooks reference](hooks.md).
+
+What it doesn’t cover: the admin area, the login page, the Customizer preview, feeds, REST API responses, and anything that isn’t an HTML page. Styles, images, frames, and connections are left unrestricted. If another plugin already sends a policy for scripts (`script-src`, `script-src-elem`, `script-src-attr`, or `default-src`), Keel leaves it alone. A policy for frames only doesn’t count. Keel can’t see a policy your web server or CDN adds.
+
+Page caching: the hashes match the cached page, so a cache that stores headers with the page keeps a working policy. Many page caches don’t store PHP’s headers, and WP Super Cache stores `Content-Security-Policy` but not the report-only header, so visitors who get a cached page usually get no policy at all. Logged-in visitors, who skip the cache, still get one.
+
+A page with so many separate inline scripts that the header would pass 8 KB is sent without a policy, because many servers refuse a response with headers that large. So is a page larger than 1 MB, because reading it to check approvals would slow the response. Site Health says when either has happened in the past week. While the policy is on, WordPress holds each page until it’s finished instead of sending it in pieces, and the page must be UTF-8.
+
 <a id="disable_ai_connectors"></a>
 
 ### AI Connectors

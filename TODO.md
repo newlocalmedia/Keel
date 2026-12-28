@@ -57,7 +57,7 @@ the tagged sources. See the
   Firefox and WebKit then passed in CI, and the manual VoiceOver, native Safari
   keyboard and WordPress.com checks passed on 2026-10-27. 0.9.0 was published on 2026-10-27
   (see the 0.9.0 section below).
-  The AX budget port is merged as commit `f628cb8`; #315 is closed. The development schema has 47
+  The AX budget port is merged as commit `f628cb8`; #315 is closed. The development schema has 48
   individually configurable settings. Extension policies and Admin List Tables default to Leave unchanged;
   Tidy includes date and time without a separate control. Saved Screen Options and
   per-item update choices are preserved. The WordPress.com settings-save confirmation
@@ -387,9 +387,17 @@ the WordPress.com settings-save confirmation below passed on 2026-10-27.
   - Add offer freshness, next scheduled core check and recent update failures.
   - Distinguish an unknown external scheduler from a broken WP-Cron configuration.
 
+## 0.13.0 — release prepared 2026-12-27
+
+- [ ] **Release 0.13.0** — adds Script Policy, an opt-in report-only
+  Content-Security-Policy for public pages (#439), and the new readme links and
+  sections (#434). Keel now has 48 defaults. Still to do: an independent review of
+  #439's kept-only-if-in-page step, merge, and tag with `bin/changeset tag --push`.
+  After it is live, update the default count in the pinned support-forum topic.
+
 ## 0.12.1 — release prepared 2026-12-08
 
-- [ ] **Release 0.12.1** — Tested up to WordPress 7.2, and the update-check disclosure
+- [x] **Release 0.12.1** — Tested up to WordPress 7.2, and the update-check disclosure
   covers 7.2 (#395). 0.12.0 was prepared but never tagged, so 0.12.1 is the first
   published release to carry the #428 Auto-hide change. Still to do: deliver the AX
   port in #429 so `bin/counterpart-sweep` is clear, merge, and tag with

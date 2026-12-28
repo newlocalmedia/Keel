@@ -35,7 +35,6 @@ function keel_defaults_register_autoload_test( $tests ) {
  * @return string|false Ownership token, or false when another worker owns it.
  */
 function keel_defaults_autoload_lock() {
-	global $wpdb;
 	$token = wp_generate_uuid4() . ':' . ( time() + 30 );
 	if ( keel_defaults_autoload_claim( $token ) ) {
 		return $token;

@@ -3,7 +3,7 @@
 Where Keel is going, and what has to be true before each step. Milestone-level; the
 task-level checklist is [TODO.md](TODO.md).
 
-**Current version: `0.12.1` (release prepared 2026-12-08)**. Keel was first published on wordpress.org as
+**Current version: `0.13.0` (release prepared 2026-12-27)**. Keel was first published on wordpress.org as
 `keel-defaults` on 2026-08-26. Requires WordPress 6.4+, PHP 8.1+, tested to 7.2.
 GPL-2.0-or-later.
 
@@ -143,7 +143,7 @@ hook names and multisite storage scopes. Those fixes are merged, not released.
   permission-denial responses to 403. The lab now signs in through `wp-login.php`
   instead of Studio auto-login and runs on every pull request in the
   `HTTP authorization lab` workflow.
-  The AX budget port is merged as commit `f628cb8`; #315 is closed. The development schema has 47
+  The AX budget port is merged as commit `f628cb8`; #315 is closed. The development schema has 48
   individually configurable settings. Extension policies and Admin List Tables default to Leave unchanged;
   Tidy includes date and time without a separate control. Saved Screen Options and
   per-item update choices are preserved. Continue dated field observation. The

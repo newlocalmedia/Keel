@@ -296,6 +296,14 @@ function keel_defaults_bootstrap() {
 		keel_defaults_add_policy_filter( 'wp_headers', 'keel_defaults_set_frame_option_header', 99 );
 	}
 
+	if ( '' !== keel_defaults_get( 'script_policy' ) && keel_defaults_key_supported( 'script_policy' ) ) {
+		// Just before core decides whether to buffer the page (priority 1000), once
+		// it is known whether this is a Customizer preview.
+		add_action( 'wp_before_include_template', 'keel_defaults_csp_register', 999 );
+
+		add_filter( 'site_status_tests', 'keel_defaults_csp_register_test' );
+	}
+
 	if ( keel_defaults_enabled( 'disable_ai_connectors' ) && keel_defaults_key_supported( 'disable_ai_connectors' ) ) {
 		// WordPress 7.0 gates AI provider connectors behind wp_supports_ai
 		// (default true). Returning false stops them registering.
@@ -403,10 +411,18 @@ function keel_defaults_bootstrap() {
 		// comment on a site that says comments are off.
 		keel_defaults_add_policy_filter( 'comments_pre_query', 'keel_defaults_empty_comment_queries', 10, 2 );
 
+		// Core's personal data exporter and eraser find comments with an
+		// untyped query, which the filter above answers empty. Let them through
+		// while they run, so privacy requests still cover stored comments.
+		add_filter( 'wp_privacy_personal_data_exporters', 'keel_defaults_privacy_comment_callbacks', PHP_INT_MAX );
+		add_filter( 'wp_privacy_personal_data_erasers', 'keel_defaults_privacy_comment_callbacks', PHP_INT_MAX );
+
 		// comments_pre_query only sees WP_Comment_Query. The REST single-item
 		// route reads the row directly through get_comment(), so it needs its own
 		// guard or /wp/v2/comments/123 answers on a site with comments off.
 		keel_defaults_add_policy_filter( 'get_comment', 'keel_defaults_hide_rest_comment', 10, 1 );
+		add_filter( 'rest_request_before_callbacks', 'keel_defaults_push_rest_route', 10, 3 );
+		add_filter( 'rest_request_after_callbacks', 'keel_defaults_pop_rest_route', 10, 1 );
 
 		// Take the comment blocks out of the inserter, so the editor stops
 		// offering blocks that can only render nothing.
@@ -718,6 +734,9 @@ function keel_defaults_bootstrap() {
 	add_action( 'activated_plugin', 'keel_defaults_forget_policy_divergences' );
 	add_action( 'deactivated_plugin', 'keel_defaults_forget_policy_divergences' );
 	add_action( 'update_option_' . KEEL_DEFAULTS_OPTION, 'keel_defaults_forget_policy_divergences' );
+	add_action( 'update_option_' . KEEL_DEFAULTS_OPTION, 'keel_defaults_csp_settings_changed', 10, 2 );
+	add_action( 'update_site_option_' . KEEL_DEFAULTS_NETWORK_OPTION, 'keel_defaults_csp_network_changed', 10, 3 );
+	add_action( 'add_site_option_' . KEEL_DEFAULTS_NETWORK_OPTION, 'keel_defaults_csp_network_changed', 10, 2 );
 
 	add_action( 'admin_notices', 'keel_defaults_render_conflicts_notice' );
 	add_action( 'admin_init', 'keel_defaults_handle_conflicts_dismissal' );

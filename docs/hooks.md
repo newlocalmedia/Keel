@@ -1,6 +1,6 @@
 # Hooks reference
 
-Every filter and action Keel offers, in one place. Keel has 33 filters and 2
+Every filter and action Keel offers, in one place. Keel has 35 filters and 2
 actions. Each one is listed with its arguments, its default, the setting that has
 to be on for it to run, and where it lives in the source.
 
@@ -32,6 +32,21 @@ on (`security_headers`, default on). `keel_x_frame_options` also needs
 
 The Customizer preview is always left alone, whatever these return, because core
 sets its own frame header there so the preview can load.
+
+## Script policy
+
+Runs only while **Script Policy** (`script_policy`) is on. Any saved value other than “Leave unchanged”, including an `enforce` saved by an earlier build, means Report only.
+
+| Hook | Type | Arguments and default | Source |
+| --- | --- | --- | --- |
+| `keel_csp_directives` | filter | `array $directives` = directive name => list of sources, for `script-src`, `worker-src`, `object-src`, and `base-uri`; `string $mode` = always `report` in this release. A source containing a space, comma, semicolon, or control character is dropped. This filter can also weaken or remove the policy, so add file paths rather than whole hosts. | `includes/csp.php` |
+
+```php
+add_filter( 'keel_csp_directives', function ( $directives ) {
+	$directives['script-src'][] = 'https://widgets.example.com/embed.js';
+	return $directives;
+} );
+```
 
 ## REST API
 
@@ -75,7 +90,8 @@ add_filter( 'keel_password_rescreen_skip_roles', fn() => array( 'subscriber' ) )
 
 | Hook | Type | Arguments and default | Runs while | Source |
 | --- | --- | --- | --- | --- |
-| `keel_allowed_comment_types` | filter | `string[] $types` = `array( 'note' )`. Comment types that keep working when comments are off. `note` keeps WordPress 6.9 editorial Notes working. Do not add `comment`. | **Comments** (`disable_comments`) | `includes/content.php` |
+| `keel_allowed_comment_types` | filter | `string[] $types` = `array( 'note' )`. Comment types that always keep working when comments are off, even if `keel_hidden_comment_types` names them. `note` keeps WordPress 6.9 editorial Notes working. Do not add `comment`. | **Comments** (`disable_comments`) | `includes/content.php` |
+| `keel_hidden_comment_types` | filter | `string[] $types` = `array( '', 'comment', 'pingback', 'trackback', 'review' )`. The visitor comment types that comments off hides from queries, the REST API and submission. Every other type (Note reactions, WooCommerce order notes, a plugin's own types) is left to its own permission checks. `review` is WooCommerce product reviews. | **Comments** (`disable_comments`) | `includes/content.php` |
 | `keel_comment_blocks` | filter | `string[] $blocks` = the core comment blocks. Removed from the inserter and from rendered output. | **Comments** | `includes/content.php` |
 | `keel_feed_author_name` | filter | `string $name` = "Site Contributor" (translated). Replaces author names in feeds only. Bylines on the site are untouched. | **Author Archives** (`disable_author_archives`) | `includes/content.php` |
 | `keel_keep_attachment_page` | filter | `bool $keep` = whether the theme ships `attachment.php` or `image.php`, `int $attachment_id`. Return `true` to keep the page, `false` to redirect anyway. | **Attachment Pages** (`redirect_attachment_pages`) | `includes/admin-ux.php` |

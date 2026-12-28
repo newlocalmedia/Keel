@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-The current version is `0.12.1`.
+The current version is `0.13.0`.
 Keel is published on wordpress.org as `keel-defaults`; install the published
 stable version from the plugin directory. GitHub releases remain available for
 anyone who prefers them. The rolling build of `main` on the `rolling-build`
@@ -36,8 +36,8 @@ A useful first report includes:
 - which Keel defaults were switched on, since almost everything here is a toggle
   and most of the code does not run unless something enabled it.
 
-That last point matters more for this plugin than for most. Keel ships 47
-independent defaults — 20 toggles on out of the box, 14 off and opt-in, and 13
+That last point matters more for this plugin than for most. Keel ships 48
+independent defaults — 20 toggles on out of the box, 14 off and opt-in, and 14
 settings that are not toggles at all — so "with default settings" and "with this
 default enabled" are very different reports. The ones most likely to matter here,
 including the REST gate and the Classic editor, are among the opt-in ones.

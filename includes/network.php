@@ -285,11 +285,10 @@ function keel_defaults_render_network_page() {
 		return;
 	}
 
-	$schema   = keel_defaults_schema();
-	$strings  = keel_defaults_strings();
-	$groups   = keel_defaults_group_labels();
-	$network  = keel_defaults_network_settings();
-	$sections = keel_defaults_section_labels();
+	$schema  = keel_defaults_schema();
+	$strings = keel_defaults_strings();
+	$groups  = keel_defaults_group_labels();
+	$network = keel_defaults_network_settings();
 	?>
 	<div class="wrap">
 		<h1><?php esc_html_e( 'Keel — network policy', 'keel-defaults' ); ?></h1>
