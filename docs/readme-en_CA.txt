@@ -234,7 +234,6 @@ Keel is free and will stay free. If it saves you an afternoon of securing a new 
 * Changed: the Script Policy setting no longer says it “blocks nothing yet.” It reports only, and whether Keel will ever offer a blocking mode is still to be decided.
 * Added: the readme says Keel Defaults is not affiliated with Keel Speed & Security or KeelLayer.
 * Fixed: on an installation with more than one network, deleting Keel now removes its network options from every network, not only the current one.
-* Fixed: with random post redirects off, Site Health no longer lists Jetpack for a callback that can only agree with Keel. If Jetpack changes that callback, or adds another one there, it is listed again.
 
 = 0.13.1 =
 * Documentation: since 0.13.0, taking `note` off the `keel_allowed_comment_types` filter no longer closes Notes, because that filter only keeps types open. To close Notes and their reactions while comments are off, add `note` and `reaction` to `keel_hidden_comment_types` and take `note` off `keel_allowed_comment_types`.
@@ -375,7 +374,7 @@ Entries for 0.6.3 and earlier are in `changelog.txt` in the plugin’s repositor
 == Upgrade Notice ==
 
 = 0.13.2 =
-Deleting Keel now cleans up every network on a multi-network installation, and Site Health no longer lists Jetpack for a harmless random-redirect callback. Saved settings carry over.
+Deleting Keel now cleans up every network on a multi-network installation. Saved settings carry over.
 
 = 0.13.1 =
 With the Front-End Admin Bar set to Auto-hide, a sticky header no longer leaves a blank strip above it while the toolbar is hidden. Saved settings carry over.

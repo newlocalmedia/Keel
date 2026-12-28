@@ -784,8 +784,7 @@ below is cleared. Disable Comments' column was re-measured at 2.9.0 with the sam
 result (finding E). The rest of this section is the original method note.
 
 **0.13.2 release preparation (2026-12-28):** the legacy Keel rows now carry the 0.13.2
-label. 0.13.2 changes multi-network cleanup on deletion, one Site Health conflict report,
-and wording. Neither Keel's row nor the competitor comparison has been re-measured for it.
+label. 0.13.2 changes multi-network cleanup on deletion, and wording. Neither Keel's row nor the competitor comparison has been re-measured for it.
 
 **0.13.1 release preparation (2026-12-28):** the legacy Keel rows now carry the 0.13.1
 label. 0.13.1 changes how Auto-hide treats a sticky header, and documentation. Neither
