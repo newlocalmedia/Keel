@@ -77,3 +77,11 @@ if ( $GLOBALS['multi'] ) {
 	check( ! isset( $GLOBALS['removed'][0] ) && ! isset( $GLOBALS['removed'][1] ), 'Missing main site never falls back to current site.' );
 }
 echo 'OK: fixed HIBP uninstall scopes' . ( $GLOBALS['multi'] ? ' (multisite)' : '' ) . ".\n";
+
+// `composer test` runs each file once with no arguments, so the single-site run
+// starts the multisite one. uninstall.php can only be loaded once per process.
+if ( ! $GLOBALS['multi'] ) {
+	// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.system_calls_passthru
+	passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __FILE__ ) . ' --multisite', $status );
+	exit( $status );
+}
