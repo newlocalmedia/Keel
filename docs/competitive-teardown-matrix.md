@@ -129,7 +129,7 @@ active:
 | Reactions left after a Note is deleted | 0 | ❌ 1, orphaned | ✅ 0 | ✅ 0 |
 | WooCommerce order notes, `wc_get_order_notes()` and `/wc/v3/orders/N/notes` | 2 / 2 | ❌ 0 / 0 | ✅ 2 / 2 | ✅ 2 / 2 |
 | Tools → Export Personal Data, stored comments | 1 | ❌ 0 | ✅ 1 | ✅ 1 |
-| Tools → Erase Personal Data | anonymised | ❌ reports done, row unchanged | ✅ anonymised | ✅ anonymised |
+| Tools → Erase Personal Data | anonymized | ❌ reports done, row unchanged | ✅ anonymized | ✅ anonymized |
 
 2.0.2 hides Notes outright, because it empties every comment query whatever
 the type. Trunk scopes its filters to real comment types and wraps the core
@@ -159,7 +159,7 @@ these rows:
 - **WooCommerce order notes** were empty in `wc_get_order_notes()` and the REST
   API.
 - **Privacy tools:** Export Personal Data left out stored comments, and Erase
-  Personal Data reported success without anonymising them.
+  Personal Data reported success without anonymizing them.
 
 Keel 0.13.0 fixes all three. Retested on a fresh install with the same probes
 after it shipped, every Notes, reaction, order-note and privacy row passes, and
