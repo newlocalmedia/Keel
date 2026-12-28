@@ -461,7 +461,7 @@ This setting works on top of a choice each user makes for themselves. Every prof
 
 If Auto-hide seems to do nothing, check your own profile under Users → Profile first. Keel’s settings screen warns you when Auto-hide is chosen and your profile hides the toolbar.
 
-Auto-hide keeps the space WordPress reserves above the page for the toolbar. At the top of the page the toolbar fills it; once you scroll down, that space has scrolled away with the page, so the page never jumps and no blank strip shows, whatever order a caching or optimization plugin prints the CSS in.
+Auto-hide keeps the space WordPress reserves above the page for the toolbar. At the top of the page the toolbar fills it; once you scroll down, that space has scrolled away with the page, so the page never jumps and no blank strip shows, whatever order a caching or optimization plugin prints the CSS in. A sticky header moves up to the top of the window while the toolbar is hidden, and back down when it returns, as long as the theme positions it with WordPress’s own `--wp-admin--admin-bar--height` value, as block themes’ sticky blocks do.
 
 The top-of-page reveal is what keeps the toolbar reachable in browser full screen. With Chrome’s “Always Show Toolbar in Full Screen” turned off, moving the pointer to the top edge brings down Chrome’s own toolbar over the page, so Keel brings its toolbar down as the pointer approaches the top, before it reaches the edge. Scrolling to the top or pressing Tab works too.
 

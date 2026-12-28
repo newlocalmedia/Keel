@@ -1493,8 +1493,9 @@ function keel_defaults_environment_css() {
  * bar; focus-within keeps it reachable by keyboard. While the page is scrolled
  * to the top the bar shows as usual, in the space WordPress reserves for it.
  * Scrolled down, the bar slides fully off screen, and that space has scrolled
- * away with the page, so no blank strip shows. An invisible 5px strip along the
- * top edge of the viewport is the hover target that brings it back.
+ * away with the page, so no blank strip shows. A sticky header that leaves room
+ * for the bar gets that room back too. An invisible 5px strip along the top edge
+ * of the viewport is the hover target that brings the bar back.
  *
  * The page-top reveal is what makes the bar reachable in browser full screen.
  * There, the viewport's top edge is also the screen's, and Chrome with its
@@ -1580,6 +1581,39 @@ function keel_defaults_auto_hide_admin_bar_css() {
 				transition-delay: 250ms;
 			}
 			html #wpadminbar:focus-within {
+				transition-delay: 0s;
+			}
+			/*
+			 * A sticky header parks itself below the bar by reading the height core
+			 * publishes in --wp-admin--admin-bar--height, so while the bar is hidden
+			 * that height has to be 0 or a blank strip shows above the header. It is
+			 * only ever overridden, never restated: when the bar comes back, core's
+			 * own value (32px, or 46px on narrow windows) applies again.
+			 */
+			html:not(.keel-page-top):not(.keel-bar-near):not(:has(#wpadminbar:hover, #wpadminbar:focus-within)) {
+				--wp-admin--admin-bar--height: 0px;
+			}
+			/*
+			 * Registering the height as a length lets it animate, so the header and
+			 * the bar move together. The delays match the bar's own. :where() keeps
+			 * these at zero specificity: a theme's transition on the root element
+			 * wins, and the height then changes at once instead.
+			 */
+			@property --wp-admin--admin-bar--height {
+				syntax: "<length>";
+				inherits: true;
+				initial-value: 0px;
+			}
+			:where(html) {
+				transition: --wp-admin--admin-bar--height 160ms ease-in-out 600ms;
+			}
+			:where(html:has(#wpadminbar:hover)) {
+				transition-delay: 250ms;
+			}
+			:where(html.keel-bar-near) {
+				transition-delay: 120ms;
+			}
+			:where(html.keel-page-top, html:has(#wpadminbar:focus-within)) {
 				transition-delay: 0s;
 			}
 		}

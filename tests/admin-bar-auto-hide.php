@@ -71,6 +71,11 @@ keel_assert( false !== strpos( $js, '(hover: hover) and (pointer: fine)' ), 'Onl
 keel_assert( 1 === preg_match( '/html\.keel-bar-near #wpadminbar \{ top: 0 !important; transition-delay: \d+ms; \}/', $flat ), 'Approaching the top reveals the bar after a short dwell.' );
 keel_assert( strpos( $flat, 'html.keel-bar-near #wpadminbar' ) > strpos( $flat, 'html:not(.keel-page-top) #wpadminbar {' ), 'The approach rule comes after the hide rule it must beat at equal specificity.' );
 
+// A sticky header reads the bar's height from core's variable, so it must be 0 exactly while the bar is hidden.
+keel_assert( false !== strpos( $flat, 'html:not(.keel-page-top):not(.keel-bar-near):not(:has(#wpadminbar:hover, #wpadminbar:focus-within)) { --wp-admin--admin-bar--height: 0px; }' ), 'While the bar is hidden, its published height is 0, so a sticky header leaves no gap.' );
+keel_assert( 1 === preg_match_all( '/--wp-admin--admin-bar--height: \d/', $flat ), 'The height is only zeroed, never restated, so core supplies it whenever the bar shows.' );
+keel_assert( 1 === preg_match( '/:where\(html\) \{ transition: --wp-admin--admin-bar--height 160ms ease-in-out 600ms; \}/', $flat ), 'The height changes on the same timing as the bar, at zero specificity.' );
+
 $GLOBALS['keel_is_admin'] = true;
 keel_assert( '' === keel_defaults_auto_hide_admin_bar_css(), 'Nothing is emitted in wp-admin.' );
 $GLOBALS['keel_is_admin']          = false;
