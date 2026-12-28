@@ -6,11 +6,13 @@ $GLOBALS['blog']    = 1;
 $GLOBALS['stack']   = array();
 $GLOBALS['removed'] = array();
 $GLOBALS['pages']   = array();
+$GLOBALS['network'] = array();
 function is_multisite() { return $GLOBALS['multi']; }
 function delete_option( $key ) { $GLOBALS['removed'][ $GLOBALS['blog'] ][] = $key; }
 function delete_transient( $key ) {}
 function delete_site_transient( $key ) {}
-function delete_site_option( $key ) {}
+function delete_site_option( $key ) { $GLOBALS['network'][1][] = $key; }
+function delete_network_option( $id, $key ) { $GLOBALS['network'][ $id ][] = $key; }
 function get_option( $key ) { return false; }
 function wp_clear_scheduled_hook( $hook ) {}
 function delete_metadata( ...$args ) {}
@@ -55,6 +57,23 @@ check( 1 === $GLOBALS['blog'] && empty( $GLOBALS['stack'] ), 'Blog context resto
 if ( $GLOBALS['multi'] ) {
 	check( 2 === count( $GLOBALS['pages'] ) && 200 === $GLOBALS['pages'][0]['number'] && 200 === $GLOBALS['pages'][1]['offset'], 'Network traversal is paged.' );
 	check( ! isset( $GLOBALS['removed'][1201] ) && ! isset( $GLOBALS['removed'][1203] ), 'Missing or foreign main sites are never cleaned as an owning scope.' );
+	// Network options and site transients live in sitemeta, keyed by network. A
+	// network whose main site is missing or foreign (201, 203, 204) has them too.
+	foreach ( range( 1, 204 ) as $id ) {
+		foreach ( array(
+			'keel_network_settings',
+			'keel_identity_exposure_gen',
+			'keel_public_names_run',
+			'keel_login_dummy_hash',
+			'keel_csp_network_changed',
+			'_site_transient_keel_stable_check',
+			'_site_transient_timeout_keel_stable_check',
+			'_site_transient_keel_stable_check_failed',
+			'_site_transient_timeout_keel_stable_check_failed',
+		) as $key ) {
+			check( in_array( $key, $GLOBALS['network'][ $id ] ?? array(), true ), $key . ' is removed from network ' . $id . '.' );
+		}
+	}
 	check( ! isset( $GLOBALS['removed'][0] ) && ! isset( $GLOBALS['removed'][1] ), 'Missing main site never falls back to current site.' );
 }
 echo 'OK: fixed HIBP uninstall scopes' . ( $GLOBALS['multi'] ? ' (multisite)' : '' ) . ".\n";

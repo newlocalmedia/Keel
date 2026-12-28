@@ -461,8 +461,8 @@ $GLOBALS['keel_site_options'][ KEEL_DEFAULTS_NETWORK_OPTION ] = $saved_network;
  */
 $uninstall = file_get_contents( dirname( __DIR__ ) . '/uninstall.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 keel_assert(
-	false !== strpos( $uninstall, "delete_site_option( 'keel_network_settings' )" ),
-	'uninstall.php deletes the network option.'
+	false !== strpos( $uninstall, "'keel_network_settings'," ) && false !== strpos( $uninstall, 'delete_network_option( (int) $keel_network_id, $keel_network_key )' ),
+	'uninstall.php deletes the network option, on every network.'
 );
 
 /*
