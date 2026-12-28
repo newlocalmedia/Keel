@@ -746,9 +746,11 @@ foreach ( array( 'admin', '' ) as $who ) {
 }
 
 // Write paths with a variant type. Nothing may be stored.
-foreach ( array( 'Comment', 'COMMENT', 'Pingback', 'TRACKBACK', 'comment ', 'pingback ' ) as $t ) {
+// Each marker carries an index: MySQL collations would match a marker that
+// differs only in case, and count one write twice.
+foreach ( array( 'Comment', 'COMMENT', 'Pingback', 'TRACKBACK', 'comment ', 'pingback ' ) as $i => $t ) {
 	lab_user( '' );
-	$m   = "$lab_run-CASEWRITE-" . str_replace( ' ', '_', $t );
+	$m   = "$lab_run-CASEWRITE-$i";
 	$res = lab_guard(
 		static fn() => wp_new_comment(
 			array(
@@ -766,11 +768,11 @@ foreach ( array( 'Comment', 'COMMENT', 'Pingback', 'TRACKBACK', 'comment ', 'pin
 	lab_set( 'case.write_new_comment.' . str_replace( ' ', '_', $t ), array( is_wp_error( $res ) ? 'error:' . $res->get_error_code() : ( $res ? 'stored' : 'false' ), lab_landed( $m ) ) );
 }
 lab_user( 'admin' );
-foreach ( array( 'Comment', 'COMMENT ' ) as $t ) {
-	$m = "$lab_run-CASEREST-" . str_replace( ' ', '_', $t );
+foreach ( array( 'Comment', 'COMMENT ' ) as $i => $t ) {
+	$m = "$lab_run-CASEREST-$i";
 	$r = lab_rest( 'POST', '/wp/v2/comments', array( 'post' => $pub_id, 'content' => $m, 'type' => $t ) );
 	lab_set( 'case.write_rest_admin.' . str_replace( ' ', '_', $t ), array( $r['status'], lab_landed( $m ) ) );
-	$m = "$lab_run-CASEROUTE-" . str_replace( ' ', '_', $t );
+	$m = "$lab_run-CASEROUTE-$i";
 	$r = lab_rest( 'POST', '/wp/v2/COMMENTS', array( 'post' => $pub_id, 'content' => $m ) );
 	lab_set( 'case.write_rest_route_admin.' . str_replace( ' ', '_', $t ), array( $r['status'], lab_landed( $m ) ) );
 }
