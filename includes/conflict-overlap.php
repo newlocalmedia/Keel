@@ -177,6 +177,26 @@ function keel_defaults_hook_setting_names( array $hooks ) {
 }
 
 /**
+ * Other plugins' callbacks that can only agree with Keel.
+ *
+ * Each one narrows the value it is handed and can never undo Keel's answer,
+ * whatever order the callbacks run in, so reporting it would send somebody to
+ * investigate a plugin that works alongside this one. Named by hook and exact
+ * function, not by plugin: anything else the plugin registers is still reported.
+ *
+ * Add an entry only after reading the callback's source.
+ *
+ * @return array<string, list<string>> Hook => function names.
+ */
+function keel_defaults_agreeing_callbacks() {
+	return array(
+		// Jetpack 16.5: `return $enabled && apply_filters( … )`. Keel answers
+		// this hook only with false, and false stays false.
+		'wp_enable_random_content_redirect' => array( 'jetpack_random_redirect_core_compat' ),
+	);
+}
+
+/**
  * Other plugins competing for the policies Keel sets.
  *
  * Only structural overlaps on authoritative hooks are returned. No registered
@@ -219,6 +239,7 @@ function keel_defaults_policy_overlap_report( $refresh = false ) {
 	$mine   = keel_defaults_registered_policy_hooks();
 	$hooks  = keel_defaults_policy_hooks();
 	$own    = keel_defaults_own_plugin_dir();
+	$agrees = keel_defaults_agreeing_callbacks();
 
 	// A post-type-specific revision filter runs after the general filter and can
 	// override it. Discover every live one rather than naming only posts/pages.
@@ -253,6 +274,9 @@ function keel_defaults_policy_overlap_report( $refresh = false ) {
 		foreach ( $wp_filter[ $hook ]->callbacks as $priority => $callbacks ) {
 			foreach ( $callbacks as $registered ) {
 				if ( empty( $registered['function'] ) ) {
+					continue;
+				}
+				if ( isset( $agrees[ $hook ] ) && in_array( $registered['function'], $agrees[ $hook ], true ) ) {
 					continue;
 				}
 				$id        = keel_defaults_callable_id( $registered['function'] );
