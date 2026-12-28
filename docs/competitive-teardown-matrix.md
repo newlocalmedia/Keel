@@ -26,6 +26,171 @@ survive being checked by the people whose plugins they are about.
 
 ---
 
+## The 2026-12-28 Turn Comments Off pass
+
+[Turn Comments Off](https://wordpress.org/plugins/turn-comments-off/) by Happy
+Prime is a single-purpose plugin with no settings: activate it and comments are
+off. This pass measures it against the same comment probes as the rest of this
+document. Comparing its code with Keel's, line by line, is also what led to the
+Keel bugs listed at the end of this section.
+
+Two versions are measured side by side, because the plugin's GitHub trunk has
+moved a long way past its last release:
+
+| Label | What it is | Released? |
+|---|---|---|
+| **TCO 2.0.2** | the wordpress.org zip (identical to GitHub tag `2.0.2`) | Yes, 2026-05-27. 1,000+ active installs on the day of the run. |
+| **TCO trunk** | GitHub `trunk` at `279ad73` (2026-12-04), which includes [pull request 62](https://github.com/happyprime/turn-comments-off/pull/62) and the rest of the 49 commits after `2.0.2` | **No.** The header and `Stable tag` still say 2.0.2, there is no tag after `2.0.2`, and wordpress.org still serves 2.0.2. |
+| **Keel 0.12.1** | the current release, tag `v0.12.1` (`4bd3c20`) | Yes |
+
+### Method
+
+- **Lab:** a throwaway WordPress **7.2** install from wordpress.org/latest.zip,
+  SQLite via `sqlite-database-integration` 3.2.1, PHP 8.3.6, `php -S` with the
+  router from `tests/integration/README.md`, Twenty Twenty-Five, pretty
+  permalinks, core's seeded comment on post 1, pings open on post 1,
+  `DISABLE_WP_CRON`, and the `lab-mail-delivered.php` and
+  `lab-pingback-source.php` mu-plugins. One fresh install per column, so nothing
+  carries over between plugins. WooCommerce 11.4.1 (HPOS) was installed on each
+  site and activated only for the Notes and order-notes rows.
+- **Keel's configuration.** `probe-configs/keel.php` (comments off, REST closed)
+  for the teardown rows, as everywhere else in this document. For the write-path,
+  side-door and Notes rows, `probe-configs-comment-paths/keel.php`, which leaves
+  REST and XML-RPC open. Turn Comments Off has no REST or XML-RPC settings, so
+  this is the like-for-like comparison: each request reaches the comment guard
+  instead of being refused earlier by a different Keel setting.
+- **Harnesses:** `probe-teardown.sh`, `probe-comment-paths.sh` and
+  `probe-conflict.sh` from `tests/integration/`, unchanged, except that the
+  conflict probe was run from a local copy that leaves the SQLite plugin active
+  (deactivating it removes `db.php`). The side-door, privacy, block and Notes rows
+  came from throwaway lab scripts kept with the raw output outside this
+  repository.
+- **Not tested:** MySQL or MariaDB (the case-folding row below is SQLite's MySQL
+  emulation; MySQL's default `_ci` collations compare the same way, but that was
+  not measured), multisite and network activation, classic themes, PHP versions
+  other than 8.3, the block editor UI itself (Notes were driven through the same
+  REST calls the editor makes), and Turn Comments Off's JavaScript block removal.
+
+### What it closes
+
+| | stock | TCO 2.0.2 | TCO trunk | **Keel 0.12.1** |
+|---|---|---|---|---|
+| `comments_open()` / `pings_open()` false | ❌ | ✅ | ✅ | ✅ |
+| `wp-comments-post.php` | 302, lands | ✅ 403 | ✅ 403 | ✅ 403 |
+| `POST /wp/v2/comments` as an administrator | 201, lands | ✅ 403 | ✅ 404 | ✅ 403 |
+| XML-RPC `wp.newComment` as an administrator | lands | ✅ fault 403 | ✅ fault 403 | ✅ fault 403 |
+| Real pingback from a linking page | lands | ✅ refused | ✅ refused | ✅ refused |
+| `get_comments()` / `wp_count_comments()` | 1 / 1 | ✅ 0 / 0 | ✅ 0 / 0 | ✅ 0 / 0 |
+| `get_default_comment_status()`, post-type support | open, yes | ✅ closed, removed | ✅ closed, removed | ✅ closed, removed |
+| `X-Pingback` header | sent | ✅ gone | ✅ gone | ✅ gone |
+| Comment form / Comments block in the block theme | 7 / 6 | ✅ 0 / ⚠️ 1 | ✅ 0 / 0 | ✅ 0 / 0 |
+| `core/latest-comments`, `post-comments-count`, `post-comments-link` left in content | render comments | ✅ empty | ✅ empty | ✅ empty (count block prints "0") |
+| Anonymous `GET /wp/v2/comments` (list) | 200, 1 comment | ✅ 200, empty | ✅ 404 | ✅ 401 with REST closed; 200, empty with REST open |
+| Anonymous `GET /wp/v2/comments/1` | 200, the comment | ❌ **200, the comment** | ✅ 404 | ✅ 401 with REST closed; 404 with REST open |
+| Comment feeds: `/comments/feed/`, `/atom/`, `?feed=comments-rss2`, `/hello-world/feed/`, `?feed=rss2&withcomments=1`, `?cat=1&feed=rss2&withcomments=1` | 200, comment text | ❌ **200, comment text** on all six | ✅ 410 on all six | ✅ 404 on all six |
+| Comments and Edit Comment screens, by URL | 200 | ⚠️ 500 / 200 with the comment | ✅ 403 / 403 | ❌ **200 / 200 with the comment** (menu item removed only) |
+| Settings → Discussion | 200 | 500 (blocked) | 200, comment rows hidden, note settings kept | 200 |
+| Classic Recent Comments widget | registered | registered | ✅ unregistered | registered (shows nothing, since queries are empty) |
+
+### The side doors
+
+These are the rows where a request still reached a stored comment. Each was
+repeated on the stock install first, to show that the probe reaches the comment
+when nothing is in the way.
+
+| | stock | TCO 2.0.2 | TCO trunk | **Keel 0.12.1** |
+|---|---|---|---|---|
+| Anonymous `GET /wp-json/wp/v2/COMMENTS/1` (and `?rest_route=/wp/v2/Comments/1`) | 200, the comment | ❌ 200, the comment | ❌ **200, the comment** | ✅ 404 |
+| `get_comments( array( 'type' => 'Comment' ) )` | 1 | ✅ 0 | ❌ **1** | ✅ 0 |
+| `admin-ajax.php?action=replyto-comment` as an administrator | lands | ❌ **lands** | ❌ **lands** | ✅ refused, "Comments are closed on this site." |
+| XML-RPC `wp.getComment` with an administrator's password | the comment | the comment | the comment | the comment with remote publishing allowed; method removed in Keel's default XML-RPC lockdown |
+| A later `comments_open` filter reopens comments (`probe-conflict.sh`, both reopener fixtures) | — | form 0, **comment lands** | form 0, **comment lands** | form 0, **comment lands** (measured 2026-10-24, finding D) |
+
+**The upper-case REST route.** WordPress matches REST routes without regard to
+case (`WP_REST_Server::match_request_to_handler()` uses the `i` flag), so
+`/wp/v2/COMMENTS/1` is served by the comments controller. Trunk decides whether
+to block a request with a case-sensitive `#^/wp/v2/comments(/|$)#` test on the
+route as typed, and lets the upper-case spelling through. The single-comment
+read never runs a `WP_Comment_Query`, so nothing else stops it. What leaks is
+any approved comment on a public post, by ID: author name, author URL, avatar
+and content. Writes through the same spelling are still refused, with
+`rest_comment_closed`, because core checks `comments_open()`. The list route in
+upper case answers 200 with an empty array, because the query filter still
+applies there.
+
+**Case folding in the type filter.** Trunk lets a query through when every type
+it names is outside `comment`, `pings`, `pingback`, `trackback`. `Comment` is
+outside that list, but the database compares types case-insensitively, so the
+query returns ordinary comments. This needs PHP code on the site, not a
+visitor: the REST controller lower-cases its `type` parameter first, so
+`?type=COMMENT` is blocked.
+
+**`replyto-comment`.** The admin Reply link, and any request that copies it,
+stores the comment because `wp_ajax_replyto_comment()` doesn't ask
+`comments_open()`. Only a user who can edit the post gets this far, and the
+stored comment is hidden from every query afterwards, so the harm is a row in
+the database that the site's owner believes cannot exist. Keel refuses it in
+`pre_comment_approved`.
+
+**The reopener.** Neither version guards the write path once another plugin's
+`comments_open` filter answers true later. Keel loses the same fight (finding D),
+but tells the administrator in Site Health. Turn Comments Off has no
+diagnostics, so nothing tells the administrator.
+
+### Notes, reactions and data that lives in the comments table
+
+Driven through the same REST calls the block editor makes, with WooCommerce
+active:
+
+| | stock | TCO 2.0.2 | TCO trunk | **Keel 0.12.1** |
+|---|---|---|---|---|
+| Create a Note | 201 | 201 | 201 | 201 |
+| Editor's Notes list | 1 note | ❌ **0 notes** | ✅ 1 note | ✅ 1 note |
+| Add a reaction (WordPress 7.2) | 201 | 201 | 201 | ❌ **PHP fatal**, row still saved |
+| List who reacted | 2 | ❌ 0 | ✅ 2 | ❌ 0 |
+| Remove your own reaction | 200 | 200 | 200 | ❌ 404 |
+| Reactions left after a Note is deleted | 0 | ❌ 1, orphaned | ✅ 0 | ❌ 2, orphaned |
+| WooCommerce order notes, `wc_get_order_notes()` and `/wc/v3/orders/N/notes` | 2 / 2 | ❌ 0 / 0 | ✅ 2 / 2 | ❌ **0 / 0** |
+| Tools → Export Personal Data, stored comments | 1 | ❌ 0 | ✅ 1 | ❌ **0** |
+| Tools → Erase Personal Data | anonymised | ❌ reports done, row unchanged | ✅ anonymised | ❌ **reports done, row unchanged** |
+
+2.0.2 hides Notes outright, because it empties every comment query whatever
+the type. Trunk scopes its filters to real comment types and wraps the core
+privacy exporter and eraser so they can read stored comments, and every row in
+this table passes for it.
+
+### Did Happy Prime know about the side doors?
+
+Mostly, yes. Their trunk fixes everything 2.0.2 leaves open in the first two
+tables: comment feeds, the single-comment REST route, the leftover Comments
+block markup, Notes, reactions, order notes and the privacy tools. Their
+commits found and fixed the reaction, order-note and privacy bugs before Keel
+did. What trunk doesn't cover is in "The side doors": the upper-case REST route,
+case folding in the type filter, and the admin-ajax reply. None of those fixes
+is on wordpress.org yet. A site running the released plugin today has every
+❌ in the 2.0.2 column.
+
+### What this pass found in Keel
+
+Keel 0.12.1, the current release, fails these rows, and they stay open until a
+fix ships:
+
+- **Note reactions:** adding one is a PHP fatal (the row is still saved), who
+  reacted can't be listed, removing your own reaction answers 404, and deleting
+  a Note leaves its reactions orphaned.
+- **WooCommerce order notes** are empty in `wc_get_order_notes()` and the REST
+  API.
+- **Privacy tools:** Export Personal Data leaves out stored comments, and Erase
+  Personal Data reports success without anonymising them.
+- **The Comments and Edit Comment screens** are still reachable by URL and show
+  stored comments. Keel removes the menu item only.
+
+Keel holds on the three side doors that Turn Comments Off trunk leaves open:
+the upper-case route answers 404, a `Comment`-typed query returns nothing, and
+the admin-ajax reply is refused.
+
+---
+
 ## The 2026-10-24 re-measurement
 
 This pass did three things: re-ran Keel against every teardown probe (clearing the
@@ -1381,6 +1546,8 @@ Legend: ✅ correct · ⚠️ partial / caveat · ❌ open or broken · — not 
 | Comments route reachable by admins | ❌ 403 | ✅ | ✅ | ✅ | ✅ | ✅ | ❌ 403 | ✅ | ⚠️ 404 (route unregistered) | ✅ |
 
 ### Comment teardown
+
+Turn Comments Off was measured later, on WordPress 7.2; its 2.0.2 and unreleased trunk columns are in "The 2026-12-28 Turn Comments Off pass" near the top of this document.
 
 | | Disable Comments | …RB | Simply DC | Disable Blog | ASE | **Keel** |
 |---|---|---|---|---|---|---|
