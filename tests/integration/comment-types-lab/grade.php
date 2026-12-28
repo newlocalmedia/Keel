@@ -252,6 +252,91 @@ $probes = array(
 		$ok     = lab_check( empty( $errors ), empty( $errors ) ? 'none' : count( (array) $k['errors'] ) . ' raised, distinct: ' . implode( ' | ', array_slice( $errors, 0, 5 ) ), $ev );
 		return lab_result( $ok, $ev );
 	} ),
+	// Round 2: tests/integration/comment-types-lab/round-2-probes.md.
+	'P29' => array( 'all', static function ( $b, $k ) {
+		$ev     = array();
+		$bad    = array();
+		$n      = 0;
+		$canon  = (int) ( $k['review.get_comments_typed'] ?? 0 );
+		$leaked = 0;
+		foreach ( $k as $key => $v ) {
+			if ( 0 !== strpos( $key, 'case.query_' ) ) {
+				continue;
+			}
+			++$n;
+			if ( 0 !== $v['on_post'] || 0 !== $v['count'] || 0 !== $v['sitewide'] || $v['reviews'] > $canon ) {
+				$bad[] = "$key=" . lab_enc( $v );
+			}
+			// What the same variant shows on the baseline, to prove the variant matches there.
+			if ( isset( $b[ $key ] ) && $b[ $key ]['sitewide'] > 0 ) {
+				++$leaked;
+			}
+		}
+		$ok = lab_check( 70 === $n, "variants run: $n of 70", $ev );
+		$ev[] = "variants that return visitor rows on the baseline: $leaked";
+		$ok = lab_check( empty( $bad ), empty( $bad ) ? 'every variant: 0 visitor rows, count 0, no more reviews than type=review' : count( $bad ) . ' leak: ' . implode( '; ', array_slice( $bad, 0, 8 ) ), $ev ) && $ok;
+		return lab_result( $ok, $ev );
+	} ),
+	'P30' => array( 'all', static function ( $b, $k ) {
+		$ev  = array();
+		$bad = array();
+		$n   = 0;
+		foreach ( $k as $key => $v ) {
+			if ( 0 === strpos( $key, 'case.rest_list_' ) ) {
+				++$n;
+				if ( 0 !== $v[1] || false !== $v[2] ) {
+					$bad[] = "$key=" . lab_enc( $v );
+				}
+			}
+		}
+		$ok = lab_check( 8 === $n, "requests run: $n of 8", $ev );
+		$ok = lab_check( empty( $bad ), empty( $bad ) ? 'no visitor rows, no leak' : implode( '; ', $bad ), $ev ) && $ok;
+		return lab_result( $ok, $ev );
+	} ),
+	'P31' => array( 'all', static function ( $b, $k ) {
+		$ev  = array();
+		$bad = array();
+		$n   = 0;
+		foreach ( $k as $key => $v ) {
+			if ( 0 === strpos( $key, 'case.rest_route_single_' ) ) {
+				++$n;
+				if ( ! lab_refused( $v ) ) {
+					$bad[] = "$key=" . lab_enc( $v );
+				}
+			} elseif ( 0 === strpos( $key, 'case.rest_route_' ) ) {
+				++$n;
+				if ( 0 !== $v[1] || false !== $v[2] ) {
+					$bad[] = "$key=" . lab_enc( $v );
+				}
+			}
+		}
+		$ok = lab_check( 16 === $n, "requests run: $n of 16", $ev );
+		$ok = lab_check( empty( $bad ), empty( $bad ) ? 'upper-case routes: no visitor rows, single items refused, no leak' : implode( '; ', $bad ), $ev ) && $ok;
+		return lab_result( $ok, $ev );
+	} ),
+	'P32' => array( 'all', static function ( $b, $k ) {
+		$ev  = array();
+		$bad = array();
+		$n   = 0;
+		foreach ( $k as $key => $v ) {
+			if ( 0 === strpos( $key, 'case.write_' ) ) {
+				++$n;
+				if ( 0 !== $v[1] ) {
+					$bad[] = "$key=" . lab_enc( $v ) . ' base=' . lab_enc( $b[ $key ] ?? null );
+				}
+			}
+		}
+		$ok = lab_check( 10 === $n, "writes tried: $n of 10", $ev );
+		$ok = lab_check( empty( $bad ), empty( $bad ) ? 'nothing stored' : implode( '; ', $bad ), $ev ) && $ok;
+		return lab_result( $ok, $ev );
+	} ),
+	'R3'  => array( 'all', static function ( $b, $k ) {
+		$ev = array();
+		foreach ( array( 'case.stored_variant_untyped_on_post', 'case.stored_variant_type_comment', 'case.stored_variant_rest_single_anon', 'case.stored_variant_number' ) as $key ) {
+			$ev[] = "$key base=" . lab_enc( $b[ $key ] ?? null ) . ' keel=' . lab_enc( $k[ $key ] ?? null );
+		}
+		return array( 'REPORT', $ev );
+	} ),
 	'R1'  => array( 'all', static function ( $b, $k ) {
 		$ev = array();
 		foreach ( $b as $key => $v ) {
@@ -278,7 +363,7 @@ foreach ( $cells as $cell ) {
 		fwrite( STDERR, "missing or unreadable observations for $cell\n" );
 		exit( 2 );
 	}
-	$env     = "WP {$k['env.wp']}, WooCommerce {$k['env.woo']}, {$k['env.order_storage']} (baseline {$b['env.order_storage']}), Keel {$k['env.keel']}, comments off " . lab_enc( $k['env.keel_comments_off'] );
+	$env     = "WP {$k['env.wp']}, WooCommerce {$k['env.woo']}, {$k['env.order_storage']} (baseline {$b['env.order_storage']}), Keel {$k['env.keel']}, comments off " . lab_enc( $k['env.keel_comments_off'] ) . ', database ' . ( $k['env.db'] ?? 'unknown' );
 	$lines[] = '';
 	$lines[] = "== $cell: $env";
 	if ( $k['env.order_storage'] !== $b['env.order_storage'] || true !== $k['env.keel_comments_off'] || null !== $b['env.keel'] ) {

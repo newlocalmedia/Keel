@@ -686,6 +686,117 @@ $res   = lab_guard( static fn() => $xs->wp_newComment( array( 1, 'admin', 'pw', 
 lab_set( 'visitor.write_xmlrpc_admin', array( lab_outcome( $res ), lab_landed( $m ) ) );
 
 /* ------------------------------------------------------------------ *
+ * Round 2: case and space variants of the visitor types
+ * (tests/integration/comment-types-lab/round-2-probes.md)
+ * ------------------------------------------------------------------ */
+
+$review_ids = isset( $rev_id ) ? array( (int) $rev_id ) : array();
+$case_types = array( 'Comment', 'COMMENT', 'Pingback', 'PINGBACK', 'TrackBack', 'TRACKBACK', 'comment ', 'pingback ', 'trackback  ', 'Comments', 'PINGS', 'ALL', 'Review', 'REVIEW ', 'cömment', 'Pingbäck' );
+$case_q     = array();
+foreach ( $case_types as $t ) {
+	$case_q[ 'type=' . str_replace( ' ', '_', $t ) ]             = array( 'type' => $t );
+	$case_q[ 'type__in=' . str_replace( ' ', '_', $t ) . ',note' ] = array( 'type__in' => array( $t, 'note' ) );
+}
+$case_q['type=array(PINGBACK,reaction)']       = array( 'type' => array( 'PINGBACK', 'reaction' ) );
+$case_q['type__in=Comment,order_note']         = array( 'type__in' => array( 'Comment', 'order_note' ) );
+$case_q['type=note+type__in=COMMENT']          = array( 'type' => 'note', 'type__in' => array( 'COMMENT' ) );
+
+foreach ( array( 'admin', '' ) as $who ) {
+	lab_user( $who );
+	$label = '' === $who ? 'anon' : 'admin';
+	foreach ( $case_q as $name => $args ) {
+		$on_post = get_comments( array_merge( $args, array( 'post_id' => $pub_id, 'status' => 'all' ) ) );
+		$count   = get_comments( array_merge( $args, array( 'post_id' => $pub_id, 'status' => 'all', 'count' => true ) ) );
+		$all     = get_comments( array_merge( $args, array( 'number' => 1000, 'status' => 'all' ) ) );
+		$seen    = 0;
+		$revs    = 0;
+		if ( is_array( $all ) ) {
+			foreach ( $all as $c ) {
+				if ( in_array( (int) $c->comment_ID, $visitor_ids, true ) ) {
+					++$seen;
+				}
+				if ( in_array( (int) $c->comment_ID, $review_ids, true ) ) {
+					++$revs;
+				}
+			}
+		}
+		lab_set(
+			"case.query_{$label}.$name",
+			array(
+				'on_post'  => is_array( $on_post ) ? count( $on_post ) : $on_post,
+				'count'    => is_numeric( $count ) ? (int) $count : $count,
+				'sitewide' => $seen,
+				'reviews'  => $revs,
+			)
+		);
+	}
+
+	foreach ( array( 'Comment', 'PINGBACK', 'TrackBack', 'comment ' ) as $t ) {
+		$r = lab_rest( 'GET', '/wp/v2/comments', array( 'type' => $t, 'per_page' => 100 ) );
+		lab_set( "case.rest_list_{$label}.type=" . str_replace( ' ', '_', $t ), array( $r['status'], count( array_intersect( lab_ids( $r ), $visitor_ids ) ), lab_leaks( $r, $vmarkers ) ) );
+	}
+	foreach ( array( '/wp/v2/COMMENTS', '/WP/V2/Comments' ) as $route ) {
+		$r = lab_rest( 'GET', $route, array( 'per_page' => 100 ) );
+		lab_set( "case.rest_route_{$label}.$route", array( $r['status'], count( array_intersect( lab_ids( $r ), $visitor_ids ) ), lab_leaks( $r, $vmarkers ) ) );
+		foreach ( $visitor as $vt => $cid ) {
+			$r = lab_rest( 'GET', "$route/$cid" );
+			lab_set( "case.rest_route_single_{$label}.$route/$vt", array( $r['status'], lab_leaks( $r, $vmarkers ) ) );
+		}
+	}
+}
+
+// Write paths with a variant type. Nothing may be stored.
+foreach ( array( 'Comment', 'COMMENT', 'Pingback', 'TRACKBACK', 'comment ', 'pingback ' ) as $t ) {
+	lab_user( '' );
+	$m   = "$lab_run-CASEWRITE-" . str_replace( ' ', '_', $t );
+	$res = lab_guard(
+		static fn() => wp_new_comment(
+			array(
+				'comment_post_ID'      => $pub_id,
+				'comment_type'         => $t,
+				'comment_content'      => $m,
+				'comment_author'       => 'Case Writer',
+				'comment_author_email' => 'case@example.com',
+				'comment_author_url'   => 'https://example.org/case',
+			),
+			true
+		),
+		"case write $t"
+	);
+	lab_set( 'case.write_new_comment.' . str_replace( ' ', '_', $t ), array( is_wp_error( $res ) ? 'error:' . $res->get_error_code() : ( $res ? 'stored' : 'false' ), lab_landed( $m ) ) );
+}
+lab_user( 'admin' );
+foreach ( array( 'Comment', 'COMMENT ' ) as $t ) {
+	$m = "$lab_run-CASEREST-" . str_replace( ' ', '_', $t );
+	$r = lab_rest( 'POST', '/wp/v2/comments', array( 'post' => $pub_id, 'content' => $m, 'type' => $t ) );
+	lab_set( 'case.write_rest_admin.' . str_replace( ' ', '_', $t ), array( $r['status'], lab_landed( $m ) ) );
+	$m = "$lab_run-CASEROUTE-" . str_replace( ' ', '_', $t );
+	$r = lab_rest( 'POST', '/wp/v2/COMMENTS', array( 'post' => $pub_id, 'content' => $m ) );
+	lab_set( 'case.write_rest_route_admin.' . str_replace( ' ', '_', $t ), array( $r['status'], lab_landed( $m ) ) );
+}
+
+// REPORT: a row that is already stored with a variant type.
+lab_user( 'admin' );
+$variant_row = (int) wp_insert_comment(
+	array(
+		'comment_post_ID'  => $pub_id,
+		'comment_type'     => 'Comment',
+		'comment_content'  => "$lab_run-STORED-Comment",
+		'comment_approved' => 1,
+		'comment_author'   => 'Stored Variant',
+	)
+);
+lab_set( 'case.stored_variant_untyped_on_post', count( array_filter( get_comments( array( 'post_id' => $pub_id, 'status' => 'all' ) ), static fn( $c ) => (int) $c->comment_ID === $variant_row ) ) );
+lab_set( 'case.stored_variant_type_comment', count( array_filter( (array) get_comments( array( 'post_id' => $pub_id, 'type' => 'comment' ) ), static fn( $c ) => (int) $c->comment_ID === $variant_row ) ) );
+lab_user( '' );
+lab_set( 'case.stored_variant_rest_single_anon', lab_rest( 'GET', "/wp/v2/comments/$variant_row" )['status'] );
+lab_set( 'case.stored_variant_number', (int) get_comments_number( $pub_id ) );
+lab_user( 'admin' );
+wp_delete_comment( $variant_row, true );
+
+lab_set( 'env.db', isset( $GLOBALS['wpdb'] ) && method_exists( $GLOBALS['wpdb'], 'db_server_info' ) ? (string) $GLOBALS['wpdb']->db_server_info() : ( defined( 'DB_ENGINE' ) ? DB_ENGINE : 'unknown' ) );
+
+/* ------------------------------------------------------------------ *
  * The documented override still works
  * ------------------------------------------------------------------ */
 

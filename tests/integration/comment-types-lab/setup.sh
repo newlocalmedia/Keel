@@ -18,6 +18,13 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 KEEL_SRC="${KEEL_SRC:-$(cd "$HERE/../../.." && pwd)}"
 KEEL_REF="${KEEL_REF:-HEAD}"
 CELLS="${CELLS:-w69-hpos w69-posts w72-hpos w72-posts}"
+# DB=sqlite (default) or DB=mysql. For mysql, MYSQL_HOST (default
+# 127.0.0.1:33306), MYSQL_USER (root) and MYSQL_PASS ('') name a scratch
+# MariaDB or MySQL server; each site gets its own database, dropped first.
+DB="${DB:-sqlite}"
+MYSQL_HOST="${MYSQL_HOST:-127.0.0.1:33306}"
+MYSQL_USER="${MYSQL_USER:-root}"
+MYSQL_PASS="${MYSQL_PASS:-}"
 
 # WooCommerce 11.1+ needs WordPress 7.1, so 6.9 cells run the last release that
 # supports it.
@@ -46,12 +53,20 @@ build_site() {
 	unzip -q "$LAB/dl/wordpress-$ver.zip" -d "$dir.tmp"
 	mv "$dir.tmp/wordpress/"* "$dir/"
 	rm -rf "$dir.tmp"
-	unzip -q "$LAB/dl/sqlite.zip" -d "$dir/wp-content/plugins"
 	unzip -q "$LAB/dl/woocommerce-$woo.zip" -d "$dir/wp-content/plugins"
-	sed -e "s#{SQLITE_IMPLEMENTATION_FOLDER_PATH}#$dir/wp-content/plugins/sqlite-database-integration#" \
-		-e "s#{SQLITE_PLUGIN}#sqlite-database-integration/load.php#" \
-		"$dir/wp-content/plugins/sqlite-database-integration/db.copy" > "$dir/wp-content/db.php"
-	wpc "$dir" config create --dbname=lab --dbuser=lab --dbpass=lab --skip-check
+	if [ "$DB" = mysql ]; then
+		local dbname
+		dbname="lab_$(basename "$dir" | tr -c 'a-z0-9\n' '_')"
+		mariadb -h "${MYSQL_HOST%%:*}" -P "${MYSQL_HOST##*:}" -u "$MYSQL_USER" ${MYSQL_PASS:+-p"$MYSQL_PASS"} \
+			-e "DROP DATABASE IF EXISTS \`$dbname\`; CREATE DATABASE \`$dbname\`;"
+		wpc "$dir" config create --dbname="$dbname" --dbuser="$MYSQL_USER" --dbpass="$MYSQL_PASS" --dbhost="$MYSQL_HOST" --skip-check
+	else
+		unzip -q "$LAB/dl/sqlite.zip" -d "$dir/wp-content/plugins"
+		sed -e "s#{SQLITE_IMPLEMENTATION_FOLDER_PATH}#$dir/wp-content/plugins/sqlite-database-integration#" \
+			-e "s#{SQLITE_PLUGIN}#sqlite-database-integration/load.php#" \
+			"$dir/wp-content/plugins/sqlite-database-integration/db.copy" > "$dir/wp-content/db.php"
+		wpc "$dir" config create --dbname=lab --dbuser=lab --dbpass=lab --skip-check
+	fi
 	wpc "$dir" config set WP_DEBUG true --raw
 	wpc "$dir" config set WP_DEBUG_LOG true --raw
 	wpc "$dir" config set WP_DEBUG_DISPLAY false --raw
@@ -95,7 +110,7 @@ build_site() {
 	wpc "$dir" option update woocommerce_custom_orders_table_enabled "$([ "$storage" = hpos ] && echo yes || echo no)"
 	"$WP" --path="$dir" --allow-root eval "exit( (int) \\Automattic\\WooCommerce\\Utilities\\OrderUtil::custom_orders_table_usage_is_enabled() === $want_hpos ? 0 : 1 );" 2>/dev/null \
 		|| { echo "setup: order storage in $dir is not $storage" >&2; exit 1; }
-	echo "built $dir (WP $ver, WooCommerce $woo, $storage, keel=$keel)"
+	echo "built $dir (WP $ver, WooCommerce $woo, $storage, keel=$keel, $DB)"
 }
 
 for cell in $CELLS; do
