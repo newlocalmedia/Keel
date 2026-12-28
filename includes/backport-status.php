@@ -185,7 +185,8 @@ function keel_defaults_wp_version() {
 
 	if ( null === $fallback ) {
 		require ABSPATH . WPINC . '/version.php';
-		$fallback = isset( $wp_version ) ? $wp_version : '';
+		// version.php sets $wp_version in this scope; the sniff can't see into a require.
+		$fallback = isset( $wp_version ) ? $wp_version : ''; // phpcs:ignore VariableAnalysis.CodeAnalysis.VariableAnalysis.UndefinedVariable
 	}
 
 	return $fallback;
