@@ -401,8 +401,8 @@ sweep all passed by 2026-10-27; tagging and publication remain. See the [release
     Playground site with the plugin active. The notice-to-intent mapping is in the
     [#387 comment](https://github.com/newlocalmedia/Keel/issues/387#issuecomment-8141740878):
     standing notices are `operational`, bulk-reset failure and inline results are
-    `feedback`. Six notices show on every screen of Keel's admin, and v2 has no
-    "all screens" value, so each needs a declared screen list or a move to the hub.
+    `feedback`. Six notices show on every wp-admin screen (every Network Admin
+    screen for the network ones), and v2 has no "all screens" value, so each needs a declared screen list or a move to the hub.
   - **Later, with the hub (Step 2).** Recheck what the earlier 0.3.0 trial was meant to
     record: emit and resolve in code, capability targeting, network admin, and whether
     email respects `pre_wp_mail` suppression. Feedback goes to
