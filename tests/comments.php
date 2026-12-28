@@ -79,7 +79,29 @@ keel_assert(
 );
 
 // --- a plain query, no type at all ---
-keel_assert( array() === keel_defaults_empty_comment_queries( null, keel_comment_query( array() ) ), 'An untyped comment query is answered empty.' );
+// It runs, with every visitor type excluded, so the other types an untyped
+// query returns (WooCommerce reads a customer's order notes this way) still
+// come back. Each excluded type is written out rather than read from the code.
+$untyped_query = keel_comment_query( array() );
+keel_assert( null === keel_defaults_empty_comment_queries( null, $untyped_query ), 'An untyped comment query runs, narrowed rather than emptied.' );
+foreach ( array( 'comment', 'pingback', 'trackback', 'review' ) as $keel_hidden_type ) {
+	keel_assert( in_array( $keel_hidden_type, (array) ( $untyped_query->query_vars['type__not_in'] ?? array() ), true ), "An untyped query excludes {$keel_hidden_type}." );
+}
+foreach ( array( 'note', 'reaction', 'order_note' ) as $keel_kept_type ) {
+	keel_assert( ! in_array( $keel_kept_type, (array) $untyped_query->query_vars['type__not_in'], true ), "An untyped query does not exclude {$keel_kept_type}." );
+}
+
+$all_query = keel_comment_query( array( 'type' => 'all' ) );
+keel_assert( null === keel_defaults_empty_comment_queries( null, $all_query ), 'A type=all query runs, narrowed.' );
+keel_assert( in_array( 'comment', (array) ( $all_query->query_vars['type__not_in'] ?? array() ), true ) && in_array( 'pingback', (array) $all_query->query_vars['type__not_in'], true ) && in_array( 'trackback', (array) $all_query->query_vars['type__not_in'], true ), 'A type=all query excludes comments, pingbacks and trackbacks.' );
+
+$own_not_in = keel_comment_query( array( 'type__not_in' => array( 'note' ) ) );
+keel_defaults_empty_comment_queries( null, $own_not_in );
+keel_assert( in_array( 'note', (array) $own_not_in->query_vars['type__not_in'], true ) && in_array( 'comment', (array) $own_not_in->query_vars['type__not_in'], true ), "An untyped query keeps the caller's own type__not_in and adds the visitor types." );
+
+foreach ( array( 'pings', 'pingback', 'trackback', 'comments', 'review' ) as $keel_hidden_type ) {
+	keel_assert( array() === keel_defaults_empty_comment_queries( null, keel_comment_query( array( 'type' => $keel_hidden_type ) ) ), "A type={$keel_hidden_type} query is answered empty." );
+}
 
 // --- notes keep working ---
 $note_query = keel_comment_query( array( 'type' => 'note' ) );
@@ -90,10 +112,16 @@ keel_assert( null === keel_defaults_empty_comment_queries( null, $note_in ), 'ty
 
 $mixed = keel_comment_query( array( 'type__in' => array( 'comment', 'note' ) ) );
 keel_assert( null === keel_defaults_empty_comment_queries( null, $mixed ), 'A query asking for notes among other types still runs.' );
+keel_assert( array( 'note' ) === array_values( (array) $mixed->query_vars['type__in'] ), 'A mixed query runs for its notes only: the comment type is taken out of it.' );
+
+$mixed_type = keel_comment_query( array( 'type' => array( 'pingback', 'reaction' ) ) );
+keel_assert( null === keel_defaults_empty_comment_queries( null, $mixed_type ), 'A mixed type array runs.' );
+keel_assert( array( 'reaction' ) === array_values( (array) $mixed_type->query_vars['type'] ), 'A mixed type array runs for its reactions only.' );
 
 // --- count queries expect a number ---
 $count = keel_comment_query( array( 'count' => true ) );
-keel_assert( 0 === keel_defaults_empty_comment_queries( null, $count ), 'A count query is answered with 0, not an array.' );
+keel_assert( null === keel_defaults_empty_comment_queries( null, $count ), 'An untyped count query runs, narrowed like the list.' );
+keel_assert( in_array( 'comment', (array) ( $count->query_vars['type__not_in'] ?? array() ), true ), 'An untyped count query excludes comments.' );
 
 $typed_count = keel_comment_query(
 	array(
