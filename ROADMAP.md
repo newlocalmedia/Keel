@@ -379,21 +379,34 @@ sweep all passed by 2026-10-27; tagging and publication remain. See the [release
   [#315](https://github.com/newlocalmedia/Keel/issues/315) is closed.
   #313 and #314 remain merged and unreleased. No version bump or release.
 
-## Next — try core Feature Notifications 0.3.0 (around 2026-12-01)
+## Waiting — core Feature Notifications declared intent
 
-- [ ] **Try core Feature Notifications 0.3.0** — when it lands. Core's
-  [Feature Notifications](https://github.com/WordPress/wp-feature-notifications) project
-  plans to ship 0.3.0 as a feature plugin around 2026-12-01, alongside the WordPress 7.2
-  RC. It is a single bell tray with `critical`, `warning` and `info` severity, where
-  critical items stay pinned until resolved. Install it on a disposable lab or Playground
-  site next to Keel, and try the three notices that fit its model best: the backport
-  security notice, the conflicts notice and the password-reset failure notice. Record
-  whether a plugin can emit to it, resolve an item in code, target a capability rather
-  than the users who exist at send time, and reach the network admin, and whether its
-  email channel respects `pre_wp_mail` suppression. Findings feed the notice helper in
-  [#387](https://github.com/newlocalmedia/Keel/issues/387) and design feedback on
-  [wp-feature-notifications#655](https://github.com/WordPress/wp-feature-notifications/issues/655).
-  No Keel code depends on it until it merges into core.
+- [ ] **Move every Keel notice through one helper**
+  ([#387](https://github.com/newlocalmedia/Keel/issues/387)) — waits for the release of
+  the [Feature Notifications](https://github.com/WordPress/wp-feature-notifications)
+  feature plugin that ships declared intent Step 1 (Dan, 2026-12-28). Don't build the
+  helper before then.
+  - **What it waits on.** Step 1 of
+    [declared intent version 2](https://make.wordpress.org/core/2026/12/23/next-steps-for-feature-notifications-declared-intent-version-2/)
+    (Jonathan Bossenger, 2026-12-23): `register_channel()` with one intent, surfaces and
+    screens per channel, and the rules applied to `wp_admin_notice()` through the
+    `wp_admin_notice_args` and `wp_admin_notice_markup` filters. Core aims it at
+    WordPress 7.3. As of 2026-12-28 the newest feature-plugin release is the 0.2.0
+    pre-release; the 0.3.0 planned for around 2026-12-01 never shipped, and no release
+    carries declared intent yet. Names such as `screens` may still change.
+  - **When it ships.** Build the helper so every Keel notice goes through
+    `wp_admin_notice()` (core since 6.4, Keel's floor) with a `channel` key, which sites
+    without the plugin ignore. Register Keel's channels only behind
+    `function_exists( 'register_channel' )`. Then try it on a disposable lab or
+    Playground site with the plugin active. The notice-to-intent mapping is in the
+    [#387 comment](https://github.com/newlocalmedia/Keel/issues/387#issuecomment-8141740878):
+    standing notices are `operational`, bulk-reset failure and inline results are
+    `feedback`. Six notices show on every wp-admin screen (every Network Admin
+    screen for the network ones), and v2 has no "all screens" value, so each needs a declared screen list or a move to the hub.
+  - **Later, with the hub (Step 2).** Recheck what the earlier 0.3.0 trial was meant to
+    record: emit and resolve in code, capability targeting, network admin, and whether
+    email respects `pre_wp_mail` suppression. Feedback goes to
+    [wp-feature-notifications#655](https://github.com/WordPress/wp-feature-notifications/issues/655).
 
 ## Later
 
