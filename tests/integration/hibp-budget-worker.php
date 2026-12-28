@@ -418,6 +418,28 @@ try {
 				if ( is_multisite() ) {
 					restore_current_blog(); }
 			}
+			// Network options and site transients, on every network, beside a row
+			// that is not Keel's. Written through the API, so they are cached too.
+			$network_keys = array(
+				'keel_network_settings',
+				'keel_identity_exposure_gen',
+				'keel_public_names_run',
+				'keel_login_dummy_hash',
+				'keel_csp_network_changed',
+				'_site_transient_keel_stable_check',
+				'_site_transient_timeout_keel_stable_check',
+				'_site_transient_keel_stable_check_failed',
+				'_site_transient_timeout_keel_stable_check_failed',
+			);
+			if ( is_multisite() ) {
+				hibp_lab_assert( count( $owners ) >= 2, 'uninstall proof requires a second network' );
+				foreach ( $owners as $network ) {
+					foreach ( array_merge( $network_keys, array( 'lab_other_plugin' ) ) as $key ) {
+						update_network_option( (int) $network->id, $key, 'lab' );
+						hibp_lab_assert( 'lab' === get_network_option( (int) $network->id, $key ), 'network option fixture creation failed' );
+					}
+				}
+			}
 			define( 'WP_UNINSTALL_PLUGIN', true );
 			require dirname( __DIR__, 2 ) . '/uninstall.php';
 			hibp_lab_assert( array() === hibp_lab_rows(), 'uninstall left rows behind a stale option cache' );
@@ -426,6 +448,13 @@ try {
 					$table  = $wpdb->get_blog_prefix( get_main_site_id( (int) $network->id ) ) . 'options';
 					$prefix = 'keel_hibp_v2_' . (int) $network->id . '_';
 					hibp_lab_assert( 0 === (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `$table` WHERE option_name LIKE %s", $wpdb->esc_like( $prefix ) . '%' ) ), 'network fixed rows survived uninstall' );
+					foreach ( $network_keys as $key ) {
+						hibp_lab_assert( 0 === (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->sitemeta} WHERE site_id = %d AND meta_key = %s", (int) $network->id, $key ) ), 'network option survived uninstall' );
+						hibp_lab_assert( false === wp_cache_get( (int) $network->id . ':' . $key, 'site-options' ), 'cached network option survived uninstall' );
+					}
+					// Read from the table: the cached copy would outlive a wrong delete.
+					hibp_lab_assert( 'lab' === $wpdb->get_var( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->sitemeta} WHERE site_id = %d AND meta_key = %s", (int) $network->id, 'lab_other_plugin' ) ), 'uninstall removed another plugin\'s network option' );
+					delete_network_option( (int) $network->id, 'lab_other_plugin' );
 				}
 			}
 			$result['fixed_rows_removed'] = true;

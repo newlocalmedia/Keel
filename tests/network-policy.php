@@ -454,18 +454,6 @@ keel_assert( keel_defaults_network_settings() === $raw_store, 'Raw stored arrays
 $GLOBALS['keel_site_options'][ KEEL_DEFAULTS_NETWORK_OPTION ] = $saved_network;
 
 /*
- * --- uninstall removes the network option ---
- *
- * It belongs to no subsite, so the per-site loop in uninstall.php cannot reach
- * it: without an explicit delete it outlives the plugin as an orphan.
- */
-$uninstall = file_get_contents( dirname( __DIR__ ) . '/uninstall.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-keel_assert(
-	false !== strpos( $uninstall, "delete_site_option( 'keel_network_settings' )" ),
-	'uninstall.php deletes the network option.'
-);
-
-/*
  * --- the screen is registered where only Super Admins can reach it ---
  */
 $bootstrap = file_get_contents( dirname( __DIR__ ) . '/includes/bootstrap.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
