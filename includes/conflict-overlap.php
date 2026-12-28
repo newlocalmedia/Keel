@@ -177,49 +177,6 @@ function keel_defaults_hook_setting_names( array $hooks ) {
 }
 
 /**
- * Whether another plugin's callback can only agree with Keel.
- *
- * Such a callback narrows the value it is handed and can never undo Keel's
- * answer, whatever order the callbacks run in, so reporting it would send
- * somebody to investigate a plugin that works alongside this one.
- *
- * A name proves nothing about what a function does, so its source has to match
- * the reviewed code, apart from comments and spacing. If the plugin changes it,
- * or somebody else declares the name, the callback is reported again. The
- * callback is read, never called.
- *
- * @param string $hook     Policy hook.
- * @param mixed  $callback Registered callback.
- * @return bool
- */
-function keel_defaults_callback_only_agrees( $hook, $callback ) {
-	$reviewed = array(
-		// Jetpack 16.5. Keel answers this hook only with false, which stays false.
-		'wp_enable_random_content_redirect' => array(
-			'jetpack_random_redirect_core_compat' => "function jetpack_random_redirect_core_compat( \$enabled ) { return \$enabled && apply_filters( 'jetpack_random_redirect_enabled', true ); }",
-		),
-	);
-
-	if ( ! is_string( $callback ) || ! isset( $reviewed[ $hook ][ $callback ] ) || ! function_exists( $callback ) ) {
-		return false;
-	}
-
-	$function = new ReflectionFunction( $callback );
-	$file     = (string) $function->getFileName();
-	$lines    = '' !== $file && is_readable( $file ) ? file( $file ) : false;
-
-	if ( ! is_array( $lines ) ) {
-		return false;
-	}
-
-	$first  = (int) $function->getStartLine();
-	$source = implode( '', array_slice( $lines, $first - 1, (int) $function->getEndLine() - $first + 1 ) );
-	$source = preg_replace( '#/\*.*?\*/#s', '', $source );
-
-	return preg_replace( '/\s+/', '', (string) $source ) === preg_replace( '/\s+/', '', $reviewed[ $hook ][ $callback ] );
-}
-
-/**
  * Other plugins competing for the policies Keel sets.
  *
  * Only structural overlaps on authoritative hooks are returned. No registered
@@ -296,9 +253,6 @@ function keel_defaults_policy_overlap_report( $refresh = false ) {
 		foreach ( $wp_filter[ $hook ]->callbacks as $priority => $callbacks ) {
 			foreach ( $callbacks as $registered ) {
 				if ( empty( $registered['function'] ) ) {
-					continue;
-				}
-				if ( keel_defaults_callback_only_agrees( $hook, $registered['function'] ) ) {
 					continue;
 				}
 				$id        = keel_defaults_callable_id( $registered['function'] );
