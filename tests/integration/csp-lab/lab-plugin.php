@@ -100,7 +100,7 @@ add_action(
 		wp_print_inline_script_tag( '{"@context":"https://schema.org","@type":"Thing","name":"lab ld"}', array( 'type' => 'application/ld+json', 'id' => 'lab-ld' ) );
 
 		$many = (int) keel_csp_lab_param( 'many' );
-		for ( $i = 0; $i < min( $many, 2000 ); $i++ ) {
+		for ( $i = 0; $i < min( $many, 10000 ); $i++ ) {
 			wp_print_inline_script_tag( 'window.LAB_MANY = (window.LAB_MANY || 0) + 1; /* ' . $i . ' */' );
 		}
 	},
@@ -165,6 +165,9 @@ add_filter(
 		if ( 'text' === keel_csp_lab_param( 'lab' ) ) {
 			return __DIR__ . '/lab-text-template.php';
 		}
+		if ( 'bare' === keel_csp_lab_param( 'lab' ) ) {
+			return __DIR__ . '/lab-bare-template.php';
+		}
 		return $template;
 	},
 	PHP_INT_MAX
@@ -178,4 +181,137 @@ add_action(
 		}
 	},
 	0
+);
+
+// ---- Round 3 fixtures (docs/review/probes/0130-script-policy-release.md) ----
+
+/**
+ * About N KB of ordinary HTML with no scripts.
+ *
+ * @param int $kb Size in KB.
+ * @return string
+ */
+function keel_csp_lab_big_html( $kb ) {
+	$para = '<p class="lab-big">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. <a href="/post-1/">Ut enim</a> ad minim veniam, quis nostrud exercitation ullamco laboris.</p>' . "\n";
+	return str_repeat( $para, (int) ceil( $kb * 1024 / strlen( $para ) ) );
+}
+
+add_action(
+	'wp_footer',
+	function () {
+		$big = (int) keel_csp_lab_param( 'big' );
+		if ( $big > 0 ) {
+			echo keel_csp_lab_big_html( min( $big, 50000 ) );
+		}
+	},
+	5
+);
+
+// A buggy plugin that leaves the page switched to site 2.
+add_action(
+	'wp_footer',
+	function () {
+		if ( keel_csp_lab_param( 'leaveswitched' ) && is_multisite() && get_site( 2 ) ) {
+			switch_to_blog( 2 );
+		}
+	},
+	PHP_INT_MAX
+);
+
+// Page rewrites, before anything at a later priority reads the finished page.
+// Hooked only when asked for: any filter here makes core buffer the page, and
+// P19 needs Keel to be the only buffer user.
+if ( keel_csp_lab_param( 'mapswap' ) || keel_csp_lab_param( 'inert' ) ) add_filter(
+	'wp_template_enhancement_output_buffer',
+	function ( $html ) {
+		$swap = keel_csp_lab_param( 'mapswap' );
+		if ( $swap ) {
+			$html = preg_replace_callback(
+				'~<script\b[^>]*type="importmap"[^>]*>.*?</script>~s',
+				function ( $m ) use ( $swap ) {
+					if ( 'classic' === $swap ) {
+						return str_replace( ' type="importmap"', '', $m[0] );
+					}
+					if ( 'module' === $swap ) {
+						return str_replace( 'type="importmap"', 'type="module"', $m[0] );
+					}
+					if ( 'template' === $swap ) {
+						return '<template>' . $m[0] . '</template>';
+					}
+					return $m[0];
+				},
+				$html
+			);
+		}
+		$inert = keel_csp_lab_param( 'inert' );
+		if ( $inert ) {
+			$wrap = array(
+				'template' => array( '<template>', '</template>' ),
+				'noscript' => array( '<noscript>', '</noscript>' ),
+				'comment'  => array( '<!-- ', ' -->' ),
+			);
+			if ( isset( $wrap[ $inert ] ) ) {
+				$html = preg_replace_callback(
+					'~<script\b[^>]*(?:/lab/a\.js|id="lab-local-js-after")[^>]*>.*?</script>~s',
+					function ( $m ) use ( $wrap, $inert ) {
+						return $wrap[ $inert ][0] . $m[0] . $wrap[ $inert ][1];
+					},
+					$html
+				);
+			}
+		}
+		return $html;
+	},
+	10
+);
+
+// Explicit default ports.
+add_action(
+	'wp_enqueue_scripts',
+	function () {
+		$port = keel_csp_lab_param( 'port' );
+		$from = array(
+			'443'    => 'https://cdn.example.test/lab/p.js',
+			'443rev' => 'https://cdn.example.test:443/lab/p.js',
+			'80'     => 'http://cdn.example.test/lab/p.js',
+			'8443'   => 'https://cdn.example.test/lab/p.js',
+		);
+		if ( isset( $from[ $port ] ) ) {
+			wp_enqueue_script( 'lab-port', $from[ $port ], array(), null, array( 'in_footer' => true ) );
+		}
+	}
+);
+add_filter(
+	'script_loader_tag',
+	function ( $tag, $handle ) {
+		if ( 'lab-port' !== $handle ) {
+			return $tag;
+		}
+		$to = array(
+			'443'    => array( 'https://cdn.example.test/lab/p.js', 'https://cdn.example.test:443/lab/p.js' ),
+			'443rev' => array( 'https://cdn.example.test:443/lab/p.js', 'https://cdn.example.test/lab/p.js' ),
+			'80'     => array( 'http://cdn.example.test/lab/p.js', 'http://cdn.example.test:80/lab/p.js' ),
+			'8443'   => array( 'https://cdn.example.test/lab/p.js', 'https://cdn.example.test:8443/lab/p.js' ),
+		);
+		$port = keel_csp_lab_param( 'port' );
+		return isset( $to[ $port ] ) ? str_replace( $to[ $port ][0], $to[ $port ][1], $tag ) : $tag;
+	},
+	10,
+	2
+);
+
+// Content-Type variants.
+add_action(
+	'send_headers',
+	function () {
+		$ctype = keel_csp_lab_param( 'ctype' );
+		if ( 'quoted' === $ctype ) {
+			header( 'Content-Type: text/html; example="a;charset=UTF-8"; charset=ISO-8859-1' );
+		} elseif ( 'bare' === $ctype ) {
+			// PHP adds default_charset to a bare text/html header unless it is empty.
+			ini_set( 'default_charset', '' );
+			header( 'Content-Type: text/html' );
+		}
+	},
+	PHP_INT_MAX
 );

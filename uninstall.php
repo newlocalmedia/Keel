@@ -59,7 +59,9 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
  *   Login Answers checks unknown accounts against so they take as long as real
  *   ones. A site option on multisite, a plain option on a single site.
  * - `keel_csp_overflow` — when a page's script policy was last too large to
- *   send, and its size in bytes. Nothing else.
+ *   send, and its size in bytes. Nothing else. On multisite,
+ *   `keel_csp_network_changed` (a site option) is when network policy for the
+ *   setting last changed.
  * - `keel_policy_divergence` — which governed settings were last seen not
  *   producing the value they ask for. An observation about this site, and
  *   meaningless once the plugin making it is gone.
@@ -277,6 +279,7 @@ if ( is_multisite() ) {
 	delete_site_option( 'keel_identity_exposure_gen' );
 	delete_site_option( 'keel_public_names_run' );
 	delete_site_option( 'keel_login_dummy_hash' );
+	delete_site_option( 'keel_csp_network_changed' );
 
 	/*
 	 * Options are per site, so every site needs clearing — including ones this

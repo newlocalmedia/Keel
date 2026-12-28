@@ -1,6 +1,6 @@
 ## 0.13.0 (2026-12-27)
 
-- Added: Script Policy, an opt-in report-only Content-Security-Policy for public pages. It blocks nothing. It lists in the browser console each script that Keel’s policy would not allow; scripts served from this site are allowed and not reported. Scripts on other hosts are allowed by their path, and inline scripts by a hash, each recorded as WordPress builds the tag and kept only if that script reaches the page. Needs WordPress 6.9.
+- Added: Script Policy, an opt-in report-only Content-Security-Policy for public pages. It blocks nothing. The browser console lists each script Keel’s policy would not allow; scripts served from this site are allowed and not reported. Off-site scripts are allowed by path and inline scripts by hash, each kept only if that script reaches the page. Pages over 1 MB, or whose policy would pass 8 KB, get no policy, and Site Health says so. Needs WordPress 6.9.
 - Changed: the plugin page opens with links to the live demo, documentation, settings guide, changelog, support forum, bug tracker, and security policy, and adds short sections on Keel’s light footprint, development, translations, and its name.
 
 ## 0.12.1 (2026-12-08)

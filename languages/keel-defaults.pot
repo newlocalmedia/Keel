@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-27T21:46:26+00:00\n"
+"POT-Creation-Date: 2026-12-27T22:41:15+00:00\n"
 "Project-Id-Version: Keel Defaults – Security Hardening & Update Control 0.13.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/keel-defaults\n"
 "X-Domain: keel-defaults\n"
@@ -49,7 +49,7 @@ msgstr ""
 
 #: includes/abilities-authorization.php:214
 #: includes/backport-presentation.php:186
-#: includes/csp.php:654
+#: includes/csp.php:743
 #: includes/identity-exposure.php:418
 #: includes/registration-audit.php:207
 #: includes/site-health.php:126
@@ -1076,24 +1076,30 @@ msgstr ""
 msgid "Confirm hook ownership and purpose with the component maintainer before changing a schedule. Review the external scheduler and WordPress Updates screen for delivery problems. Collection is nontransactional and cached for up to one hour; clock changes and concurrent scheduling can affect observations. No installation time is promised."
 msgstr ""
 
-#: includes/csp.php:634
+#: includes/csp.php:722
 msgid "Script Policy size"
 msgstr ""
 
-#: includes/csp.php:651
+#: includes/csp.php:740
 msgid "No recent page’s script policy was too large to send"
 msgstr ""
 
-#: includes/csp.php:657
-msgid "Keel checks only the size here. A page cache, or another plugin’s script policy, can still mean a page goes out without Keel’s policy."
+#: includes/csp.php:746
+msgid "Keel checks only the size of the policy and the page here. A page cache, or another plugin’s script policy, can still mean a page goes out without Keel’s policy."
 msgstr ""
 
-#: includes/csp.php:664
+#: includes/csp.php:753
 msgid "Some pages were sent without a script policy"
 msgstr ""
 
+#. translators: 1: page size in bytes, 2: size limit in bytes, 3: date and time.
+#: includes/csp.php:758
+#, php-format
+msgid "A page came to %1$s bytes, over the %2$s-byte limit Keel reads to check its script approvals, so Keel sent no policy for it. Last seen %3$s."
+msgstr ""
+
 #. translators: 1: header size in bytes, 2: size limit in bytes, 3: date and time.
-#: includes/csp.php:667
+#: includes/csp.php:766
 #, php-format
 msgid "A page printed so many inline scripts that its policy came to %1$s bytes, over the %2$s-byte limit, so Keel sent no policy for it. Last seen %3$s. Pages with many separate inline scripts, such as several Archives dropdowns, cause this."
 msgstr ""
