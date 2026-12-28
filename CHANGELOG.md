@@ -1,3 +1,9 @@
+## 0.13.0 (2026-12-27)
+
+- Added: Script Policy, an opt-in report-only Content-Security-Policy for public pages. It blocks nothing. The browser console lists each script Keel’s policy would not allow; scripts served from this site are allowed and not reported. Off-site scripts are allowed by path and inline scripts by hash, each kept only if that script reaches the page. Pages over 1 MB, or whose policy would pass 8 KB, get no policy, and Site Health says so. Needs WordPress 6.9.
+- Fixed: with comments off, Keel hides only comments, pingbacks, trackbacks and product reviews. WordPress 7.2 Note reactions work again (adding one caused a PHP fatal error), WooCommerce order notes show again, and Export and Erase Personal Data include stored comments.
+- Changed: the plugin page opens with links to the live demo, documentation, settings guide, changelog, support forum, bug tracker, and security policy, and adds short sections on Keel’s light footprint, development, translations, and its name.
+
 ## 0.12.1 (2026-12-08)
 
 - Changed: Keel is tested up to WordPress 7.2, and in Site Health → Info, Keel’s update-check disclosure (what WordPress sends to WordPress.org when it checks for updates) now covers stable WordPress 6.4–7.2 instead of marking 7.2 “unverified,” because 7.2 sends the same update requests as 7.1.5. Pre-release versions still show as unverified.
