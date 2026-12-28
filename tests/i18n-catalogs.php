@@ -509,7 +509,9 @@ function keel_prose( $text ) {
 $en_ca = $root . '/languages/keel-defaults-en_CA.po';
 if ( is_file( $en_ca ) ) {
 	$ca_strings = keel_po_translations( $en_ca );
-	$us_words   = '/\b(behavior|color|labeled|mislabeled|honor|recogniz)/i';
+	// Canadian English keeps -ize and -yze (recognize, analyze), so those
+	// are not US-only spellings and need no en_CA entry.
+	$us_words = '/\b(behavior|color|labeled|mislabeled|honor)/i';
 
 	foreach ( $source as $string ) {
 		if ( ! preg_match( $us_words, keel_prose( $string ), $m ) ) {
@@ -520,6 +522,28 @@ if ( is_file( $en_ca ) ) {
 			isset( $ca_strings[ $string ] ) && ! preg_match( $us_words, keel_prose( explode( "\0", $ca_strings[ $string ] )[0] ) ),
 			"keel-defaults-en_CA.po has no Canadian spelling for \"{$m[1]}\" in: \"" . substr( $string, 0, 90 ) . '"'
 		);
+	}
+
+	/*
+	 * Canadian English spells recognize and analyze with a z, as the Canadian
+	 * Oxford and the Canadian Press do, so an en_CA string that uses the British
+	 * -ise or -yse form is wrong. Words that take -ise everywhere are listed.
+	 */
+	$always_ise = array( 'advertise', 'advise', 'arise', 'chastise', 'comprise', 'compromise', 'concise', 'cruise', 'demise', 'despise', 'devise', 'disguise', 'enterprise', 'excise', 'exercise', 'expertise', 'franchise', 'improvise', 'incise', 'likewise', 'merchandise', 'noise', 'otherwise', 'paradise', 'poise', 'praise', 'precise', 'premise', 'promise', 'raise', 'revise', 'rise', 'supervise', 'surmise', 'surprise', 'televise', 'treatise', 'wise' );
+
+	foreach ( $ca_strings as $source_string => $translation ) {
+		foreach ( explode( "\0", $translation ) as $form ) {
+			if ( ! preg_match_all( '/\b([a-z]{2,}[iy]s)(e|ed|es|ing|ation|ations|er|ers|able|ably)\b/i', keel_prose( $form ), $words, PREG_SET_ORDER ) ) {
+				continue;
+			}
+
+			foreach ( $words as $word ) {
+				keel_assert(
+					in_array( strtolower( $word[1] ) . 'e', $always_ise, true ),
+					"keel-defaults-en_CA.po uses the British spelling \"{$word[0]}\"; Canadian English keeps -ize and -yze, in: \"" . substr( $source_string, 0, 90 ) . '"'
+				);
+			}
+		}
 	}
 }
 
