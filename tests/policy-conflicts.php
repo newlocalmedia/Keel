@@ -87,6 +87,7 @@ $sentinel                      = $fixture . '/foreign-callback-ran';
 $GLOBALS['keel_exit_sentinel'] = $sentinel;
 @mkdir( $fixture . '/rival-plugin', 0777, true );
 @mkdir( $fixture . '/passthrough-plugin', 0777, true );
+@mkdir( $fixture . '/jetpack', 0777, true );
 
 file_put_contents(
 	$fixture . '/rival-plugin/plugin.php',
@@ -103,6 +104,14 @@ file_put_contents(
 	$fixture . '/passthrough-plugin/plugin.php',
 	"<?php\nfunction keel_test_passthrough_session( \$value ) { \$GLOBALS['keel_foreign_calls'][] = 'passthrough'; return \$value; }\n"
 );
+// Jetpack's own function name and body: it can pass a "no" through, never undo it.
+file_put_contents(
+	$fixture . '/jetpack/plugin.php',
+	"<?php\n"
+	. "function jetpack_random_redirect_core_compat( \$enabled ) { \$GLOBALS['keel_foreign_calls'][] = 'jetpack'; return \$enabled && true; }\n"
+	. "function jetpack_test_other_callback( \$enabled ) { return true; }\n"
+);
+require $fixture . '/jetpack/plugin.php';
 require $fixture . '/rival-plugin/plugin.php';
 require $fixture . '/passthrough-plugin/plugin.php';
 
@@ -124,7 +133,7 @@ register_shutdown_function(
 // phpcs:enable WordPress.WP.AlternativeFunctions, WordPress.PHP.NoSilencedErrors
 
 define( 'WP_PLUGIN_DIR', realpath( $fixture ) );
-$GLOBALS['keel_options']['active_plugins'] = array( 'rival-plugin/plugin.php', 'passthrough-plugin/plugin.php' );
+$GLOBALS['keel_options']['active_plugins'] = array( 'rival-plugin/plugin.php', 'passthrough-plugin/plugin.php', 'jetpack/plugin.php' );
 
 require dirname( __DIR__ ) . '/keel.php';
 
@@ -333,6 +342,51 @@ $random = keel_defaults_competing_plugins( true );
 keel_assert(
 	isset( $random['wp_enable_random_content_redirect'] ) && array( 'rival-plugin' ) === $random['wp_enable_random_content_redirect'],
 	'A plugin answering the random-redirect filter beside Keel is reported.'
+);
+
+/*
+ * Jetpack 16.5 always registers a callback here that returns `$enabled && …`.
+ * Handed Keel's false it can only return false, so it is not a rival. The match
+ * is one callback on one hook: anything else Jetpack does is still reported.
+ */
+$random_overlap = static function ( $hook, array $callbacks ) {
+	$GLOBALS['wp_filter'] = array(
+		$hook => new Keel_Test_Hook(
+			array(
+				10 => array_map(
+					static function ( $callback ) {
+						return array( 'function' => $callback );
+					},
+					$callbacks
+				),
+			)
+		),
+	);
+	$report               = keel_defaults_policy_overlap_report( true );
+
+	return array(
+		isset( $report['structural'][ $hook ] ) ? $report['structural'][ $hook ] : array(),
+		isset( $report['unconfirmed'][ $hook ] ) ? $report['unconfirmed'][ $hook ] : array(),
+	);
+};
+$random_hook    = 'wp_enable_random_content_redirect';
+
+keel_assert(
+	array( array(), array() ) === $random_overlap( $random_hook, array( 'keel_defaults_return_false', 'jetpack_random_redirect_core_compat' ) ),
+	'A Jetpack callback that can only agree with Keel is not reported.'
+);
+keel_assert(
+	array( array( 'rival-plugin' ), array() ) === $random_overlap( $random_hook, array( 'keel_defaults_return_false', 'jetpack_random_redirect_core_compat', 'keel_test_rival_xmlrpc' ) ),
+	'Skipping the Jetpack callback does not hide another plugin on the hook.'
+);
+keel_assert(
+	array( array( 'jetpack' ), array() ) === $random_overlap( $random_hook, array( 'keel_defaults_return_false', 'jetpack_random_redirect_core_compat', 'jetpack_test_other_callback' ) ),
+	'Another Jetpack callback on the same hook is still reported.'
+);
+keel_defaults_registered_policy_hooks( 'comments_open', 'keel_defaults_return_false', 20, 2, 'disable_comments' );
+keel_assert(
+	array( array( 'jetpack' ), array() ) === $random_overlap( 'comments_open', array( 'jetpack_random_redirect_core_compat' ) ),
+	'The same callback on a different hook is still reported.'
 );
 
 $GLOBALS['wp_filter'] = array();
