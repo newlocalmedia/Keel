@@ -142,12 +142,20 @@ function keel_defaults_is_hidden_comment_type( $type ) {
  * cache key and its SQL from them after this filter.
  *
  * Nothing is deleted. Turn the default off and every comment is queryable again.
+ * The one place stored comments must stay findable with it on is a personal
+ * data request; see keel_defaults_privacy_comment_callbacks().
  *
  * @param array|int|null    $comment_data Short-circuit value, null to run the query.
  * @param \WP_Comment_Query $query     The query being run.
  * @return array|int|null
  */
 function keel_defaults_empty_comment_queries( $comment_data, $query ) {
+	// Core's personal data exporter or eraser is running: see
+	// keel_defaults_privacy_comment_callbacks().
+	if ( ! empty( $GLOBALS['keel_defaults_privacy_comment_request'] ) ) {
+		return $comment_data;
+	}
+
 	// Without query vars there is no way to tell an allowed type from a
 	// disallowed one, so answer empty rather than guess open.
 	if ( ! is_object( $query ) || ! isset( $query->query_vars ) || ! is_array( $query->query_vars ) ) {
@@ -201,6 +209,80 @@ function keel_defaults_empty_comment_queries( $comment_data, $query ) {
  */
 function keel_defaults_is_visible_comment_type( $type ) {
 	return ! keel_defaults_is_hidden_comment_type( $type );
+}
+
+/**
+ * Let core's personal data exporter and eraser see stored comments.
+ *
+ * Both of core's comment callbacks find a person's comments with an untyped
+ * get_comments( array( 'author_email' => ... ) ), which
+ * keel_defaults_empty_comment_queries() answers as empty. With comments off,
+ * an export request then left out every comment the person had written, and
+ * an erase request reported nothing to remove and left their name, email and
+ * IP address in place. Turning comments off hides them from visitors; it must
+ * not hide them from the site owner answering a privacy request.
+ *
+ * Only core's own callbacks are wrapped, and only while each one runs.
+ *
+ * @param array $callbacks Registered exporters or erasers, keyed by ID.
+ * @return array
+ */
+function keel_defaults_privacy_comment_callbacks( $callbacks ) {
+	if ( ! is_array( $callbacks ) || ! isset( $callbacks['wordpress-comments']['callback'] ) ) {
+		return $callbacks;
+	}
+
+	$wrappers = array(
+		'wp_comments_personal_data_exporter' => 'keel_defaults_export_comment_personal_data',
+		'wp_comments_personal_data_eraser'   => 'keel_defaults_erase_comment_personal_data',
+	);
+	$callback = $callbacks['wordpress-comments']['callback'];
+
+	if ( is_string( $callback ) && isset( $wrappers[ $callback ] ) ) {
+		$callbacks['wordpress-comments']['callback'] = $wrappers[ $callback ];
+	}
+
+	return $callbacks;
+}
+
+/**
+ * Run a core personal data callback with the comment query filter stood down.
+ *
+ * @param callable $callback      Core's exporter or eraser.
+ * @param string   $email_address The requester's email address.
+ * @param int      $page          Page of results.
+ * @return array
+ */
+function keel_defaults_run_privacy_comment_callback( $callback, $email_address, $page ) {
+	$GLOBALS['keel_defaults_privacy_comment_request'] = true;
+
+	try {
+		return call_user_func( $callback, $email_address, $page );
+	} finally {
+		unset( $GLOBALS['keel_defaults_privacy_comment_request'] );
+	}
+}
+
+/**
+ * Core's comment exporter, run so it can find stored comments.
+ *
+ * @param string $email_address The requester's email address.
+ * @param int    $page          Page of results.
+ * @return array
+ */
+function keel_defaults_export_comment_personal_data( $email_address, $page = 1 ) {
+	return keel_defaults_run_privacy_comment_callback( 'wp_comments_personal_data_exporter', $email_address, $page );
+}
+
+/**
+ * Core's comment eraser, run so it can find stored comments.
+ *
+ * @param string $email_address The requester's email address.
+ * @param int    $page          Page of results.
+ * @return array
+ */
+function keel_defaults_erase_comment_personal_data( $email_address, $page = 1 ) {
+	return keel_defaults_run_privacy_comment_callback( 'wp_comments_personal_data_eraser', $email_address, $page );
 }
 
 /**

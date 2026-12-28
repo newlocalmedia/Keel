@@ -411,6 +411,12 @@ function keel_defaults_bootstrap() {
 		// comment on a site that says comments are off.
 		keel_defaults_add_policy_filter( 'comments_pre_query', 'keel_defaults_empty_comment_queries', 10, 2 );
 
+		// Core's personal data exporter and eraser find comments with an
+		// untyped query, which the filter above answers empty. Let them through
+		// while they run, so privacy requests still cover stored comments.
+		add_filter( 'wp_privacy_personal_data_exporters', 'keel_defaults_privacy_comment_callbacks', PHP_INT_MAX );
+		add_filter( 'wp_privacy_personal_data_erasers', 'keel_defaults_privacy_comment_callbacks', PHP_INT_MAX );
+
 		// comments_pre_query only sees WP_Comment_Query. The REST single-item
 		// route reads the row directly through get_comment(), so it needs its own
 		// guard or /wp/v2/comments/123 answers on a site with comments off.
