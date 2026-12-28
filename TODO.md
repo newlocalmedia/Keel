@@ -387,9 +387,16 @@ the WordPress.com settings-save confirmation below passed on 2026-10-27.
   - Add offer freshness, next scheduled core check and recent update failures.
   - Distinguish an unknown external scheduler from a broken WP-Cron configuration.
 
+## 0.13.1 — release prepared 2026-12-28
+
+- [ ] **Release 0.13.1** — with Auto-hide on, a sticky header no longer leaves a gap
+  while the toolbar is hidden (#448), and the docs say how a site keeps Notes closed
+  since 0.13.0 (#447). No setting changes. Still to do: deliver the AX port of #448 so
+  `bin/counterpart-sweep` is clear, merge, and tag with `bin/changeset tag --push`.
+
 ## 0.13.0 — release prepared 2026-12-27
 
-- [ ] **Release 0.13.0** — adds Script Policy, an opt-in report-only
+- [x] **Release 0.13.0** — adds Script Policy, an opt-in report-only
   Content-Security-Policy for public pages (#439), and the new readme links and
   sections (#434). Keel now has 48 defaults. Still to do: an independent review of
   #439's kept-only-if-in-page step, merge, and tag with `bin/changeset tag --push`.

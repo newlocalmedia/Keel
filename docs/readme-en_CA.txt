@@ -5,7 +5,7 @@ Tags: security, updates, xml-rpc, disable comments, hardening
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.13.0
+Stable tag: 0.13.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -228,6 +228,10 @@ Keel is free and will stay free. If it saves you an afternoon of securing a new 
 
 == Changelog ==
 
+= 0.13.1 =
+* Documentation: since 0.13.0, taking `note` off the `keel_allowed_comment_types` filter no longer closes Notes, because that filter only keeps types open. To close Notes and their reactions while comments are off, add `note` and `reaction` to `keel_hidden_comment_types` and take `note` off `keel_allowed_comment_types`.
+* Fixed: with the Front-End Admin Bar set to Auto-hide, a sticky header no longer leaves a blank strip above it while the toolbar is hidden. The header moves up to the top of the window, and back down when the toolbar returns.
+
 = 0.13.0 =
 * Added: Script Policy, an opt-in report-only Content-Security-Policy for public pages. It blocks nothing. The browser console lists each script Keel’s policy would not allow; scripts served from this site are allowed and not reported. Off-site scripts are allowed by path and inline scripts by hash, each kept only if that script reaches the page. Pages over 1 MB, or whose policy header would pass 8 KB, get no policy, and Site Health says so. Needs WordPress 6.9.
 * Fixed: with comments off, Keel hides only comments, pingbacks, trackbacks and product reviews. WordPress 7.2 Note reactions work again (adding one caused a PHP fatal error), WooCommerce order notes show again, and Export and Erase Personal Data include stored comments. Developers can change the hidden types with the `keel_hidden_comment_types` filter.
@@ -361,6 +365,9 @@ Keel is free and will stay free. If it saves you an afternoon of securing a new 
 Entries for 0.6.3 and earlier are in `changelog.txt` in the plugin’s repository: [https://github.com/newlocalmedia/Keel/blob/main/changelog.txt](https://github.com/newlocalmedia/Keel/blob/main/changelog.txt). Versions before 0.5.9 were not published to the directory; their entries are the development history that led to the first release.
 
 == Upgrade Notice ==
+
+= 0.13.1 =
+With the Front-End Admin Bar set to Auto-hide, a sticky header no longer leaves a blank strip above it while the toolbar is hidden. Saved settings carry over.
 
 = 0.13.0 =
 With comments off, WordPress 7.2 Note reactions and WooCommerce order notes work again. New opt-in Script Policy lists in your browser’s console the scripts Keel’s policy would not allow, and blocks nothing. Saved settings carry over.
