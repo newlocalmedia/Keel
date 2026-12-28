@@ -1,3 +1,8 @@
+## 0.13.1 (2026-12-28)
+
+- Documentation: since 0.13.0, taking `note` off the `keel_allowed_comment_types` filter no longer closes Notes, because that filter only keeps types open. To close Notes and their reactions while comments are off, add `note` and `reaction` to `keel_hidden_comment_types` and take `note` off `keel_allowed_comment_types`.
+- Fixed: with the Front-End Admin Bar set to Auto-hide, a sticky header no longer leaves a blank strip above it while the toolbar is hidden. The header moves up to the top of the window, and back down when the toolbar returns.
+
 ## 0.13.0 (2026-12-28)
 
 - Added: Script Policy, an opt-in report-only Content-Security-Policy for public pages. It blocks nothing. The browser console lists each script Keel’s policy would not allow; scripts served from this site are allowed and not reported. Off-site scripts are allowed by path and inline scripts by hash, each kept only if that script reaches the page. Pages over 1 MB, or whose policy header would pass 8 KB, get no policy, and Site Health says so. Needs WordPress 6.9.
