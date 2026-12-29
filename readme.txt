@@ -5,7 +5,7 @@ Tags: security, updates, xml-rpc, disable comments, hardening
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.13.1
+Stable tag: 0.13.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -230,6 +230,11 @@ Keel is free and will stay free. If it saves you an afternoon of securing a new 
 
 == Changelog ==
 
+= 0.13.2 =
+* Changed: the Script Policy setting no longer says it “blocks nothing yet.” It reports only, and whether Keel will ever offer a blocking mode is still to be decided.
+* Added: the readme says Keel Defaults is not affiliated with Keel Speed & Security or KeelLayer.
+* Fixed: on an installation with more than one network, deleting Keel now removes its network options from every network, not only the current one.
+
 = 0.13.1 =
 * Documentation: since 0.13.0, taking `note` off the `keel_allowed_comment_types` filter no longer closes Notes, because that filter only keeps types open. To close Notes and their reactions while comments are off, add `note` and `reaction` to `keel_hidden_comment_types` and take `note` off `keel_allowed_comment_types`.
 * Fixed: with the Front-End Admin Bar set to Auto-hide, a sticky header no longer leaves a blank strip above it while the toolbar is hidden. The header moves up to the top of the window, and back down when the toolbar returns.
@@ -367,6 +372,9 @@ Keel is free and will stay free. If it saves you an afternoon of securing a new 
 Entries for 0.6.3 and earlier are in `changelog.txt` in the plugin’s repository: [https://github.com/newlocalmedia/Keel/blob/main/changelog.txt](https://github.com/newlocalmedia/Keel/blob/main/changelog.txt). Versions before 0.5.9 were not published to the directory; their entries are the development history that led to the first release.
 
 == Upgrade Notice ==
+
+= 0.13.2 =
+Deleting Keel now cleans up every network on a multi-network installation. Saved settings carry over.
 
 = 0.13.1 =
 With the Front-End Admin Bar set to Auto-hide, a sticky header no longer leaves a blank strip above it while the toolbar is hidden. Saved settings carry over.

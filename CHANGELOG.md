@@ -1,3 +1,9 @@
+## 0.13.2 (2026-12-28)
+
+- Changed: the Script Policy setting no longer says it “blocks nothing yet.” It reports only, and whether Keel will ever offer a blocking mode is still to be decided.
+- Added: the readme says Keel Defaults is not affiliated with Keel Speed & Security or KeelLayer.
+- Fixed: on an installation with more than one network, deleting Keel now removes its network options from every network, not only the current one.
+
 ## 0.13.1 (2026-12-28)
 
 - Documentation: since 0.13.0, taking `note` off the `keel_allowed_comment_types` filter no longer closes Notes, because that filter only keeps types open. To close Notes and their reactions while comments are off, add `note` and `reaction` to `keel_hidden_comment_types` and take `note` off `keel_allowed_comment_types`.
