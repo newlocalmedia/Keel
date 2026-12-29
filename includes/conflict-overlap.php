@@ -177,6 +177,45 @@ function keel_defaults_hook_setting_names( array $hooks ) {
 }
 
 /**
+ * Whether another plugin's callback can only agree with Keel.
+ *
+ * Such a callback narrows the value it is handed and can never undo Keel's
+ * answer, whatever order the callbacks run in, so reporting it would send
+ * somebody to investigate a plugin that works alongside this one.
+ *
+ * A callback qualifies only by its name, the hook, and the file PHP loaded it
+ * from, all three, so another plugin declaring the same name is still
+ * reported, and so is any other callback the same plugin adds. Nothing is read
+ * from disk and the callback is never called. If the plugin later changes what
+ * the function does, the divergence check still reports a value that differs
+ * from Keel's.
+ *
+ * @param string $hook     Policy hook.
+ * @param mixed  $callback Registered callback.
+ * @return bool
+ */
+function keel_defaults_callback_only_agrees( $hook, $callback ) {
+	$reviewed = array(
+		// Jetpack 16.5 on WordPress 7.2+ returns `$enabled && …`. Keel answers
+		// this hook only with false, which stays false.
+		'wp_enable_random_content_redirect' => array(
+			'jetpack_random_redirect_core_compat' => array( 'jetpack', '/modules/theme-tools/random-redirect-core-compat.php' ),
+		),
+	);
+
+	if ( ! is_string( $callback ) || ! isset( $reviewed[ $hook ][ $callback ] ) ) {
+		return false;
+	}
+
+	list( $plugin, $suffix ) = $reviewed[ $hook ][ $callback ];
+
+	$file  = wp_normalize_path( keel_defaults_callback_file( $callback ) );
+	$owner = keel_defaults_callback_plugin_dir( $callback );
+
+	return $owner === $plugin && str_ends_with( $file, $suffix );
+}
+
+/**
  * Other plugins competing for the policies Keel sets.
  *
  * Only structural overlaps on authoritative hooks are returned. No registered
@@ -252,7 +291,7 @@ function keel_defaults_policy_overlap_report( $refresh = false ) {
 		$unattributed = false;
 		foreach ( $wp_filter[ $hook ]->callbacks as $priority => $callbacks ) {
 			foreach ( $callbacks as $registered ) {
-				if ( empty( $registered['function'] ) ) {
+				if ( empty( $registered['function'] ) || keel_defaults_callback_only_agrees( $hook, $registered['function'] ) ) {
 					continue;
 				}
 				$id        = keel_defaults_callable_id( $registered['function'] );
