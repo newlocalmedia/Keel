@@ -114,7 +114,7 @@ function get_option( $key, $default = false ) {
 function wp_is_random_content_redirect_enabled() { return true; }
 
 /** Minimal WP_Hook-compatible registry; running it would call the callbacks. */
-class Keel_Test_Hook {
+class Keel_Test_Jetpack_Hook {
 	public $callbacks = array();
 	public function __construct( array $callbacks ) { $this->callbacks = $callbacks; }
 	public function apply_filters( $value, $args ) {
@@ -253,7 +253,7 @@ function keel_test_overlap( $hook, array $by_priority ) {
 			);
 		}
 	}
-	$GLOBALS['wp_filter'] = array( $hook => new Keel_Test_Hook( $callbacks ) );
+	$GLOBALS['wp_filter'] = array( $hook => new Keel_Test_Jetpack_Hook( $callbacks ) );
 	$report               = keel_defaults_policy_overlap_report( true );
 
 	return array(
@@ -309,7 +309,7 @@ keel_assert(
 
 // Site Health has nothing to send anybody to.
 $GLOBALS['wp_filter'] = array(
-	$random_hook => new Keel_Test_Hook(
+	$random_hook => new Keel_Test_Jetpack_Hook(
 		array(
 			10 => array(
 				array( 'function' => 'keel_defaults_return_false' ),
