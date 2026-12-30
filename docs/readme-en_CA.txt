@@ -41,6 +41,7 @@ Keel Defaults is not affiliated with Keel Speed & Security or KeelLayer.
 **Makes WordPress easier to manage**
 
 * **Shows you what it is doing.** One Site Health page lists every setting and its current state. Keel flags where another plugin overlaps with one of its settings and tells you when a setting is not taking effect.
+* **Turns comments off without breaking Notes or your store.** Visitor comments, pingbacks, and trackbacks are closed and hidden, and their screens stay shut. Block editor Notes, WooCommerce order notes, and WordPress’s personal data export and erase tools keep working. WooCommerce product reviews are comments too, so they are hidden with the rest; the settings guide shows how to keep them.
 * **Replaces a pile of single-purpose plugins.** Disabling comments, the emoji script, attachment pages, or XML-RPC (an older way for apps to publish to your site), or switching to the Classic editor, usually takes one plugin each. Keel does it all from one screen.
 * **Keeps a multisite network consistent.** A Super Admin sets chosen defaults for every site from one Network Policy screen and leaves the rest to each site. Each site’s own choices come back when the policy is lifted.
 * **Hands support a clean report.** Download Keel’s settings and checks to share with your developer or host. The report has no user data or site details in it.
