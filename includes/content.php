@@ -564,8 +564,12 @@ function keel_defaults_suppress_comment_blocks( $block_content, $block ) {
  * for anyone who types the URL, and lists every stored comment. Send it to
  * the dashboard, as Agency Experience does.
  *
- * A request for one type that "comments off" leaves alone (a plugin linking
- * to its own list with `comment_type=`) still opens.
+ * Every request is sent away, whatever `comment_type` it names. The screen
+ * runs its bulk actions before it builds the filtered list, and Empty Spam
+ * and Empty Trash select rows by status alone, so a list opened for one
+ * visible type could still change or delete hidden comments. Core also
+ * ignores some type values (`note`, `reaction`) and lists every type for
+ * them. Notes and WooCommerce order notes have screens of their own.
  *
  * @return void
  */
@@ -573,13 +577,6 @@ function keel_defaults_close_comments_screen() {
 	global $pagenow;
 
 	if ( 'edit-comments.php' !== $pagenow ) {
-		return;
-	}
-
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only routing check; nothing is changed.
-	$type = isset( $_GET['comment_type'] ) ? sanitize_key( wp_unslash( $_GET['comment_type'] ) ) : '';
-
-	if ( '' !== $type && ! keel_defaults_is_hidden_comment_type( $type ) ) {
 		return;
 	}
 
@@ -608,22 +605,29 @@ function keel_defaults_close_edit_comment_screen() {
 		return;
 	}
 
-	// phpcs:disable WordPress.Security.NonceVerification -- Only reads the ID to decide whether to refuse; core checks the nonce for any change.
-	$id = 0;
-	if ( isset( $_REQUEST['c'] ) ) {
-		$id = absint( $_REQUEST['c'] );
-	} elseif ( isset( $_POST['comment_ID'] ) ) {
-		$id = absint( $_POST['comment_ID'] );
-	}
+	/*
+	 * Core reads `c` for every action except saving an edit, which reads the
+	 * posted `comment_ID`. Check both, and refuse when either names a hidden
+	 * comment, so a request that puts a Note in one and a comment in the
+	 * other can't reach the comment through the one core uses.
+	 */
+	// phpcs:disable WordPress.Security.NonceVerification -- Only reads the IDs to decide whether to refuse; core checks the nonce for any change.
+	$ids = array(
+		isset( $_REQUEST['c'] ) && is_scalar( $_REQUEST['c'] ) ? absint( $_REQUEST['c'] ) : 0,
+		isset( $_POST['comment_ID'] ) && is_scalar( $_POST['comment_ID'] ) ? absint( $_POST['comment_ID'] ) : 0,
+	);
 	// phpcs:enable WordPress.Security.NonceVerification
 
-	if ( ! $id ) {
-		return;
+	$hidden = false;
+	foreach ( array_unique( array_filter( $ids ) ) as $id ) {
+		$comment = get_comment( $id );
+		if ( $comment instanceof WP_Comment && keel_defaults_is_hidden_comment_type( $comment->comment_type ) ) {
+			$hidden = true;
+			break;
+		}
 	}
 
-	$comment = get_comment( $id );
-
-	if ( ! $comment instanceof WP_Comment || ! keel_defaults_is_hidden_comment_type( $comment->comment_type ) ) {
+	if ( ! $hidden ) {
 		return;
 	}
 
@@ -632,6 +636,27 @@ function keel_defaults_close_edit_comment_screen() {
 		'',
 		array( 'response' => 403 )
 	);
+}
+
+/**
+ * Skip the classic Recent Comments widget while comments are disabled.
+ *
+ * Its query finds nothing, so it would print a heading over an empty list.
+ * The widget stays registered rather than unregistered: an unregistered
+ * widget's sidebar placement can be dropped when WordPress reconciles
+ * sidebars (the block widget editor does this on load), so turning comments
+ * back on would leave it under Inactive Widgets.
+ *
+ * @param array|false $instance Widget settings, or false to skip it.
+ * @param WP_Widget   $widget   The widget being displayed.
+ * @return array|false
+ */
+function keel_defaults_skip_recent_comments_widget( $instance, $widget ) {
+	if ( $widget instanceof WP_Widget_Recent_Comments ) {
+		return false;
+	}
+
+	return $instance;
 }
 
 /**

@@ -412,13 +412,9 @@ function keel_defaults_bootstrap() {
 		);
 
 		// The classic Recent Comments widget finds nothing, so it prints a
-		// heading over an empty list. Unregister it, as Agency Experience does.
-		add_action(
-			'widgets_init',
-			function () {
-				unregister_widget( 'WP_Widget_Recent_Comments' );
-			}
-		);
+		// heading over an empty list. Skip it rather than unregister it, so
+		// its place in the sidebar survives.
+		add_filter( 'widget_display_callback', 'keel_defaults_skip_recent_comments_widget', 10, 2 );
 
 		// Answer comment queries as empty. comments_array only covers the theme's
 		// comment template; without this, /wp/v2/comments still serves every
