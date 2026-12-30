@@ -68,6 +68,15 @@ function keel_defaults_site_health_tests( $tests ) {
 		);
 	}
 
+	// Only where WooCommerce is active and Keel is hiding its product reviews.
+	// Every other site has nothing to learn from it.
+	if ( keel_defaults_reviews_hidden() ) {
+		$tests['direct']['keel_defaults_product_reviews'] = array(
+			'label' => __( 'Product reviews', 'keel-defaults' ),
+			'test'  => 'keel_defaults_site_health_product_reviews',
+		);
+	}
+
 	// One answer per installation: on a network the updater and its policy are
 	// network-wide, so only the main site reports them.
 	if ( ! is_multisite() || is_main_site() ) {
@@ -307,6 +316,50 @@ function keel_defaults_site_health_jetpack_xmlrpc() {
 	}
 
 	return $result;
+}
+
+/**
+ * Whether Keel is hiding WooCommerce product reviews right now.
+ *
+ * True when WooCommerce is active, Comments is on, and `review` is still a
+ * hidden type, so a site that lets reviews through with a filter gets false.
+ *
+ * @return bool
+ */
+function keel_defaults_reviews_hidden() {
+	return class_exists( 'WooCommerce' )
+		&& keel_defaults_enabled( 'disable_comments' )
+		&& keel_defaults_is_hidden_comment_type( 'review' );
+}
+
+/**
+ * Site Health note: Comments is hiding WooCommerce product reviews.
+ *
+ * Informational only (status good). A store owner who turned comments off
+ * may not expect reviews to go with them, or the review Edit screens to
+ * close, so this says what is hidden and how to bring reviews back.
+ *
+ * @return array
+ */
+function keel_defaults_site_health_product_reviews() {
+	return array(
+		'label'       => __( 'WooCommerce product reviews are hidden while comments are off', 'keel-defaults' ),
+		'status'      => 'good',
+		'badge'       => array(
+			'label' => __( 'Keel', 'keel-defaults' ),
+			'color' => 'blue',
+		),
+		'description' => '<p>' . sprintf(
+			/* translators: %s: link to the Comments setting. */
+			esc_html__( 'WooCommerce stores product reviews as comments, so the %s setting hides them too. Nothing is deleted, but reviews do not show on product pages, customers cannot leave new ones, and their Edit screens are closed.', 'keel-defaults' ),
+			keel_defaults_setting_link( 'disable_comments', __( 'Comments', 'keel-defaults' ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by keel_defaults_setting_link(), which escapes both halves.
+		) . '</p><p>' . sprintf(
+			/* translators: %s: the keel_allowed_comment_types filter name. */
+			esc_html__( 'To keep reviews while comments stay off, add review to the %s filter.', 'keel-defaults' ),
+			'<code>keel_allowed_comment_types</code>'
+		) . '</p>',
+		'test'        => 'keel_defaults_product_reviews',
+	);
 }
 
 /**

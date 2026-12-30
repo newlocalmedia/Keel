@@ -308,7 +308,18 @@ Installs available WordPress, plugin, and theme language updates. Turn it off an
 
 Switch: “Disable comments, trackbacks, and pingbacks.” On by default.
 
-Closes comments everywhere, hides existing threads, defaults new content to closed, and reports a count of zero. Removes the admin menu, admin-bar node, Recent Comments dashboard widget, comment feeds, and the comment blocks — both from the inserter and from what a block theme renders. Nothing is deleted: turn this off and every comment comes back.
+Closes comments everywhere, hides existing threads, defaults new content to closed, and reports a count of zero. Removes the admin menu, admin-bar node, Recent Comments dashboard widget, the classic Recent Comments widget, comment feeds, and the comment blocks — both from the inserter and from what a block theme renders. The Comments screen redirects to the dashboard, and the Edit Comment screen answers 403 for a hidden comment, so neither opens by URL. Nothing is deleted: turn this off and every comment comes back.
+
+**WooCommerce product reviews are hidden too.** WooCommerce stores reviews as comments of type `review`, so with this on they don't show on product pages, customers can't leave new ones, and a review's Edit screen answers 403. Nothing is deleted. Site Health says so on any site where WooCommerce is active. To keep reviews while comments stay off, add `review` to the `keel_allowed_comment_types` filter:
+
+```php
+add_filter( 'keel_allowed_comment_types', function ( $types ) {
+	$types[] = 'review';
+	return $types;
+} );
+```
+
+Notes, Note reactions and WooCommerce order notes are never hidden: they keep their screens and their own permission checks.
 
 <a id="disable_pingbacks"></a>
 

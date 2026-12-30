@@ -146,7 +146,7 @@ function keel_defaults_strings() {
 		'disable_comments'                => array(
 			'label'     => __( 'Comments', 'keel-defaults' ),
 			'statement' => __( 'Disable comments, trackbacks, and pingbacks', 'keel-defaults' ),
-			'help'      => __( 'Closes and hides comments everywhere, without deleting any.', 'keel-defaults' ),
+			'help'      => __( 'Closes and hides comments everywhere, without deleting any. WooCommerce product reviews are hidden too.', 'keel-defaults' ),
 		),
 		'disable_pingbacks'               => array(
 			'label'     => __( 'Pingbacks On New Posts', 'keel-defaults' ),
