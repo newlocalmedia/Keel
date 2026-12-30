@@ -2,9 +2,9 @@
 /**
  * Print, as JSON, what the database and the in-process renderers say now.
  *
- * Run with `wp eval-file read.php <post> <comment> <note> <marker>`. Reads
- * with plain SQL so no plugin filter can hide a row, then renders the two 7.2
- * blocks and the classic Recent Comments widget as a signed-out visitor.
+ * Run with `wp eval-file read.php <post> <comment> <note> <marker> [<id>,...]`. Reads
+ * with plain SQL so no plugin filter can hide a row, then renders the two
+ * comment blocks (core/post-comments-count and -link, @since 6.9.0) and the classic Recent Comments widget as a signed-out visitor.
  *
  * @package keel-defaults
  */
@@ -21,8 +21,13 @@ $row = static function ( $id ) use ( $wpdb ) {
 $out = array(
 	'comment_row' => $row( $comment ),
 	'note_row'    => $row( $note ),
+	'rows'        => array(),
 	'replies'     => (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->comments} WHERE comment_content LIKE %s", '%reply-' . $wpdb->esc_like( $marker ) . '%' ) ),
 );
+
+foreach ( array_filter( array_map( 'intval', explode( ',', (string) ( $args[4] ?? '' ) ) ) ) as $id ) {
+	$out['rows'][ $id ] = $row( $id ); // null when the row is gone.
+}
 
 wp_set_current_user( 0 );
 $GLOBALS['post'] = get_post( $post );
@@ -30,7 +35,8 @@ setup_postdata( $GLOBALS['post'] );
 $registry = WP_Block_Type_Registry::get_instance();
 foreach ( array( 'post-comments-count', 'post-comments-link' ) as $b ) {
 	$name = "core/$b";
-	if ( ! $registry->is_registered( $name ) && version_compare( get_bloginfo( 'version' ), '7.2', '<' ) ) {
+	// Both blocks are @since 6.9.0 in core; only a core that lacks one is n/a.
+	if ( ! $registry->is_registered( $name ) && ! file_exists( ABSPATH . WPINC . "/blocks/$b/block.json" ) ) {
 		$out[ "block_$b" ] = 'n/a';
 		continue;
 	}
