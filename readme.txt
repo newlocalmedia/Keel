@@ -5,7 +5,7 @@ Tags: security, updates, xml-rpc, disable comments, hardening
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.13.2
+Stable tag: 0.13.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -230,6 +230,11 @@ Keel is free and will stay free. If it saves you an afternoon of securing a new 
 
 == Changelog ==
 
+= 0.13.3 =
+* Fixed: with comments off, the quick Reply, Approve and Reply, Quick Edit, Approve, Unapprove, Spam, Trash, Restore and Delete actions behind the Comments screens, and WooCommerce’s order-note delete, no longer change a hidden comment when someone sends the request by hand. Notes, reactions, WooCommerce order notes and any comment type a site keeps visible work as before.
+* Fixed: with comments off, the Comments and Edit Comment screens no longer open by URL for comments (Notes still open), the WordPress 7.2 comment count and comment link blocks are hidden, and the classic Recent Comments widget no longer leaves an empty heading. WooCommerce product reviews stay hidden with comments, and their Edit screens are closed too; the settings guide, the Comments help and a new Site Health note (only where WooCommerce is active) now say so and explain how to keep reviews.
+* Fixed: Site Health no longer names Jetpack as a rival for random post redirects. Its callback can only keep redirects off.
+
 = 0.13.2 =
 * Changed: the Script Policy setting no longer says it “blocks nothing yet.” It reports only, and whether Keel will ever offer a blocking mode is still to be decided.
 * Added: the readme says Keel Defaults is not affiliated with Keel Speed & Security or KeelLayer.
@@ -364,14 +369,12 @@ Keel is free and will stay free. If it saves you an afternoon of securing a new 
 * Fixed: the admin menu width slider stopped previewing the change as you dragged it, on any site that had a width saved. The preview was still there; Keel’s own saved rule was overriding it, because that rule is marked important and the preview was not. The preview now outranks it, as it was always meant to.
 * Documentation: the FAQ now states a limit that was unstated. Keel reports a setting that is not taking effect by watching WordPress filters. A plugin, theme or host that restyles the admin with CSS registers no filter, so there is nothing to observe - the admin menu width is the usual case, and a managed host styling the admin to its own design is not a conflict Keel can see or should fight.
 
-= 0.6.4 =
-* Fixed: the admin menu width slider offered “WordPress default (160px)” as its first stop, but that stop set no width at all - it only made Keel stand down. On a site where a theme, a host, or another plugin had widened the menu, it was the stop you would reach for and the one guaranteed to do nothing. There is now an explicit 160px stop that asserts core’s width, and the first stop says what it does: “Leave unchanged.”
-* Fixed: the conflict notice reported settings shared with callbacks it could not trace and sent you to Site Health, where there were no open issues. The finding was there, but filed under a passing test - green, collapsed, and headed “No attributable policy overlap was found.” Untraceable overlaps are now reported as a recommendation, so the notice and Site Health describe the same site.
-* Changed: the conflict notice names Keel, drops a sentence the link beneath it already made, and says settings “may be contested” rather than asserting a contest the Site Health test itself declines to assert.
-
-Entries for 0.6.3 and earlier are in `changelog.txt` in the plugin’s repository: [https://github.com/newlocalmedia/Keel/blob/main/changelog.txt](https://github.com/newlocalmedia/Keel/blob/main/changelog.txt). Versions before 0.5.9 were not published to the directory; their entries are the development history that led to the first release.
+Entries for 0.6.4 and earlier are in `changelog.txt` in the plugin’s repository: [https://github.com/newlocalmedia/Keel/blob/main/changelog.txt](https://github.com/newlocalmedia/Keel/blob/main/changelog.txt). Versions before 0.5.9 were not published to the directory; their entries are the development history that led to the first release.
 
 == Upgrade Notice ==
+
+= 0.13.3 =
+With comments off, a hidden comment can no longer be replied to, approved, edited or trashed by a hand-sent request, and the comment screens, two WordPress 7.2 comment blocks and the Recent Comments widget stay closed. Saved settings carry over.
 
 = 0.13.2 =
 Deleting Keel now cleans up every network on a multi-network installation. Saved settings carry over.
