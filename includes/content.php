@@ -521,7 +521,9 @@ function keel_defaults_comment_blocks() {
 			'core/comments-title',
 			'core/latest-comments',
 			'core/post-comments',
+			'core/post-comments-count',
 			'core/post-comments-form',
+			'core/post-comments-link',
 		)
 	);
 }
@@ -553,6 +555,102 @@ function keel_defaults_suppress_comment_blocks( $block_content, $block ) {
 	}
 
 	return $block_content;
+}
+
+/**
+ * Close the Comments admin screen while comments are disabled.
+ *
+ * Removing the menu item only hides the link. edit-comments.php still opens
+ * for anyone who types the URL, and lists every stored comment. Send it to
+ * the dashboard, as Agency Experience does.
+ *
+ * Every request is sent away, whatever `comment_type` it names. The screen
+ * runs its bulk actions before it builds the filtered list, and Empty Spam
+ * and Empty Trash select rows by status alone, so a list opened for one
+ * visible type could still change or delete hidden comments. Core also
+ * ignores some type values (`note`, `reaction`) and lists every type for
+ * them. Notes and WooCommerce order notes have screens of their own.
+ *
+ * @return void
+ */
+function keel_defaults_close_comments_screen() {
+	global $pagenow;
+
+	if ( 'edit-comments.php' !== $pagenow ) {
+		return;
+	}
+
+	wp_safe_redirect( admin_url() );
+	exit;
+}
+
+/**
+ * Close the Edit Comment screen for the comment types "comments off" hides.
+ *
+ * The comment.php screen opens by URL even with the menu gone, and shows the
+ * stored comment. Every single-comment action there (edit, the approve, spam, trash
+ * and delete confirmations, and saving an edit) names its comment as `c` or
+ * `comment_ID`, so the type check covers all of them.
+ *
+ * Only hidden types are refused. A Note, or another type the setting leaves
+ * alone, keeps its Edit screen; refusing every type, as Turn Comments Off does,
+ * breaks those links for plugins that rely on them.
+ *
+ * @return void
+ */
+function keel_defaults_close_edit_comment_screen() {
+	global $pagenow;
+
+	if ( 'comment.php' !== $pagenow ) {
+		return;
+	}
+
+	/*
+	 * Check the comment core will act on. Saving an edit (`editedcomment`)
+	 * reads only the posted `comment_ID`; every other action reads `c`.
+	 * Reading the other one would refuse a Note's save because of an
+	 * unrelated ID in `c`, or let a hidden comment's save through.
+	 */
+	// phpcs:disable WordPress.Security.NonceVerification -- Only reads the action and ID to decide whether to refuse; core checks the nonce for any change.
+	$action = isset( $_REQUEST['action'] ) && is_scalar( $_REQUEST['action'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['action'] ) ) : '';
+	$field  = 'editedcomment' === $action ? 'comment_ID' : 'c';
+	$source = 'editedcomment' === $action ? $_POST : $_REQUEST;
+	$id     = isset( $source[ $field ] ) && is_scalar( $source[ $field ] ) ? absint( $source[ $field ] ) : 0;
+	// phpcs:enable WordPress.Security.NonceVerification
+
+	$comment = $id ? get_comment( $id ) : null;
+	$hidden  = $comment instanceof WP_Comment && keel_defaults_is_hidden_comment_type( $comment->comment_type );
+
+	if ( ! $hidden ) {
+		return;
+	}
+
+	wp_die(
+		esc_html__( 'Comments are closed on this site.', 'keel-defaults' ),
+		'',
+		array( 'response' => 403 )
+	);
+}
+
+/**
+ * Skip the classic Recent Comments widget while comments are disabled.
+ *
+ * Its query finds nothing, so it would print a heading over an empty list.
+ * The widget stays registered rather than unregistered: an unregistered
+ * widget's sidebar placement can be dropped when WordPress reconciles
+ * sidebars (the block widget editor does this on load), so turning comments
+ * back on would leave it under Inactive Widgets.
+ *
+ * @param array|false $instance Widget settings, or false to skip it.
+ * @param WP_Widget   $widget   The widget being displayed.
+ * @return array|false
+ */
+function keel_defaults_skip_recent_comments_widget( $instance, $widget ) {
+	if ( $widget instanceof WP_Widget_Recent_Comments ) {
+		return false;
+	}
+
+	return $instance;
 }
 
 /**

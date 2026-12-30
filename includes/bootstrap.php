@@ -367,6 +367,11 @@ function keel_defaults_bootstrap() {
 			}
 		);
 
+		// Hiding the menu is not access control. Close the Comments screen and
+		// the Edit Comment screen for hidden types, so neither opens by URL.
+		add_action( 'admin_init', 'keel_defaults_close_comments_screen' );
+		add_action( 'admin_init', 'keel_defaults_close_edit_comment_screen' );
+
 		add_action(
 			'wp_before_admin_bar_render',
 			function () {
@@ -405,6 +410,11 @@ function keel_defaults_bootstrap() {
 				remove_meta_box( 'dashboard_recent_comments', 'dashboard', 'normal' );
 			}
 		);
+
+		// The classic Recent Comments widget finds nothing, so it prints a
+		// heading over an empty list. Skip it rather than unregister it, so
+		// its place in the sidebar survives.
+		add_filter( 'widget_display_callback', 'keel_defaults_skip_recent_comments_widget', 10, 2 );
 
 		// Answer comment queries as empty. comments_array only covers the theme's
 		// comment template; without this, /wp/v2/comments still serves every

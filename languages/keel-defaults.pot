@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-27T22:41:15+00:00\n"
+"POT-Creation-Date: 2026-12-30T08:43:41+00:00\n"
 "Project-Id-Version: Keel Defaults – Security Hardening & Update Control 0.13.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/keel-defaults\n"
 "X-Domain: keel-defaults\n"
@@ -52,8 +52,8 @@ msgstr ""
 #: includes/csp.php:743
 #: includes/identity-exposure.php:418
 #: includes/registration-audit.php:207
-#: includes/site-health.php:126
-#: includes/site-health.php:535
+#: includes/site-health.php:135
+#: includes/site-health.php:588
 #: includes/update-blocking.php:368
 msgid "Security"
 msgstr ""
@@ -186,9 +186,9 @@ msgid "URL"
 msgstr ""
 
 #: includes/admin-ux.php:531
-#: includes/autoload-diagnostics.php:251
-#: includes/autoload-diagnostics.php:304
-#: includes/autoload-diagnostics.php:418
+#: includes/autoload-diagnostics.php:250
+#: includes/autoload-diagnostics.php:303
+#: includes/autoload-diagnostics.php:417
 #: includes/cron-diagnostics.php:140
 #: includes/cron-presentation.php:31
 #: includes/extension-updates.php:247
@@ -237,19 +237,19 @@ msgid "If this is the live site, change the %3$s line in %1$s to production. A l
 msgstr ""
 
 #: includes/admin-ux.php:1139
-#: includes/site-health.php:152
+#: includes/site-health.php:161
 #: includes/strings.php:266
 msgid "Environment"
 msgstr ""
 
 #: includes/admin-ux.php:1146
-#: includes/site-health.php:189
+#: includes/site-health.php:198
 msgid "Keel’s environment override is being ignored on this site."
 msgstr ""
 
 #. translators: 1: environment name, such as production. 2: the host the override was chosen on. 3: this site's host. 4: link to the Environment setting.
 #: includes/admin-ux.php:1150
-#: includes/site-health.php:157
+#: includes/site-health.php:166
 #, php-format
 msgid "It says %1$s, but it was chosen on %2$s and this site is %3$s — most likely a copy of that site’s database. Keel is using the automatic environment instead, so a copy does not send real mail as if it were the live site. Choose the %4$s again here if this site needs one."
 msgstr ""
@@ -260,7 +260,7 @@ msgstr ""
 
 #. translators: 1: environment name, such as local. 2: the site's address. 3: WP_ENVIRONMENT_TYPE.
 #: includes/admin-ux.php:1170
-#: includes/site-health.php:181
+#: includes/site-health.php:190
 #, php-format
 msgid "%3$s is set to %1$s, but this site is served from %2$s. Keel treats the site as %1$s, which can hold back its email, and other plugins may turn features off on a site they think is local."
 msgstr ""
@@ -277,21 +277,21 @@ msgstr ""
 
 #. translators: 1: environment Keel uses, such as production. 2: environment WordPress reports, such as local.
 #: includes/admin-ux.php:1201
-#: includes/site-health.php:200
+#: includes/site-health.php:209
 #, php-format
 msgid "Keel treats this site as %1$s, but WordPress still says %2$s. The setting changes only Keel: WordPress, Jetpack and other plugins still read the label, so they may keep features off — on WordPress.com, for one, a site labeled local stops accepting pingbacks."
 msgstr ""
 
 #. translators: %s: link to the Environment setting.
 #: includes/admin-ux.php:1212
-#: includes/site-health.php:205
+#: includes/site-health.php:214
 #, php-format
 msgid "Once it is fixed, set Keel’s %s back to Automatic."
 msgstr ""
 
 #. translators: 1: environment name, such as production. 2: link to the Environment setting.
 #: includes/admin-ux.php:1229
-#: includes/site-health.php:223
+#: includes/site-health.php:232
 #, php-format
 msgid "Keel’s %2$s is set to %1$s, which is what this site reports anyway. Consider setting it back to Automatic, so Keel follows the site if it ever changes — a leftover Production, for example, would go on sending mail from a copy that is meant to be staging."
 msgstr ""
@@ -307,130 +307,131 @@ msgid "%3$s is set to %1$s for every site in the network, but the main site is s
 msgstr ""
 
 #. translators: %s: URL of the current user's profile screen.
-#: includes/admin-ux.php:1640
+#: includes/admin-ux.php:1674
 #, php-format
 msgid "Your profile has “Show Toolbar when viewing site” turned off, so WordPress shows you no toolbar on the site for Keel to auto-hide. To try Auto-hide yourself, turn it on in <a href=\"%s\">your profile</a>."
 msgstr ""
 
 #: includes/autoload-diagnostics.php:24
-#: includes/autoload-diagnostics.php:339
+#: includes/autoload-diagnostics.php:338
 msgid "Largest autoloaded options"
 msgstr ""
 
-#: includes/autoload-diagnostics.php:253
-#: includes/autoload-diagnostics.php:306
+#: includes/autoload-diagnostics.php:252
+#: includes/autoload-diagnostics.php:305
 msgid "No unambiguous name-based attribution."
 msgstr ""
 
-#: includes/autoload-diagnostics.php:263
+#: includes/autoload-diagnostics.php:262
 #: includes/password-login-screening.php:666
 #: includes/settings-page.php:24
 #: includes/settings-page.php:754
 #: includes/shortcodes.php:229
-#: includes/site-health.php:168
-#: includes/site-health.php:272
-#: includes/site-health.php:652
-#: includes/site-health.php:787
+#: includes/site-health.php:177
+#: includes/site-health.php:281
+#: includes/site-health.php:349
+#: includes/site-health.php:705
+#: includes/site-health.php:840
 #: includes/update-timeline.php:20
 msgid "Keel"
 msgstr ""
 
-#: includes/autoload-diagnostics.php:265
+#: includes/autoload-diagnostics.php:264
 msgid "A name Keel stores and removes on uninstall; other code can still modify it."
 msgstr ""
 
-#: includes/autoload-diagnostics.php:278
+#: includes/autoload-diagnostics.php:277
 #: includes/cron-diagnostics.php:122
 msgid "WordPress core"
 msgstr ""
 
-#: includes/autoload-diagnostics.php:280
+#: includes/autoload-diagnostics.php:279
 msgid "Known core option name; other code can still modify it."
 msgstr ""
 
-#: includes/autoload-diagnostics.php:280
+#: includes/autoload-diagnostics.php:279
 msgid "Known core transient name; other code can still modify it."
 msgstr ""
 
-#: includes/autoload-diagnostics.php:289
+#: includes/autoload-diagnostics.php:288
 msgid "Core theme-mods naming identifies an installed theme."
 msgstr ""
 
-#: includes/autoload-diagnostics.php:328
+#: includes/autoload-diagnostics.php:327
 msgid "Name matches an installed plugin slug, not a verified writer. At most 200 plugins are considered."
 msgstr ""
 
-#: includes/autoload-diagnostics.php:342
+#: includes/autoload-diagnostics.php:341
 #: includes/cron-presentation.php:48
 #: includes/strings.php:327
 msgid "Performance"
 msgstr ""
 
-#: includes/autoload-diagnostics.php:381
+#: includes/autoload-diagnostics.php:380
 msgid "Another collector is starting. Recheck Site Health shortly."
 msgstr ""
 
-#: includes/autoload-diagnostics.php:386
+#: includes/autoload-diagnostics.php:385
 msgid "Autoload attribution is being collected"
 msgstr ""
 
-#: includes/autoload-diagnostics.php:388
+#: includes/autoload-diagnostics.php:387
 msgid "Autoload attribution could not be collected"
 msgstr ""
 
-#: includes/autoload-diagnostics.php:391
+#: includes/autoload-diagnostics.php:390
 msgid "Autoload attribution is partial"
 msgstr ""
 
-#: includes/autoload-diagnostics.php:393
+#: includes/autoload-diagnostics.php:392
 msgid "Metadata only: option names and byte sizes, never values. Size alone does not prove waste. These are the largest observed entries, not a list of options safe to delete."
 msgstr ""
 
 #. translators: 1: option rows examined, 2: autoloaded rows seen, 3: snapshot timestamp in UTC.
-#: includes/autoload-diagnostics.php:396
+#: includes/autoload-diagnostics.php:395
 #, php-format
 msgid "Examined %1$d option rows; observed %2$d autoloaded options. Snapshot: %3$s UTC."
 msgstr ""
 
-#: includes/autoload-diagnostics.php:402
+#: includes/autoload-diagnostics.php:401
 msgid "This is a partial scan, not a whole-database ranking. Each job processes up to 250 rows plus one lookahead; a scan stops at 10,000 rows or ten minutes. Background scheduling may delay collection; a pending scan does not prove cron is broken. Recheck Site Health for progress."
 msgstr ""
 
-#: includes/autoload-diagnostics.php:405
+#: includes/autoload-diagnostics.php:404
 msgid "The metadata query failed. No option values were changed. Try again after the five-minute error cache expires."
 msgstr ""
 
-#: includes/autoload-diagnostics.php:408
+#: includes/autoload-diagnostics.php:407
 msgid "Largest observed autoloaded options"
 msgstr ""
 
-#: includes/autoload-diagnostics.php:409
+#: includes/autoload-diagnostics.php:408
 msgid "Option"
 msgstr ""
 
-#: includes/autoload-diagnostics.php:409
+#: includes/autoload-diagnostics.php:408
 msgid "Bytes"
 msgstr ""
 
-#: includes/autoload-diagnostics.php:409
+#: includes/autoload-diagnostics.php:408
 msgid "Probable owner"
 msgstr ""
 
-#: includes/autoload-diagnostics.php:409
+#: includes/autoload-diagnostics.php:408
 msgid "Confidence and evidence"
 msgstr ""
 
-#: includes/autoload-diagnostics.php:416
+#: includes/autoload-diagnostics.php:415
 #: includes/cron-presentation.php:29
 msgid "High"
 msgstr ""
 
-#: includes/autoload-diagnostics.php:417
+#: includes/autoload-diagnostics.php:416
 #: includes/cron-presentation.php:30
 msgid "Low"
 msgstr ""
 
-#: includes/autoload-diagnostics.php:424
+#: includes/autoload-diagnostics.php:423
 msgid "Review the probable component’s settings or ask its maintainer before changing autoload behavior. Confirm ownership and purpose first. This report never deletes options or changes their autoload flags. Completed snapshots are cached for up to one hour; collection is not transactional, so concurrent writes can change the result."
 msgstr ""
 
@@ -909,12 +910,12 @@ msgid "Your theme may influence some of the same settings as Keel: %s"
 msgstr ""
 
 #: includes/conflict-notices.php:197
-#: includes/site-health.php:938
+#: includes/site-health.php:991
 msgid "These plugins add filters on the same WordPress hooks as some Keel settings, where the last plugin to run can override the others. Although sharing a hook is not definitive evidence of a conflict, you should check that their settings and Keel's are set up to achieve complementary outcomes."
 msgstr ""
 
 #: includes/conflict-notices.php:201
-#: includes/site-health.php:922
+#: includes/site-health.php:975
 msgid "Your theme adds filters on the same WordPress hooks as some Keel settings, where whichever runs last can override the other. Although sharing a hook is not definitive evidence of a conflict, you should check that your theme's settings and Keel's are set up to achieve complementary outcomes."
 msgstr ""
 
@@ -942,7 +943,8 @@ msgstr ""
 msgid "Site Contributor"
 msgstr ""
 
-#: includes/content.php:217
+#: includes/content.php:496
+#: includes/content.php:631
 msgid "Comments are closed on this site."
 msgstr ""
 
@@ -1025,6 +1027,7 @@ msgstr ""
 msgid "Examined %d event instances. Up to five observations per table: over fifteen minutes late, or recurring more often than every five minutes. These are review thresholds, not failures or evidence of unnecessary work."
 msgstr ""
 
+#. translators: %d: examined event count.
 #: includes/cron-presentation.php:102
 msgid "Most overdue observed events"
 msgstr ""
@@ -1203,7 +1206,7 @@ msgid "Auto-updates on"
 msgstr ""
 
 #: includes/extension-updates.php:247
-#: includes/site-health.php:324
+#: includes/site-health.php:377
 msgid "Off"
 msgstr ""
 
@@ -1443,32 +1446,32 @@ msgstr ""
 msgid "You do not have permission to set network policy."
 msgstr ""
 
-#: includes/network.php:295
+#: includes/network.php:294
 msgid "Keel — network policy"
 msgstr ""
 
-#: includes/network.php:298
+#: includes/network.php:297
 msgid "Network policy saved."
 msgstr ""
 
-#: includes/network.php:302
+#: includes/network.php:301
 msgid "Tick a setting to decide it for every site on this network. Sites see it as locked and cannot change it. Anything left unticked stays each site's own business, and their saved values are untouched — untick it later and every site returns to exactly what it had."
 msgstr ""
 
-#: includes/network.php:304
+#: includes/network.php:303
 #: includes/settings-page.php:768
 msgid "Each setting has a one-line description below. For the full explanation, open Help at the top of this screen and choose the Settings in Detail tab, which links each setting to its section of the Keel settings guide."
 msgstr ""
 
-#: includes/network.php:307
+#: includes/network.php:306
 msgid "The password rules are the ones most worth setting here. WordPress keeps one user table for the whole network, so a password is checked against whichever site it is set on — without a network policy, the strictest site sets the floor for everyone who changes their password there."
 msgstr ""
 
-#: includes/network.php:360
+#: includes/network.php:359
 msgid "Decide this for the whole network"
 msgstr ""
 
-#: includes/network.php:382
+#: includes/network.php:381
 msgid "Save network policy"
 msgstr ""
 
@@ -2095,7 +2098,7 @@ msgid "Keel hides recognizable residue from readers while keeping enclosed text.
 msgstr ""
 
 #: includes/site-health.php:25
-#: includes/site-health.php:476
+#: includes/site-health.php:529
 msgid "Keel Defaults"
 msgstr ""
 
@@ -2133,414 +2136,439 @@ msgid "Jetpack and XML-RPC"
 msgstr ""
 
 #: includes/site-health.php:75
+msgid "Product reviews"
+msgstr ""
+
+#: includes/site-health.php:84
 msgid "Automatic security releases"
 msgstr ""
 
-#: includes/site-health.php:95
+#: includes/site-health.php:104
 msgid "Covered: failed sign-ins on the login form at wp-login.php (including the session-expired re-login and forms that post to it) and requests on its lost-password form."
 msgstr ""
 
-#: includes/site-health.php:96
+#: includes/site-health.php:105
 msgid "Not covered: registration, the profile and user-edit screens, the reset-link screens, lost-password response time (a real account still takes a little longer), login attempt limiting, REST requests signed with an application password, and the messages of login forms other plugins render through wp_signon(), such as WooCommerce My Account. Those forms still get the evened-out sign-in time. XML-RPC needs nothing from Keel here: WordPress already gives every failed XML-RPC sign-in the same message."
 msgstr ""
 
-#: includes/site-health.php:97
+#: includes/site-health.php:106
 #: includes/strings.php:58
 msgid "Login Answers"
 msgstr ""
 
-#: includes/site-health.php:100
+#: includes/site-health.php:109
 msgid "The login forms don’t confirm which accounts exist"
 msgstr ""
 
-#: includes/site-health.php:101
+#: includes/site-health.php:110
 msgid "Every failed sign-in gets the same message and takes about as long for an unknown account as for a real one, and every password reset request is answered \"Check your email\", whether or not the account exists."
 msgstr ""
 
-#: includes/site-health.php:103
+#: includes/site-health.php:112
 msgid "The login forms confirm which accounts exist"
 msgstr ""
 
 #. translators: %s: link to the Login Answers setting.
-#: includes/site-health.php:106
+#: includes/site-health.php:115
 #, php-format
 msgid "The login form answers an unknown username, an unknown email address and a wrong password differently, and the lost-password form answers differently for real and unknown accounts. Turning on %s gives them one answer."
 msgstr ""
 
-#: includes/site-health.php:119
+#: includes/site-health.php:128
 msgid "This result covers this site only. Every site on the network shares one list of accounts, so any site with Login Answers off still tells visitors which accounts exist on all of them. To cover every site, a Super Admin can set Login Answers under Network Admin → Settings → Network Policy."
 msgstr ""
 
-#: includes/site-health.php:133
-#: includes/site-health.php:542
+#: includes/site-health.php:142
+#: includes/site-health.php:595
 msgid "Review Keel settings"
 msgstr ""
 
 #. translators: %s: environment name, such as production.
-#: includes/site-health.php:165
+#: includes/site-health.php:174
 #, php-format
 msgid "WordPress and Keel agree that this is a %s site"
 msgstr ""
 
-#: includes/site-health.php:171
+#: includes/site-health.php:180
 msgid "Keel’s environment indicator and its non-production email handling use the same environment WordPress reports, so the label you see and what Keel does with email match what other plugins see."
 msgstr ""
 
 #. translators: %s: environment name, such as local.
-#: includes/site-health.php:178
+#: includes/site-health.php:187
 #, php-format
 msgid "This site looks live, but WordPress says it is %s"
 msgstr ""
 
-#: includes/site-health.php:197
+#: includes/site-health.php:206
 msgid "Keel’s Environment setting is covering for a wrong WordPress label"
 msgstr ""
 
-#: includes/site-health.php:214
+#: includes/site-health.php:223
 msgid "Keel’s environment override is being ignored on this site"
 msgstr ""
 
 #. translators: %s: environment Keel uses, such as staging.
-#: includes/site-health.php:235
+#: includes/site-health.php:244
 #, php-format
 msgid "Keel treats this production site as %s and is holding back its email"
 msgstr ""
 
 #. translators: 1: environment Keel uses, such as staging. 2: link to the Environment setting.
-#: includes/site-health.php:238
+#: includes/site-health.php:247
 #, php-format
 msgid "WordPress reports this site as production, but Keel’s %2$s is set to %1$s, and Keel holds back outgoing email on non-production sites. If this is the live site, its password resets, notifications and other email are not being sent. Set the Environment to Automatic or Production if that is not intended."
 msgstr ""
 
 #. translators: 1: environment WordPress reports. 2: environment Keel uses.
-#: includes/site-health.php:248
+#: includes/site-health.php:257
 #, php-format
 msgid "Keel treats this %1$s site as %2$s"
 msgstr ""
 
-#: includes/site-health.php:249
+#: includes/site-health.php:258
 msgid "Keel’s environment indicator and non-production email handling follow Keel’s environment, either because of the Environment setting or because the site is served from a local development address and declares no environment of its own. WordPress core and other plugins still see the environment WordPress reports."
 msgstr ""
 
-#: includes/site-health.php:269
+#: includes/site-health.php:278
 msgid "Jetpack can reach this site over XML-RPC"
 msgstr ""
 
-#: includes/site-health.php:275
+#: includes/site-health.php:284
 msgid "Keel refuses batched XML-RPC requests (system.multicall), which is how WordPress.com manages this site through Jetpack. Requests that Jetpack verifies as signed by WordPress.com are let through, so the connection keeps working. Every other multicall is still refused."
 msgstr ""
 
-#: includes/site-health.php:280
+#: includes/site-health.php:289
 msgid "Batched XML-RPC requests (system.multicall) are allowed on this site, so the requests WordPress.com sends through Jetpack are not affected."
 msgstr ""
 
-#: includes/site-health.php:285
+#: includes/site-health.php:294
 msgid "Jetpack can still report itself as connected while this is happening, because it checks the connection from this site outwards. On WordPress.com, the plugin list, settings changes and other actions on this site will fail."
 msgstr ""
 
-#: includes/site-health.php:289
+#: includes/site-health.php:298
 msgid "Jetpack is connected, but the XML-RPC endpoint is blocked"
 msgstr ""
 
 #. translators: %s: link to the XML-RPC Endpoint setting.
-#: includes/site-health.php:292
+#: includes/site-health.php:301
 #, php-format
 msgid "WordPress.com reaches this site through XML-RPC, and Keel is set to refuse every XML-RPC request. Turn off the block under %s, or disconnect Jetpack if it is not needed."
 msgstr ""
 
-#: includes/site-health.php:293
+#: includes/site-health.php:302
 #: includes/strings.php:48
 msgid "XML-RPC Endpoint"
 msgstr ""
 
-#: includes/site-health.php:301
+#: includes/site-health.php:310
 msgid "Requests from WordPress.com to Jetpack are being refused"
 msgstr ""
 
 #. translators: %s: link to the XML-RPC Multicall setting.
-#: includes/site-health.php:304
+#: includes/site-health.php:313
 #, php-format
 msgid "Keel refuses batched XML-RPC requests (system.multicall), which is how WordPress.com manages this site through Jetpack. This version of Jetpack does not offer the check Keel uses to recognize requests signed by WordPress.com, so Keel cannot let them through. Update Jetpack, or allow multicall under %s."
 msgstr ""
 
-#: includes/site-health.php:305
+#: includes/site-health.php:314
 #: includes/strings.php:43
 msgid "XML-RPC Multicall"
 msgstr ""
 
-#: includes/site-health.php:324
+#: includes/site-health.php:346
+msgid "WooCommerce product reviews are hidden while comments are off"
+msgstr ""
+
+#. translators: %s: link to the Comments setting.
+#: includes/site-health.php:354
+#, php-format
+msgid "WooCommerce stores product reviews as comments, so the %s setting hides them too. Nothing is deleted, but reviews do not show on product pages, customers cannot leave new ones, and their Edit screens are closed."
+msgstr ""
+
+#: includes/site-health.php:355
+#: includes/strings.php:147
+msgid "Comments"
+msgstr ""
+
+#. translators: %s: the keel_allowed_comment_types filter name.
+#: includes/site-health.php:358
+#, php-format
+msgid "To keep reviews while comments stay off, add review to the %s filter."
+msgstr ""
+
+#: includes/site-health.php:377
 msgid "On"
 msgstr ""
 
-#: includes/site-health.php:328
+#: includes/site-health.php:381
 msgid "Unchanged"
 msgstr ""
 
-#: includes/site-health.php:334
+#: includes/site-health.php:387
 msgid "None"
 msgstr ""
 
 #. translators: %s: the setting's current state, such as "Leave unchanged".
-#: includes/site-health.php:411
+#: includes/site-health.php:464
 #, php-format
 msgid "%s (Jetpack's WordPress.com menu styling sets 272px)"
 msgstr ""
 
 #. translators: %s: link to the Keel settings screen.
-#: includes/site-health.php:479
+#: includes/site-health.php:532
 #, php-format
 msgid "Every default Keel manages and its current state on this site. Read-only — change them under %s."
 msgstr ""
 
-#: includes/site-health.php:480
-#: includes/site-health.php:504
+#: includes/site-health.php:533
+#: includes/site-health.php:557
 msgid "Settings → Site Defaults"
 msgstr ""
 
 #. translators: %s: link to the Keel settings screen.
-#: includes/site-health.php:503
+#: includes/site-health.php:556
 #, php-format
 msgid "Current state of the defaults Keel manages on this site — a read-only summary of your choices under %s, not a warning."
 msgstr ""
 
-#: includes/site-health.php:521
+#: includes/site-health.php:574
 msgid "Strong passwords are off, so privileged accounts can set weak or breached passwords."
 msgstr ""
 
-#: includes/site-health.php:524
+#: includes/site-health.php:577
 msgid "REST user discovery is open, so anonymous visitors can enumerate usernames."
 msgstr ""
 
-#: includes/site-health.php:526
+#: includes/site-health.php:579
 msgid "Worth a look:"
 msgstr ""
 
-#: includes/site-health.php:531
+#: includes/site-health.php:584
 msgid "Keel defaults are in place"
 msgstr ""
 
-#: includes/site-health.php:532
+#: includes/site-health.php:585
 msgid "Some Keel security defaults are off"
 msgstr ""
 
 #. translators: %s: comma-separated plugin names.
-#: includes/site-health.php:608
+#: includes/site-health.php:661
 #, php-format
 msgid "used by %s, and by code Keel cannot trace to a plugin"
 msgstr ""
 
 #. translators: %s: comma-separated plugin names.
-#: includes/site-health.php:614
+#: includes/site-health.php:667
 #, php-format
 msgid "used by %s"
 msgstr ""
 
-#: includes/site-health.php:618
+#: includes/site-health.php:671
 msgid "used by code Keel cannot trace to a plugin"
 msgstr ""
 
 #. translators: 1: what Keel uses the hook for, such as "Limit raw HTML and JavaScript to Administrators". 2: what else uses it, such as "used by gravityforms".
-#: includes/site-health.php:626
+#: includes/site-health.php:679
 #, php-format
 msgid "Keel setting: %1$s; also %2$s"
 msgstr ""
 
-#: includes/site-health.php:649
+#: includes/site-health.php:702
 msgid "No breach-screening failures recorded"
 msgstr ""
 
-#: includes/site-health.php:655
+#: includes/site-health.php:708
 msgid "New passwords are screened against the Have I Been Pwned corpus, and nothing has reported a failure."
 msgstr ""
 
-#: includes/site-health.php:667
+#: includes/site-health.php:720
 msgid "Password breach screening is switched off"
 msgstr ""
 
 #. translators: %s: link to the Password Strength setting.
-#: includes/site-health.php:670
+#: includes/site-health.php:723
 #, php-format
 msgid "Strong passwords are not being required, so nothing is screened against known breaches. Turn on %s to enable it."
 msgstr ""
 
-#: includes/site-health.php:671
+#: includes/site-health.php:724
 #: includes/strings.php:63
 msgid "Password Strength"
 msgstr ""
 
-#: includes/site-health.php:689
+#: includes/site-health.php:742
 msgid "Password breach screening is switched off in code"
 msgstr ""
 
-#: includes/site-health.php:691
+#: includes/site-health.php:744
 msgid "Length and the other password rules still apply, but the <code>KEEL_DISABLE_HIBP</code> constant or the <code>keel_disable_hibp</code> filter is stopping the breach lookup. This is deliberate configuration, not a fault."
 msgstr ""
 
-#: includes/site-health.php:708
+#: includes/site-health.php:761
 msgid "Password breach-screening coverage is unknown"
 msgstr ""
 
-#: includes/site-health.php:709
+#: includes/site-health.php:762
 msgid "Screening is configured, but its coverage for a particular password is unknown. Transport evidence is shared across the network; a network manager can review it."
 msgstr ""
 
-#: includes/site-health.php:713
+#: includes/site-health.php:766
 msgid "Password breach screening has no sampled failures"
 msgstr ""
 
-#: includes/site-health.php:715
+#: includes/site-health.php:768
 msgid "This is network-shared screening transport evidence, not proof that a particular site’s last password was checked."
 msgstr ""
 
-#: includes/site-health.php:716
+#: includes/site-health.php:769
 msgid "This is screening transport evidence, not proof that every password was checked."
 msgstr ""
 
-#: includes/site-health.php:720
+#: includes/site-health.php:773
 msgid "Password breach-screening transport evidence is unavailable"
 msgstr ""
 
-#: includes/site-health.php:721
+#: includes/site-health.php:774
 msgid "The shared lookup budget could not be read. Fresh lookup coverage is unknown; this does not establish a Have I Been Pwned outage."
 msgstr ""
 
-#: includes/site-health.php:724
+#: includes/site-health.php:777
 msgid "the shared allowance for lookups was used up, or only the share kept for privileged accounts was left"
 msgstr ""
 
-#: includes/site-health.php:725
+#: includes/site-health.php:778
 msgid "the shared lookup slots were busy"
 msgstr ""
 
-#: includes/site-health.php:726
+#: includes/site-health.php:779
 msgid "the shared lookup budget was unavailable"
 msgstr ""
 
-#: includes/site-health.php:727
+#: includes/site-health.php:780
 msgid "the service could not be reached"
 msgstr ""
 
-#: includes/site-health.php:728
+#: includes/site-health.php:781
 msgid "the reply was cut short before it could be read"
 msgstr ""
 
-#: includes/site-health.php:729
+#: includes/site-health.php:782
 msgid "the reply did not contain a valid complete range response"
 msgstr ""
 
 #. translators: %s: HTTP response status code.
-#: includes/site-health.php:736
+#: includes/site-health.php:789
 #, php-format
 msgid "the service answered with HTTP %s"
 msgstr ""
 
-#: includes/site-health.php:738
+#: includes/site-health.php:791
 msgid "the lookup could not complete"
 msgstr ""
 
-#: includes/site-health.php:741
+#: includes/site-health.php:794
 msgid "Password breach screening has sampled unavailability"
 msgstr ""
 
 #. translators: 1: sampled lookup failure reason, 2: elapsed time since the sample.
-#: includes/site-health.php:744
+#: includes/site-health.php:797
 #, php-format
 msgid "A sampled fresh lookup was skipped or could not complete: %1$s. The sample was recorded %2$s ago. Samples are rate-limited, not counts of all skipped or failed checks."
 msgstr ""
 
-#: includes/site-health.php:749
+#: includes/site-health.php:802
 msgid "No unavailability sample is retained. This does not establish that screening has run or that every lookup succeeded."
 msgstr ""
 
 #. translators: %s: elapsed time since a validated live response.
-#: includes/site-health.php:755
+#: includes/site-health.php:808
 #, php-format
 msgid "The last recorded validated live response completed %s ago. This is historical transport evidence, not a guarantee of current availability."
 msgstr ""
 
-#: includes/site-health.php:759
+#: includes/site-health.php:812
 msgid "A later live response does not erase the earlier sampled unknown verdict or establish that every intervening check completed. The sample remains subject to the shared diagnostic sampling interval."
 msgstr ""
 
-#: includes/site-health.php:762
+#: includes/site-health.php:815
 msgid "No validated live response is recorded. Locally filtered verdicts do not establish live service recovery."
 msgstr ""
 
-#: includes/site-health.php:764
+#: includes/site-health.php:817
 msgid "An unknown breach verdict does not block a password change; the other password rules and their role exemptions still apply. This evidence does not establish that all passwords set after a failure went unchecked."
 msgstr ""
 
-#: includes/site-health.php:790
+#: includes/site-health.php:843
 msgid "Some Keel settings work by adding a filter to a WordPress hook. Other plugins can add filters to the same hook. When they do, WordPress runs all the filters, and together they decide the result. Sharing a hook does not mean there's a conflict between Keel and the other plugins listed. That may be the case, but often each one has an isolated function and purpose."
 msgstr ""
 
-#: includes/site-health.php:790
+#: includes/site-health.php:843
 msgid "Each item shows the hook name, the Keel setting that uses it, and the other plugins that use it too."
 msgstr ""
 
 #. translators: %s: comma-separated setting names, each followed by its hook.
-#: includes/site-health.php:806
+#: includes/site-health.php:859
 #, php-format
 msgid "Not taking effect: %s"
 msgstr ""
 
-#: includes/site-health.php:808
+#: includes/site-health.php:861
 msgid "These settings were last seen producing a different value from the one configured here, so something else on this site is deciding them."
 msgstr ""
 
-#: includes/site-health.php:821
+#: includes/site-health.php:874
 msgid "The plugins listed below for the same hooks are the place to look."
 msgstr ""
 
-#: includes/site-health.php:823
+#: includes/site-health.php:876
 msgid "Keel cannot always say what: a plugin that turns a feature on or off using one of WordPress's own helper functions leaves nothing to trace it back by. Your active plugins are the place to look."
 msgstr ""
 
-#: includes/site-health.php:829
+#: includes/site-health.php:882
 msgid "Shared, for information only"
 msgstr ""
 
-#: includes/site-health.php:829
+#: includes/site-health.php:882
 msgid "Keel has not confirmed a conflict on any of these. On these hooks, each plugin usually adds its own part without undoing the others — for example, several plugins each granting their own permissions. Or Keel could not tell which plugin the code belongs to. No action is needed unless one of these Keel settings is not working as expected."
 msgstr ""
 
-#: includes/site-health.php:833
+#: includes/site-health.php:886
 msgid "Must-use plugins are installed by a host or a developer and cannot be turned off from the Plugins screen, so Keel lists them here and shows no notice about them."
 msgstr ""
 
-#: includes/site-health.php:852
-#: includes/site-health.php:926
-#: includes/site-health.php:950
+#: includes/site-health.php:905
+#: includes/site-health.php:979
+#: includes/site-health.php:1003
 msgid "A setting is not taking effect"
 msgstr ""
 
-#: includes/site-health.php:882
+#: includes/site-health.php:935
 msgid "A Keel setting is also affected by code Keel cannot identify"
 msgid_plural "Some Keel settings are also affected by code Keel cannot identify"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/site-health.php:896
+#: includes/site-health.php:949
 msgid "No other plugin was found changing Keel's settings"
 msgstr ""
 
 #. translators: %s: theme name, or a child theme and its parent, comma-separated.
-#: includes/site-health.php:920
+#: includes/site-health.php:973
 #, php-format
 msgid "Your theme may change the same settings as Keel: %s"
 msgstr ""
 
-#: includes/site-health.php:926
+#: includes/site-health.php:979
 msgid "Your theme may influence the same settings as Keel"
 msgstr ""
 
 #. translators: %s: comma-separated plugin names.
-#: includes/site-health.php:936
+#: includes/site-health.php:989
 #, php-format
 msgid "Plugins that may change the same settings as Keel: %s"
 msgstr ""
 
-#: includes/site-health.php:950
+#: includes/site-health.php:1003
 msgid "More than one plugin may influence the same settings"
 msgstr ""
 
@@ -2806,16 +2834,12 @@ msgstr ""
 msgid "Installs language updates for WordPress, plugins, and themes automatically."
 msgstr ""
 
-#: includes/strings.php:147
-msgid "Comments"
-msgstr ""
-
 #: includes/strings.php:148
 msgid "Disable comments, trackbacks, and pingbacks"
 msgstr ""
 
 #: includes/strings.php:149
-msgid "Closes and hides comments everywhere, without deleting any."
+msgid "Closes and hides comments everywhere, without deleting any. WooCommerce product reviews are hidden too."
 msgstr ""
 
 #: includes/strings.php:152
