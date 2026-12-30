@@ -115,6 +115,12 @@ hook names and multisite storage scopes. Those fixes are merged, not released.
   take: the 0.5.3 review asked for its removal, a language pack overrides a bundled
   copy, and WordPress before 6.8 would need `load_plugin_textdomain()`, which Plugin
   Check flags.
+- [ ] **Replace the pinned support-forum welcome topic** — the topic pinned in the
+  WordPress.org support forum can't be edited or replied to, and it still says "Keel's
+  47 defaults". Draft a replacement that holds up across releases: no settings count,
+  version or release-specific link, only lasting pointers (the FAQ, the settings guide,
+  SECURITY.md, GitHub issues, and how to copy the Site Health → Info "Keel Defaults"
+  section). The maintainer posts it and unpins the old one.
 - [ ] **Re-import en_CA after each release with new strings** — translate.wordpress.org
   only approves what has been imported, so every release that adds or changes strings
   drops en_CA below 100% until the catalog is imported again. The next one is the
