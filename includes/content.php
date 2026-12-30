@@ -521,7 +521,9 @@ function keel_defaults_comment_blocks() {
 			'core/comments-title',
 			'core/latest-comments',
 			'core/post-comments',
+			'core/post-comments-count',
 			'core/post-comments-form',
+			'core/post-comments-link',
 		)
 	);
 }
@@ -553,6 +555,83 @@ function keel_defaults_suppress_comment_blocks( $block_content, $block ) {
 	}
 
 	return $block_content;
+}
+
+/**
+ * Close the Comments admin screen while comments are disabled.
+ *
+ * Removing the menu item only hides the link. edit-comments.php still opens
+ * for anyone who types the URL, and lists every stored comment. Send it to
+ * the dashboard, as Agency Experience does.
+ *
+ * A request for one type that "comments off" leaves alone (a plugin linking
+ * to its own list with `comment_type=`) still opens.
+ *
+ * @return void
+ */
+function keel_defaults_close_comments_screen() {
+	global $pagenow;
+
+	if ( 'edit-comments.php' !== $pagenow ) {
+		return;
+	}
+
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only routing check; nothing is changed.
+	$type = isset( $_GET['comment_type'] ) ? sanitize_key( wp_unslash( $_GET['comment_type'] ) ) : '';
+
+	if ( '' !== $type && ! keel_defaults_is_hidden_comment_type( $type ) ) {
+		return;
+	}
+
+	wp_safe_redirect( admin_url() );
+	exit;
+}
+
+/**
+ * Close the Edit Comment screen for the comment types "comments off" hides.
+ *
+ * The comment.php screen opens by URL even with the menu gone, and shows the
+ * stored comment. Every single-comment action there (edit, the approve, spam, trash
+ * and delete confirmations, and saving an edit) names its comment as `c` or
+ * `comment_ID`, so the type check covers all of them.
+ *
+ * Only hidden types are refused. A Note, or another type the setting leaves
+ * alone, keeps its Edit screen; refusing every type, as Turn Comments Off does,
+ * breaks those links for plugins that rely on them.
+ *
+ * @return void
+ */
+function keel_defaults_close_edit_comment_screen() {
+	global $pagenow;
+
+	if ( 'comment.php' !== $pagenow ) {
+		return;
+	}
+
+	// phpcs:disable WordPress.Security.NonceVerification -- Only reads the ID to decide whether to refuse; core checks the nonce for any change.
+	$id = 0;
+	if ( isset( $_REQUEST['c'] ) ) {
+		$id = absint( $_REQUEST['c'] );
+	} elseif ( isset( $_POST['comment_ID'] ) ) {
+		$id = absint( $_POST['comment_ID'] );
+	}
+	// phpcs:enable WordPress.Security.NonceVerification
+
+	if ( ! $id ) {
+		return;
+	}
+
+	$comment = get_comment( $id );
+
+	if ( ! $comment instanceof WP_Comment || ! keel_defaults_is_hidden_comment_type( $comment->comment_type ) ) {
+		return;
+	}
+
+	wp_die(
+		esc_html__( 'Comments are closed on this site.', 'keel-defaults' ),
+		'',
+		array( 'response' => 403 )
+	);
 }
 
 /**

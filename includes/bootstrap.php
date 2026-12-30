@@ -367,6 +367,11 @@ function keel_defaults_bootstrap() {
 			}
 		);
 
+		// Hiding the menu is not access control. Close the Comments screen and
+		// the Edit Comment screen for hidden types, so neither opens by URL.
+		add_action( 'admin_init', 'keel_defaults_close_comments_screen' );
+		add_action( 'admin_init', 'keel_defaults_close_edit_comment_screen' );
+
 		add_action(
 			'wp_before_admin_bar_render',
 			function () {
@@ -403,6 +408,15 @@ function keel_defaults_bootstrap() {
 			'wp_dashboard_setup',
 			function () {
 				remove_meta_box( 'dashboard_recent_comments', 'dashboard', 'normal' );
+			}
+		);
+
+		// The classic Recent Comments widget finds nothing, so it prints a
+		// heading over an empty list. Unregister it, as Agency Experience does.
+		add_action(
+			'widgets_init',
+			function () {
+				unregister_widget( 'WP_Widget_Recent_Comments' );
 			}
 		);
 
