@@ -606,17 +606,51 @@ function keel_defaults_close_edit_comment_screen() {
 	}
 
 	/*
-	 * Check the comment core will act on. Saving an edit (`editedcomment`)
-	 * reads only the posted `comment_ID`; every other action reads `c`.
-	 * Reading the other one would refuse a Note's save because of an
-	 * unrelated ID in `c`, or let a hidden comment's save through.
+	 * Check the comment core will act on. Resolve the action as
+	 * wp-admin/comment.php does first: a posted `deletecomment` makes it
+	 * `deletecomment`, `cdc` and `mac` become `delete` and `approve`, and
+	 * `dt=spam` or `dt=trash` in the query makes it `spam` or `trash`. Then
+	 * saving an edit (`editedcomment`) reads only the posted `comment_ID`, and
+	 * every other action reads `c`. Reading the other one would refuse a
+	 * Note's save because of an unrelated ID in `c`, or let a hidden comment
+	 * through.
+	 *
+	 * An ID that is present but not a single value (`c[]=5`) is refused:
+	 * core's absint() turns any non-empty array into comment 1.
 	 */
 	// phpcs:disable WordPress.Security.NonceVerification -- Only reads the action and ID to decide whether to refuse; core checks the nonce for any change.
 	$action = isset( $_REQUEST['action'] ) && is_scalar( $_REQUEST['action'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['action'] ) ) : '';
+
+	if ( isset( $_POST['deletecomment'] ) ) {
+		$action = 'deletecomment';
+	}
+
+	if ( 'cdc' === $action ) {
+		$action = 'delete';
+	} elseif ( 'mac' === $action ) {
+		$action = 'approve';
+	}
+
+	$dt = isset( $_GET['dt'] ) && is_string( $_GET['dt'] ) ? wp_unslash( $_GET['dt'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Only compared strictly with 'spam' and 'trash', as core compares it.
+
+	if ( 'spam' === $dt || 'trash' === $dt ) {
+		$action = $dt;
+	}
+
 	$field  = 'editedcomment' === $action ? 'comment_ID' : 'c';
 	$source = 'editedcomment' === $action ? $_POST : $_REQUEST;
-	$id     = isset( $source[ $field ] ) && is_scalar( $source[ $field ] ) ? absint( $source[ $field ] ) : 0;
+	$raw    = isset( $source[ $field ] ) ? $source[ $field ] : null;
 	// phpcs:enable WordPress.Security.NonceVerification
+
+	if ( null !== $raw && ! is_scalar( $raw ) ) {
+		wp_die(
+			esc_html__( 'Comments are closed on this site.', 'keel-defaults' ),
+			'',
+			array( 'response' => 403 )
+		);
+	}
+
+	$id = null !== $raw ? absint( $raw ) : 0;
 
 	$comment = $id ? get_comment( $id ) : null;
 	$hidden  = $comment instanceof WP_Comment && keel_defaults_is_hidden_comment_type( $comment->comment_type );
