@@ -5,7 +5,7 @@ Tags: security, updates, xml-rpc, disable comments, hardening
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.13.3
+Stable tag: 0.13.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -231,6 +231,9 @@ Keel is free and will stay free. If it saves you an afternoon of securing a new 
 
 == Changelog ==
 
+= 0.13.4 =
+* Fixed: with comments off, the Edit Comment screen can no longer be tricked into deleting, trashing, spamming or showing a hidden comment by combining a Note’s ID with extra request fields or an array-shaped comment ID.
+
 = 0.13.3 =
 * Fixed: with comments off, the quick Reply, Approve and Reply, Quick Edit, Approve, Unapprove, Spam, Trash, Restore and Delete actions behind the Comments screens, and WooCommerce’s order-note delete, no longer change a hidden comment when someone sends the request by hand. Notes, reactions, WooCommerce order notes and any comment type a site keeps visible work as before.
 * Fixed: with comments off, the Comments and Edit Comment screens no longer open by URL for comments (Notes still open), the WordPress 7.2 comment count and comment link blocks are hidden, and the classic Recent Comments widget no longer leaves an empty heading. WooCommerce product reviews stay hidden with comments, and their Edit screens are closed too; the settings guide, the Comments help and a new Site Health note (only where WooCommerce is active) now say so and explain how to keep reviews.
@@ -373,6 +376,9 @@ Keel is free and will stay free. If it saves you an afternoon of securing a new 
 Entries for 0.6.4 and earlier are in `changelog.txt` in the plugin’s repository: [https://github.com/newlocalmedia/Keel/blob/main/changelog.txt](https://github.com/newlocalmedia/Keel/blob/main/changelog.txt). Versions before 0.5.9 were not published to the directory; their entries are the development history that led to the first release.
 
 == Upgrade Notice ==
+
+= 0.13.4 =
+Carries all of 0.13.3, which was not published. With comments off, hidden comments stay closed on every comment screen and to hand-sent requests, while Notes and WooCommerce order notes keep working. Saved settings carry over.
 
 = 0.13.3 =
 With comments off, a hidden comment can no longer be replied to, approved, edited or trashed by a hand-sent request, and the comment screens, two WordPress 7.2 comment blocks and the Recent Comments widget stay closed. Saved settings carry over.
