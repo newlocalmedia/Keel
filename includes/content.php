@@ -645,12 +645,18 @@ function keel_defaults_close_edit_comment_screen() {
  * - `edit-comment` (Quick Edit) changes the text, author or status;
  * - `dim-comment` and `delete-comment` approve, unapprove, spam, trash,
  *   restore or delete;
- * - `get-comments` lists a post's comments for the Comments meta box, which
- *   is gone with comment support, like the Comments screen.
+ * - WooCommerce's `woocommerce_delete_order_note` permanently deletes any
+ *   comment ID it is given, whatever its type.
+ *
+ * `get-comments` (the post's Comments meta box) is left alone: core still
+ * shows that box for a post with a stored comment count, and the comment
+ * query filter already drops hidden types from it while keeping allowed ones.
  *
  * Each ID is read the way core reads it, so the comment checked is the one
- * core acts on. A Note, a reaction, an order note or another type the
- * setting leaves alone keeps working.
+ * core acts on. A reply's parent counts only when it is on the same post, as
+ * core (7.2) discards a parent from another post and never approves one. A
+ * Note, a reaction, an order note or another type the setting leaves alone
+ * keeps working.
  *
  * @return void
  */
@@ -664,10 +670,6 @@ function keel_defaults_close_comment_ajax() {
 	$hidden = false;
 
 	switch ( $action ) {
-		case 'get-comments':
-			$hidden = true;
-			break;
-
 		case 'delete-comment':
 		case 'dim-comment':
 			$hidden = keel_defaults_comment_id_is_hidden( isset( $_POST['id'] ) ? (int) $_POST['id'] : 0 );
@@ -677,11 +679,19 @@ function keel_defaults_close_comment_ajax() {
 			$hidden = keel_defaults_comment_id_is_hidden( isset( $_POST['comment_ID'] ) ? (int) $_POST['comment_ID'] : 0 );
 			break;
 
+		case 'woocommerce_delete_order_note':
+			$hidden = keel_defaults_comment_id_is_hidden( isset( $_POST['note_id'] ) ? (int) $_POST['note_id'] : 0 );
+			break;
+
 		case 'replyto-comment':
-			$type   = isset( $_POST['comment_type'] ) ? $_POST['comment_type'] : 'comment';
-			$hidden = ! is_string( $type )
+			$type    = isset( $_POST['comment_type'] ) ? $_POST['comment_type'] : 'comment';
+			$post_id = isset( $_POST['comment_post_ID'] ) ? (int) $_POST['comment_post_ID'] : 0;
+			$parent  = isset( $_POST['comment_ID'] ) ? get_comment( absint( $_POST['comment_ID'] ) ) : null;
+			$hidden  = ! is_string( $type )
 				|| keel_defaults_is_hidden_comment_type( $type )
-				|| keel_defaults_comment_id_is_hidden( isset( $_POST['comment_ID'] ) ? absint( $_POST['comment_ID'] ) : 0 );
+				|| ( $parent instanceof WP_Comment
+					&& (int) $parent->comment_post_ID === $post_id
+					&& keel_defaults_is_hidden_comment_type( $parent->comment_type ) );
 			break;
 	}
 	// phpcs:enable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput
