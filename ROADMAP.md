@@ -116,8 +116,8 @@ hook names and multisite storage scopes. Those fixes are merged, not released.
   copy, and WordPress before 6.8 would need `load_plugin_textdomain()`, which Plugin
   Check flags.
 - [ ] **Replace the pinned support-forum welcome topic** — the topic pinned in the
-  WordPress.org support forum can't be edited or replied to, and it still says "Keel's
-  47 defaults". Draft a replacement that holds up across releases: no settings count,
+  WordPress.org support forum can't be edited or replied to, and it still names an
+  outdated settings count. Draft a replacement that holds up across releases: no settings count,
   version or release-specific link, only lasting pointers (the FAQ, the settings guide,
   SECURITY.md, GitHub issues, and how to copy the Site Health → Info "Keel Defaults"
   section). The maintainer posts it and unpins the old one.
