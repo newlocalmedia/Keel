@@ -367,10 +367,12 @@ function keel_defaults_bootstrap() {
 			}
 		);
 
-		// Hiding the menu is not access control. Close the Comments screen and
-		// the Edit Comment screen for hidden types, so neither opens by URL.
+		// Hiding the menu is not access control. Close the Comments screen, the
+		// Edit Comment screen for hidden types, and the admin-ajax actions those
+		// screens use, so none of them answers a hand-built request.
 		add_action( 'admin_init', 'keel_defaults_close_comments_screen' );
 		add_action( 'admin_init', 'keel_defaults_close_edit_comment_screen' );
+		add_action( 'admin_init', 'keel_defaults_close_comment_ajax' );
 
 		add_action(
 			'wp_before_admin_bar_render',

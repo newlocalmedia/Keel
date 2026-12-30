@@ -633,6 +633,87 @@ function keel_defaults_close_edit_comment_screen() {
 }
 
 /**
+ * Refuse the admin-ajax comment actions for the types "comments off" hides.
+ *
+ * Closing the Comments and Edit Comment screens leaves core's admin-ajax
+ * handlers, which those screens call but which answer any signed-in user
+ * who has the comment's capability and nonce:
+ *
+ * - `replyto-comment` approves a pending parent (`approve_parent`) before
+ *   the reply itself is refused, so a reply is refused when its parent or
+ *   its own type is hidden;
+ * - `edit-comment` (Quick Edit) changes the text, author or status;
+ * - `dim-comment` and `delete-comment` approve, unapprove, spam, trash,
+ *   restore or delete;
+ * - WooCommerce's `woocommerce_delete_order_note` permanently deletes any
+ *   comment ID it is given, whatever its type.
+ *
+ * `get-comments` (the post's Comments meta box) is left alone: core still
+ * shows that box for a post with a stored comment count, and the comment
+ * query filter already drops hidden types from it while keeping allowed ones.
+ *
+ * Each ID is read the way core reads it, so the comment checked is the one
+ * core acts on. A reply's parent counts only when it is on the same post, as
+ * core (7.2) discards a parent from another post and never approves one. A
+ * Note, a reaction, an order note or another type the setting leaves alone
+ * keeps working.
+ *
+ * @return void
+ */
+function keel_defaults_close_comment_ajax() {
+	if ( ! wp_doing_ajax() ) {
+		return;
+	}
+
+	// phpcs:disable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- Only reads the action and IDs, cast as core casts them, to decide whether to refuse; core checks the nonce for any change.
+	$action = isset( $_REQUEST['action'] ) && is_string( $_REQUEST['action'] ) ? $_REQUEST['action'] : '';
+	$hidden = false;
+
+	switch ( $action ) {
+		case 'delete-comment':
+		case 'dim-comment':
+			$hidden = keel_defaults_comment_id_is_hidden( isset( $_POST['id'] ) ? (int) $_POST['id'] : 0 );
+			break;
+
+		case 'edit-comment':
+			$hidden = keel_defaults_comment_id_is_hidden( isset( $_POST['comment_ID'] ) ? (int) $_POST['comment_ID'] : 0 );
+			break;
+
+		case 'woocommerce_delete_order_note':
+			$hidden = keel_defaults_comment_id_is_hidden( isset( $_POST['note_id'] ) ? (int) $_POST['note_id'] : 0 );
+			break;
+
+		case 'replyto-comment':
+			$type    = isset( $_POST['comment_type'] ) ? $_POST['comment_type'] : 'comment';
+			$post_id = isset( $_POST['comment_post_ID'] ) ? (int) $_POST['comment_post_ID'] : 0;
+			$parent  = isset( $_POST['comment_ID'] ) ? get_comment( absint( $_POST['comment_ID'] ) ) : null;
+			$hidden  = ! is_string( $type )
+				|| keel_defaults_is_hidden_comment_type( $type )
+				|| ( $parent instanceof WP_Comment
+					&& (int) $parent->comment_post_ID === $post_id
+					&& keel_defaults_is_hidden_comment_type( $parent->comment_type ) );
+			break;
+	}
+	// phpcs:enable WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput
+
+	if ( $hidden ) {
+		wp_die( -1, 403 );
+	}
+}
+
+/**
+ * Whether a stored comment exists and is of a type "comments off" hides.
+ *
+ * @param int $id Comment ID, as the caller's handler reads it.
+ * @return bool
+ */
+function keel_defaults_comment_id_is_hidden( $id ) {
+	$comment = $id > 0 ? get_comment( $id ) : null;
+
+	return $comment instanceof WP_Comment && keel_defaults_is_hidden_comment_type( $comment->comment_type );
+}
+
+/**
  * Skip the classic Recent Comments widget while comments are disabled.
  *
  * Its query finds nothing, so it would print a heading over an empty list.
