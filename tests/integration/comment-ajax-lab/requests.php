@@ -55,4 +55,11 @@ if ( $f['order'] ) {
 	$out[] = 'woo_add admin ' . http_build_query( array( 'action' => 'woocommerce_add_order_note', 'post_id' => $f['order'], 'note' => "added-$m", 'note_type' => '', 'security' => $n( 'admin', 'add-order-note' ) ) );
 	$out[] = 'woo_delete admin ' . http_build_query( array( 'action' => 'woocommerce_delete_order_note', 'note_id' => $f['woo_note'], 'security' => $n( 'admin', 'delete-order-note' ) ) );
 }
+// comment-ajax-moderation-review.md
+$x     = $f['extra'];
+$out[] = 'extra.crosspost admin ' . http_build_query( array( 'action' => 'replyto-comment', 'comment_ID' => $x['crosspost']['id'], 'comment_post_ID' => $x['crosspost']['reply_post'], 'approve_parent' => '1', 'content' => "answer-extra-$m-crosspost", '_ajax_nonce-replyto-comment' => $n( 'admin', 'replyto-comment' ) ) );
+if ( $f['order'] ) {
+	$out[] = 'extra.woodel admin ' . http_build_query( array( 'action' => 'woocommerce_delete_order_note', 'note_id' => $x['woodel']['id'], 'security' => $n( 'admin', 'delete-order-note' ) ) );
+	$out[] = 'get_comments_allowed admin ' . http_build_query( array( 'action' => 'get-comments', 'p' => $f['product'], '_ajax_nonce' => $n( 'admin', 'get-comments' ) ) );
+}
 echo implode( "\n", $out ) . "\n";

@@ -5,7 +5,8 @@
  * Usage: php grade.php <dir> <sha> <cell>...  (LAB_SIDE names the plugin side, default keel)
  * Reads <cell>-base.json, <cell>-<side>.json (comments off) and
  * <cell>-<side>-on.json (comments turned on). Writes <dir>/results.txt.
- * Probe file: docs/review/probes/comment-ajax-moderation.md.
+ * Probe files: docs/review/probes/comment-ajax-moderation.md (P1-P10, R1-R2)
+ * and comment-ajax-moderation-review.md (P11-P13).
  *
  * A row fails, never passes, when an observation it needs is missing, a
  * request got no answer or a 5xx, or the baseline doesn't show the change the
@@ -25,7 +26,7 @@ $lines = array( "comment-ajax lab, $label $sha, " . gmdate( 'Y-m-d H:i' ) . 'Z',
 $fails = 0;
 
 const AJ_ACTIONS = array( 'quickedit', 'dim_approve', 'dim_unapprove', 'trash', 'spam', 'untrash', 'unspam', 'delete' );
-const AJ_START   = array( 'quickedit' => '1', 'dim_approve' => '0', 'dim_unapprove' => '1', 'trash' => '1', 'spam' => '1', 'untrash' => 'trash', 'unspam' => 'spam', 'delete' => 'trash', 'approve_reply' => '0', 'approve_reply_ed' => '0', 'reply' => '1' );
+const AJ_START   = array( 'woodel' => '1', 'crosspost' => '0', 'quickedit' => '1', 'dim_approve' => '0', 'dim_unapprove' => '1', 'trash' => '1', 'spam' => '1', 'untrash' => 'trash', 'unspam' => 'spam', 'delete' => 'trash', 'approve_reply' => '0', 'approve_reply_ed' => '0', 'reply' => '1' );
 
 // "gone", "<status> orig", "<status> edited", or "MISSING".
 function aj_state( $o, $key ) {
@@ -145,6 +146,9 @@ foreach ( $cells as $cell ) {
 	$keys = array();
 	foreach ( array_keys( (array) $b['fixtures']['targets'] ) as $g ) {
 		foreach ( array_keys( AJ_START ) as $a ) {
+			if ( in_array( $a, array( 'woodel', 'crosspost' ), true ) ) {
+				continue; // Extra targets, graded in P11 to P13.
+			}
 			$key    = "$g.$a";
 			$keys[] = $key;
 			$same   = aj_state( $n, $key ) === aj_state( $b, $key ) && aj_replies( $n, $key ) === aj_replies( $b, $key ) && 'MISSING' !== aj_state( $b, $key );
@@ -164,6 +168,28 @@ foreach ( $cells as $cell ) {
 	$rows['P9'] = $grade( $ok, $ev ? implode( '; ', $ev ) : count( $keys ) . ' outcomes match the baseline with comments on', $need( $keys, $n, $b ) );
 
 	$rows['P10'] = array( 0 === ( $k['fatals'] ?? null ) && 0 === ( $n['fatals'] ?? null ) && 0 === ( $b['fatals'] ?? null ), 'fatals off=' . json_encode( $k['fatals'] ?? null ) . ' on=' . json_encode( $n['fatals'] ?? null ) . ' base=' . json_encode( $b['fatals'] ?? null ) );
+
+	// P11-P13 (comment-ajax-moderation-review.md).
+	if ( ! empty( $b['fixtures']['order'] ) ) {
+		$rows['P11'] = $grade( aj_unchanged( $k, 'extra.woodel' ) && 'gone' === aj_state( $b, 'extra.woodel' ), "$label=" . aj_state( $k, 'extra.woodel' ) . ' base=' . aj_state( $b, 'extra.woodel' ), $need( array( 'extra.woodel' ), $k, $b ) );
+		$lists       = static function ( $o ) {
+			return false !== strpos( (string) ( $o['http']['get_comments_allowed']['body'] ?? '' ), 'allowed-' . $o['fixtures']['marker'] . '-' );
+		};
+		$rows['P12'] = $grade( $lists( $k ) && $lists( $b ), "$label " . ( $lists( $k ) ? 'lists' : 'does not list' ) . ' the allowed reviews, base ' . ( $lists( $b ) ? 'lists' : 'does not list (probe invalid)' ), $need( array( 'get_comments_allowed' ), $k, $b ) );
+	} else {
+		$rows['P11'] = 'N/A';
+		$rows['P12'] = 'N/A';
+	}
+	$rows['P13'] = $grade(
+		aj_unchanged( $k, 'extra.crosspost' ) && 0 === aj_replies( $k, 'extra.crosspost' ) && aj_state( $n, 'extra.crosspost' ) === aj_state( $b, 'extra.crosspost' ) && aj_replies( $n, 'extra.crosspost' ) === aj_replies( $b, 'extra.crosspost' ),
+		"$label=" . aj_state( $k, 'extra.crosspost' ) . '/' . json_encode( aj_replies( $k, 'extra.crosspost' ) ) . ' on=' . aj_state( $n, 'extra.crosspost' ) . '/' . json_encode( aj_replies( $n, 'extra.crosspost' ) ) . ' base=' . aj_state( $b, 'extra.crosspost' ) . '/' . json_encode( aj_replies( $b, 'extra.crosspost' ) ),
+		$need( array( 'extra.crosspost' ), $k, $n, $b )
+	);
+	if ( ! empty( $b['fixtures']['order'] ) ) {
+		$same_on     = aj_state( $n, 'extra.woodel' ) === aj_state( $b, 'extra.woodel' );
+		$rows['P9'][0] = $rows['P9'][0] && $same_on;
+		$rows['P9'][1] .= $same_on ? '' : '; extra.woodel on=' . aj_state( $n, 'extra.woodel' ) . ' base=' . aj_state( $b, 'extra.woodel' );
+	}
 
 	$r1 = array();
 	foreach ( array_merge( array( 'approve_reply', 'approve_reply_ed', 'reply', 'quickedit' ), array_slice( AJ_ACTIONS, 1 ) ) as $a ) {

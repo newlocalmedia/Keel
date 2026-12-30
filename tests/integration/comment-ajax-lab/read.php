@@ -14,7 +14,7 @@ global $wpdb;
 $f   = json_decode( $args[0], true );
 $m   = $f['marker'];
 $out = array( 'rows' => array(), 'replies' => array() );
-foreach ( $f['targets'] as $g => $set ) {
+foreach ( array_merge( $f['targets'], array( 'extra' => $f['extra'] ?? array() ) ) as $g => $set ) {
 	foreach ( $set as $a => $t ) {
 		$out['rows']["$g.$a"]    = $wpdb->get_row( $wpdb->prepare( "SELECT comment_approved, comment_content FROM {$wpdb->comments} WHERE comment_ID = %d", $t['id'] ), ARRAY_A );
 		$out['replies']["$g.$a"] = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->comments} WHERE comment_content = %s", "answer-$g-$m-$a" ) );

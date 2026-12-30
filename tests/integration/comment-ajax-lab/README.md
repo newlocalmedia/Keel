@@ -1,6 +1,6 @@
 # Comment-ajax lab
 
-Runs the tester probes in [`docs/review/probes/comment-ajax-moderation.md`](../../../docs/review/probes/comment-ajax-moderation.md) (#460): the admin-ajax comment actions (Reply and Approve and Reply, Quick Edit, Approve and Unapprove, Trash, Spam, Restore, Not Spam, Delete Permanently, the post's Comments box, and WooCommerce's order-note add and delete) with comments off and on.
+Runs the tester probes in [`docs/review/probes/comment-ajax-moderation.md`](../../../docs/review/probes/comment-ajax-moderation.md) and [`comment-ajax-moderation-review.md`](../../../docs/review/probes/comment-ajax-moderation-review.md) (#460): the admin-ajax comment actions (Reply and Approve and Reply, Quick Edit, Approve and Unapprove, Trash, Spam, Restore, Not Spam, Delete Permanently, the post's Comments box, and WooCommerce's order-note add and delete) with comments off and on.
 
 It reuses the sites that [`comment-types-lab/setup.sh`](../comment-types-lab/setup.sh) builds:
 

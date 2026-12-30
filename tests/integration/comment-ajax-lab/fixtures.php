@@ -57,6 +57,7 @@ $actions = array(
 );
 
 $targets = array();
+$extra   = array();
 foreach ( $groups as $g => $def ) {
 	foreach ( $actions as $a => $status ) {
 		// Straight to the table, so no plugin filter changes the fixture.
@@ -83,6 +84,12 @@ foreach ( $groups as $g => $def ) {
 		$targets[ $g ][ $a ] = array( 'id' => $id, 'post' => (int) $def['post'] );
 	}
 }
+// Extra targets (comment-ajax-moderation-review.md): P11 and P13.
+$post2 = wp_insert_post( array( 'post_title' => "Post2 $marker", 'post_status' => 'publish', 'post_content' => 'x', 'comment_status' => 'open' ) );
+foreach ( array( 'woodel' => '1', 'crosspost' => '0' ) as $a => $status ) {
+	$wpdb->insert( $wpdb->comments, array( 'comment_post_ID' => $post, 'comment_content' => "extra-$marker-$a", 'comment_author' => 'Visitor', 'comment_author_email' => 'v@example.com', 'comment_approved' => $status, 'comment_type' => 'comment', 'comment_date' => current_time( 'mysql' ), 'comment_date_gmt' => current_time( 'mysql', 1 ) ) );
+	$extra[ $a ] = array( 'id' => (int) $wpdb->insert_id, 'post' => (int) $post, 'reply_post' => (int) $post2 );
+}
 // One order note for WooCommerce's own delete.
 $woo_note = $woo ? (int) wc_get_order( $order )->add_order_note( "woonote-$marker" ) : 0;
 wp_update_comment_count_now( $post );
@@ -102,7 +109,7 @@ function lab_login( $user, $nonce_actions ) {
 }
 
 $nonce_actions = array( 'replyto-comment', 'get-comments', 'add-order-note', 'delete-order-note' );
-foreach ( $targets as $g => $set ) {
+foreach ( array_merge( $targets, array( 'extra' => $extra ) ) as $g => $set ) {
 	foreach ( $set as $t ) {
 		$nonce_actions[] = 'approve-comment_' . $t['id'];
 		$nonce_actions[] = 'delete-comment_' . $t['id'];
@@ -116,6 +123,8 @@ echo wp_json_encode(
 		'post'     => $post,
 		'order'    => $order,
 		'woo_note' => $woo_note,
+		'extra'    => $extra,
+		'product'  => (int) $prod,
 		'targets'  => $targets,
 		'admin'    => lab_login( $admin, $nonce_actions ),
 		'editor'   => lab_login( $editor, $nonce_actions ),
