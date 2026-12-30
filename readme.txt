@@ -5,7 +5,7 @@ Tags: security, updates, xml-rpc, disable comments, hardening
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.13.3
+Stable tag: 0.13.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,7 @@ Keel Defaults is not affiliated with Keel Speed & Security or KeelLayer.
 **Makes WordPress easier to manage**
 
 * **Shows you what it is doing.** One Site Health page lists every setting and its current state. Keel flags where another plugin overlaps with one of its settings and tells you when a setting is not taking effect.
+* **Turns comments off without breaking Notes or your store.** Visitor comments, pingbacks, and trackbacks are closed and hidden, and their screens stay shut. Block editor Notes, WooCommerce order notes, and WordPress’s personal data export and erase tools keep working. WooCommerce product reviews are comments too, so they are hidden with the rest; the settings guide shows how to keep them.
 * **Replaces a pile of single-purpose plugins.** Disabling comments, the emoji script, attachment pages, or XML-RPC (an older way for apps to publish to your site), or switching to the Classic editor, usually takes one plugin each. Keel does it all from one screen.
 * **Keeps a multisite network consistent.** A Super Admin sets chosen defaults for every site from one Network Policy screen and leaves the rest to each site. Each site’s own choices come back when the policy is lifted.
 * **Hands support a clean report.** Download Keel’s settings and checks to share with your developer or host. The report has no user data or site details in it.
@@ -230,6 +231,9 @@ Keel is free and will stay free. If it saves you an afternoon of securing a new 
 
 == Changelog ==
 
+= 0.13.4 =
+* Fixed: with comments off, the Edit Comment screen can no longer be tricked into deleting, trashing, spamming or showing a hidden comment by combining a Note’s ID with extra request fields or an array-shaped comment ID.
+
 = 0.13.3 =
 * Fixed: with comments off, the quick Reply, Approve and Reply, Quick Edit, Approve, Unapprove, Spam, Trash, Restore and Delete actions behind the Comments screens, and WooCommerce’s order-note delete, no longer change a hidden comment when someone sends the request by hand. Notes, reactions, WooCommerce order notes and any comment type a site keeps visible work as before.
 * Fixed: with comments off, the Comments and Edit Comment screens no longer open by URL for comments (Notes still open), the WordPress 7.2 comment count and comment link blocks are hidden, and the classic Recent Comments widget no longer leaves an empty heading. WooCommerce product reviews stay hidden with comments, and their Edit screens are closed too; the settings guide, the Comments help and a new Site Health note (only where WooCommerce is active) now say so and explain how to keep reviews.
@@ -372,6 +376,9 @@ Keel is free and will stay free. If it saves you an afternoon of securing a new 
 Entries for 0.6.4 and earlier are in `changelog.txt` in the plugin’s repository: [https://github.com/newlocalmedia/Keel/blob/main/changelog.txt](https://github.com/newlocalmedia/Keel/blob/main/changelog.txt). Versions before 0.5.9 were not published to the directory; their entries are the development history that led to the first release.
 
 == Upgrade Notice ==
+
+= 0.13.4 =
+Carries all of 0.13.3, which was not published. With comments off, hidden comments stay closed on every comment screen and to hand-sent requests, while Notes and WooCommerce order notes keep working. Saved settings carry over.
 
 = 0.13.3 =
 With comments off, a hidden comment can no longer be replied to, approved, edited or trashed by a hand-sent request, and the comment screens, two WordPress 7.2 comment blocks and the Recent Comments widget stay closed. Saved settings carry over.

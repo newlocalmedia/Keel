@@ -7,7 +7,7 @@ open questions at the end have evidence behind them.
 
 Keel’s defaults are one profile: the best fit for the most common site, a
 small single-site install where a few people publish and nobody else signs in.
-Most of the 47 settings are right everywhere. A handful are right for that site
+Most of the 48 settings are right everywhere. A handful are right for that site
 and wrong for others. Comments are off by default, which is wrong for a site
 whose readers talk back. Subscribers are exempt from the password policy, which
 is wrong for a site with no public accounts. Application Passwords stay on,

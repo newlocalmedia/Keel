@@ -1,3 +1,7 @@
+## 0.13.4 (2026-12-30)
+
+- Fixed: with comments off, the Edit Comment screen can no longer be tricked into deleting, trashing, spamming or showing a hidden comment by combining a Note's ID with extra request fields or an array-shaped comment ID.
+
 ## 0.13.3 (2026-12-30)
 
 - Fixed: with comments off, the quick Reply, Approve and Reply, Quick Edit, Approve, Unapprove, Spam, Trash, Restore and Delete actions behind the Comments screens, and WooCommerce's order-note delete, no longer change a hidden comment when someone sends the request by hand. Notes, reactions, WooCommerce order notes and any comment type a site keeps visible work as before.

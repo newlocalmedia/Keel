@@ -140,6 +140,10 @@ the tagged sources. See the
     Editor role.
   - 2026-10-27: the full 0.9.0 catalog was imported as approved; Stable and
     Development both read 715/715 (100%). Not bundling the catalog; see ROADMAP.md.
+- [ ] **Replace the pinned support-forum welcome topic** — roadmapped 2026-12-30
+  - Draft a count-free, version-free welcome topic (FAQ, settings guide, SECURITY.md,
+    GitHub issues, Site Health → Info "Keel Defaults"). The maintainer posts it and
+    unpins the old one, whose count is out of date and can't be edited.
 - [ ] **Re-import en_CA after each release with new strings**
   - Next: the release that ships #347 (Help tab copy edit and Updates tab, 33 new
     strings). After it reaches SVN, rebuild the import file from the released `.pot`
